@@ -542,8 +542,9 @@ H5G__link_iterate_table(const H5G_link_table_t *ltable, hsize_t skip, hsize_t *l
  * Function:    H5G__link_append_table
  *
  * Purpose:     Grow a link table as links are found, without allocating from
- *              an untrusted stored record count.  Only successfully copied
- *              links are counted, so sorting and cleanup visit valid entries.
+ *              an untrusted stored record count.  Copy the link before
+ *              extending the table so an allocated table is never empty and
+ *              only valid entries are counted.
  *
  * Return:      SUCCEED/FAIL
  *-------------------------------------------------------------------------
@@ -551,7 +552,9 @@ H5G__link_iterate_table(const H5G_link_table_t *ltable, hsize_t skip, hsize_t *l
 herr_t
 H5G__link_append_table(H5G_link_table_t *ltable, size_t *capacity, const H5O_link_t *lnk)
 {
-    herr_t ret_value = SUCCEED; /* Return value */
+    H5O_link_t copied_lnk;
+    bool       have_copy = false;
+    herr_t     ret_value = SUCCEED; /* Return value */
 
     FUNC_ENTER_PACKAGE
 
@@ -559,6 +562,11 @@ H5G__link_append_table(H5G_link_table_t *ltable, size_t *capacity, const H5O_lin
     assert(capacity);
     assert(lnk);
     assert(ltable->nlinks <= *capacity);
+
+    /* Copy the link first, so the table is never allocated but empty. */
+    if (NULL == H5O_msg_copy(H5O_LINK_ID, lnk, &copied_lnk))
+        HGOTO_ERROR(H5E_SYM, H5E_CANTCOPY, FAIL, "can't copy link message");
+    have_copy = true;
 
     if (ltable->nlinks == *capacity) {
         H5O_link_t *new_table;
@@ -568,7 +576,10 @@ H5G__link_append_table(H5G_link_table_t *ltable, size_t *capacity, const H5O_lin
         /* Check both doubling and the allocation-size multiplication. */
         if (*capacity >= max_capacity)
             HGOTO_ERROR(H5E_RESOURCE, H5E_OVERFLOW, FAIL, "link table is too large");
-        new_capacity = *capacity > max_capacity / 2 ? max_capacity : MAX(1, 2 * *capacity);
+        if (*capacity > max_capacity / 2)
+            new_capacity = max_capacity;
+        else
+            new_capacity = MAX(H5G_LINK_TABLE_INIT_SIZE, 2 * *capacity);
         if (NULL ==
             (new_table = (H5O_link_t *)H5MM_realloc(ltable->lnks, new_capacity * sizeof(*ltable->lnks))))
             HGOTO_ERROR(H5E_RESOURCE, H5E_NOSPACE, FAIL, "unable to extend link table");
@@ -576,12 +587,14 @@ H5G__link_append_table(H5G_link_table_t *ltable, size_t *capacity, const H5O_lin
         *capacity    = new_capacity;
     }
 
-    /* H5O_msg_copy cleans up its copy on failure; do not count that slot. */
-    if (NULL == H5O_msg_copy(H5O_LINK_ID, lnk, &ltable->lnks[ltable->nlinks]))
-        HGOTO_ERROR(H5E_SYM, H5E_CANTCOPY, FAIL, "can't copy link message");
-    ltable->nlinks++;
+    /* The table now owns the copy. */
+    ltable->lnks[ltable->nlinks++] = copied_lnk;
+    have_copy                      = false;
 
 done:
+    if (have_copy && H5O_msg_reset(H5O_LINK_ID, &copied_lnk) < 0)
+        HDONE_ERROR(H5E_SYM, H5E_CANTFREE, FAIL, "unable to release link copy");
+
     FUNC_LEAVE_NOAPI(ret_value)
 } /* end H5G__link_append_table() */
 
@@ -606,14 +619,19 @@ H5G__link_release_table(H5G_link_table_t *ltable)
     /* Sanity check */
     assert(ltable);
 
-    /* An allocated table may be empty if copying the first link failed. */
+    /* Release link info and its table, if allocated. */
     if (ltable->lnks) {
+        /* The builders only allocate the array to store a link */
+        assert(ltable->nlinks > 0);
+
         for (u = 0; u < ltable->nlinks; u++)
             if (H5O_msg_reset(H5O_LINK_ID, &(ltable->lnks[u])) < 0)
                 HGOTO_ERROR(H5E_SYM, H5E_CANTFREE, FAIL, "unable to release link message");
 
         ltable->lnks = (H5O_link_t *)H5MM_xfree(ltable->lnks);
     }
+    else
+        assert(ltable->nlinks == 0);
     ltable->nlinks = 0;
 
 done:

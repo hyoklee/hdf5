@@ -12,14 +12,14 @@ jobs:
     runs-on: windows-2022
     steps:
       - name: cmake
-        uses: lukka/get-cmake@f86dd60acae0d132056913e248bdabf0e0580b7a # latest
+        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # latest
       - name: oneapi
-        uses: awvwgk/setup-fortran@1f630c95fa9e0c941248f52e4674260139020365 # main
+        uses: awvwgk/setup-fortran@0d5f20c1e84319e4c7da0a09888010d43f6c3f6b # main
         with:
           compiler: intel
           version: '2025.0'
       - name: mpi
-        uses: mpi4py/setup-mpi@3417e34f1394a16723d7913c236642c24e95fd5a # v1.4.4
+        uses: mpi4py/setup-mpi@231cbb22b6143150c89040e33af4e08f12ee5481 # v1.4.5
         with:
           mpi: intelmpi
       - name: checkout

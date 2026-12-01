@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - name: set
-        uses: cygwin/cygwin-install-action@c5eb27ed15a7d44ab7f1692da259c86bf800898d # master
+        uses: cygwin/cygwin-install-action@cbd7f4df4203f563b16dee7511c809e08742504a # master
         with:
           packages: cmake gcc-fortran make ninja perl zlib-devel
       - name: test

@@ -4992,10 +4992,7 @@ resize_configs_are_equal(const H5C_auto_size_ctl_t *a, const H5C_auto_size_ctl_t
         return (false);
     else if ((a->rpt_fcn == NULL) != (b->rpt_fcn == NULL))
         return (false);
-/* With PE DLLs (MinGW, Cygwin) the address of a library function taken
- * outside the DLL may be an import thunk, so the pointers can differ.
- */
-#if !defined(H5_HAVE_MINGW) && !defined(__CYGWIN__)
+#ifndef H5_HAVE_MINGW
     else if (a->rpt_fcn != b->rpt_fcn)
         return (false);
 #endif

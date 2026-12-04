@@ -614,9 +614,10 @@ H5RT_search(H5RT_t *rtree, hsize_t min[], hsize_t max[], H5RT_result_set_t **res
 done:
     if (ret_value < 0) {
         /* Clean up buffer on failure */
-        if (H5RT_free_results(result_set) < 0)
+        if (result_set && H5RT_free_results(result_set) < 0)
             HDONE_ERROR(H5E_RTREE, H5E_CANTFREE, FAIL, "unable to free result set on error");
-        *results_out = NULL;
+        if (results_out)
+            *results_out = NULL;
     }
     FUNC_LEAVE_NOAPI(ret_value)
 } /* end H5RT_search() */

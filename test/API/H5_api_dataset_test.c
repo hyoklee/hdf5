@@ -1147,7 +1147,7 @@ test_create_dataset_random_shapes(void H5_ATTR_UNUSED *params)
 
     for (i = 0; i < DATASET_SHAPE_TEST_NUM_ITERATIONS; i++) {
         char name[100];
-        int  ndims = arc4random() % DATASET_SHAPE_TEST_MAX_DIMS + 1;
+        int  ndims = (int)(arc4random() % DATASET_SHAPE_TEST_MAX_DIMS) + 1;
 
         if ((space_id = generate_random_dataspace(ndims, NULL, NULL, false)) < 0) {
             H5_FAILED();
@@ -1532,7 +1532,7 @@ test_create_dataset_compound_types(void H5_ATTR_UNUSED *params)
     if ((fspace_id = generate_random_dataspace(DATASET_COMPOUND_TYPE_TEST_DSET_RANK, NULL, NULL, false)) < 0)
         TEST_ERROR;
 
-    num_passes = (arc4random() % DATASET_COMPOUND_TYPE_TEST_MAX_PASSES) + 1;
+    num_passes = (int)(arc4random() % DATASET_COMPOUND_TYPE_TEST_MAX_PASSES) + 1;
 
     for (i = 0; i < (size_t)num_passes; i++) {
         size_t num_subtypes;

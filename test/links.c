@@ -405,7 +405,10 @@ const H5L_class_t UD_plist_class[1] = {{
 static void
 fix_ext_filename(char *path_name, char *cwd, const char *file_name)
 {
-    snprintf(path_name, NAME_BUF_SIZE, "%s/%s", cwd, file_name);
+    int n = snprintf(path_name, NAME_BUF_SIZE, "%s/%s", cwd, file_name);
+
+    if (n < 0 || n >= NAME_BUF_SIZE)
+        fprintf(stderr, "external file path was truncated\n");
 }
 
 /*-------------------------------------------------------------------------

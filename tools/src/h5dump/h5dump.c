@@ -604,7 +604,7 @@ parse_mask_list(const char *h_list)
         ptr = h_list;
         while (*ptr) {
             /* scan for an offset which is an unsigned int */
-            if (!isdigit(*ptr)) {
+            if (!isdigit((unsigned char)*ptr)) {
                 error_msg("Bad mask list(%s)\n", h_list);
                 return FAIL;
             }
@@ -617,7 +617,7 @@ parse_mask_list(const char *h_list)
             }
 
             /* skip to end of integer */
-            while (isdigit(*++ptr))
+            while (isdigit((unsigned char)*++ptr))
                 ;
             /* Look for the common separator */
             if (*ptr++ != ',') {
@@ -626,7 +626,7 @@ parse_mask_list(const char *h_list)
             }
 
             /* scan for a length which is a positive int */
-            if (!isdigit(*ptr)) {
+            if (!isdigit((unsigned char)*ptr)) {
                 error_msg("Bad mask list(%s)\n", h_list);
                 return FAIL;
             }
@@ -643,7 +643,7 @@ parse_mask_list(const char *h_list)
             }
 
             /* skip to end of int */
-            while (isdigit(*++ptr))
+            while (isdigit((unsigned char)*++ptr))
                 ;
 
             /* store the offset,length pair */

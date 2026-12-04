@@ -398,10 +398,10 @@ H5Z__get_token(H5Z_token *current)
     current->tok_begin = current->tok_end;
 
     while (current->tok_begin[0] != '\0') {
-        if (isspace(current->tok_begin[0])) {
+        if (isspace((unsigned char)current->tok_begin[0])) {
             /* ignore whitespace */
         }
-        else if (isdigit(current->tok_begin[0]) || current->tok_begin[0] == '.') {
+        else if (isdigit((unsigned char)current->tok_begin[0]) || current->tok_begin[0] == '.') {
             current->tok_end = current->tok_begin;
 
             /*
@@ -413,7 +413,7 @@ H5Z__get_token(H5Z_token *current)
                 /* is number */
                 current->tok_type = H5Z_XFORM_INTEGER;
 
-                while (isdigit(current->tok_end[0]))
+                while (isdigit((unsigned char)current->tok_end[0]))
                     ++current->tok_end;
             }
 
@@ -430,7 +430,7 @@ H5Z__get_token(H5Z_token *current)
                 if (current->tok_end[0] == '.')
                     do {
                         ++current->tok_end;
-                    } while (isdigit(current->tok_end[0]));
+                    } while (isdigit((unsigned char)current->tok_end[0]));
 
                 if (current->tok_end[0] == 'e' || current->tok_end[0] == 'E') {
                     ++current->tok_end;
@@ -438,18 +438,18 @@ H5Z__get_token(H5Z_token *current)
                     if (current->tok_end[0] == '-' || current->tok_end[0] == '+')
                         ++current->tok_end;
 
-                    if (!isdigit(current->tok_end[0])) {
+                    if (!isdigit((unsigned char)current->tok_end[0])) {
                         current->tok_type = H5Z_XFORM_ERROR;
                         HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, current,
                                     "Invalidly formatted floating point number");
                     }
 
-                    while (isdigit(current->tok_end[0]))
+                    while (isdigit((unsigned char)current->tok_end[0]))
                         ++current->tok_end;
                 }
 
                 /* Check that this is a properly formatted numerical value */
-                if (isalpha(current->tok_end[0]) || current->tok_end[0] == '.') {
+                if (isalpha((unsigned char)current->tok_end[0]) || current->tok_end[0] == '.') {
                     current->tok_type = H5Z_XFORM_ERROR;
                     HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, current, "Invalidly formatted floating point number");
                 }
@@ -457,12 +457,12 @@ H5Z__get_token(H5Z_token *current)
 
             break;
         }
-        else if (isalpha(current->tok_begin[0])) {
+        else if (isalpha((unsigned char)current->tok_begin[0])) {
             /* is symbol */
             current->tok_type = H5Z_XFORM_SYMBOL;
             current->tok_end  = current->tok_begin;
 
-            while (isalnum(current->tok_end[0]))
+            while (isalnum((unsigned char)current->tok_end[0]))
                 ++current->tok_end;
 
             break;
@@ -1440,11 +1440,11 @@ H5Z_xform_create(const char *expr)
      * A more sophisticated check is needed to support scientific notation.
      */
     for (i = 0; i < strlen(expr); i++) {
-        if (isalpha(expr[i])) {
+        if (isalpha((unsigned char)expr[i])) {
             if ((i > 0) && (i < (strlen(expr) - 1))) {
                 if (((expr[i] == 'E') || (expr[i] == 'e')) &&
-                    (isdigit(expr[i - 1]) || (expr[i - 1] == '.')) &&
-                    (isdigit(expr[i + 1]) || (expr[i + 1] == '-') || (expr[i + 1] == '+')))
+                    (isdigit((unsigned char)expr[i - 1]) || (expr[i - 1] == '.')) &&
+                    (isdigit((unsigned char)expr[i + 1]) || (expr[i + 1] == '-') || (expr[i + 1] == '+')))
                     continue;
             } /* end if */
 
@@ -1578,7 +1578,7 @@ H5Z_xform_copy(H5Z_data_xform_t **data_xform_prop)
         /* Find the number of times "x" is used in this equation, and allocate room for storing that many
          * points */
         for (i = 0; i < strlen(new_data_xform_prop->xform_exp); i++)
-            if (isalpha(new_data_xform_prop->xform_exp[i]))
+            if (isalpha((unsigned char)new_data_xform_prop->xform_exp[i]))
                 count++;
 
         if (count > 0)

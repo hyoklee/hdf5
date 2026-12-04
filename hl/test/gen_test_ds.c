@@ -113,7 +113,7 @@ error:
 static hid_t
 open_test_file(const char *fileext)
 {
-    char filename[65];
+    char filename[128];
 
     snprintf(filename, sizeof(filename), "%s%s%s", FILENAME, fileext, FILEEXT);
 

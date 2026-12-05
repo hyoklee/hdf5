@@ -2915,7 +2915,6 @@ END SUBROUTINE setup_buffer
 
 SUBROUTINE test_nbit(total_error )
 
-  USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY : IEEE_IS_NAN
   IMPLICIT NONE
   INTEGER, PARAMETER :: wp = C_FLOAT !should map to REAL*4 on most modern processors
   INTEGER, INTENT(INOUT) :: total_error
@@ -3007,8 +3006,6 @@ SUBROUTINE test_nbit(total_error )
   !
   i_loop: DO i = 1, dims(1)
      j_loop: DO j = 1, dims(2)
-
-        IF(IEEE_IS_NAN(orig_data(i,j))) CYCLE  ! skip IF value is NaN
 
         IF( .NOT.check_real_eq( new_data(i,j), orig_data(i,j)) ) THEN
            total_error = total_error + 1

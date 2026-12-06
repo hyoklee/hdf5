@@ -358,7 +358,7 @@ H5FD__mpio_init(void)
 
     /* Allow MPI buf-and-file-type optimizations? */
     env = getenv("HDF5_MPI_OPT_TYPES");
-    if (env && isdigit(*env))
+    if (env && isdigit((unsigned char)*env))
         H5FD_mpi_opt_types_g = (0 == strtol(env, NULL, 0)) ? false : true;
 
 #ifdef H5FDmpio_DEBUG

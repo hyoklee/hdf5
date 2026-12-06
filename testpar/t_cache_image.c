@@ -25,8 +25,8 @@
 #define DSET_SIZE               (40 * CHUNK_SIZE)
 #define MAX_NUM_DSETS           256
 #define PAR_NUM_DSETS           32
-#define PAGE_SIZE               (4 * 1024)
-#define PB_SIZE                 (64 * PAGE_SIZE)
+#define CACHE_IMAGE_PAGE_SIZE   (4 * 1024)
+#define PB_SIZE                 (64 * CACHE_IMAGE_PAGE_SIZE)
 
 /* global variable declarations: */
 
@@ -947,7 +947,7 @@ open_hdf5_file(const bool create_file, const bool mdci_sbem_expected, const bool
 
     if ((pass) && (config_fsm)) {
 
-        if (H5Pset_file_space_page_size(fcpl_id, PAGE_SIZE) == FAIL) {
+        if (H5Pset_file_space_page_size(fcpl_id, CACHE_IMAGE_PAGE_SIZE) == FAIL) {
 
             pass         = false;
             failure_mssg = "H5Pset_file_space_page_size() failed.\n";

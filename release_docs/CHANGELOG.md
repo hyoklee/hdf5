@@ -120,6 +120,19 @@ We would like to thank the many HDF5 community members who contributed to this r
 
    Fixes GitHub issue #6862
 
+### Fixed thread-enabled builds on platforms without pthread cancellation support
+
+   CMake now checks whether the pthread cancellation APIs can be compiled and
+   linked. On platforms without these APIs, such as Android, the library uses
+   its existing no-op cancellation path while retaining thread synchronization
+   and thread-safe support. The existing cancellation behavior is unchanged
+   on platforms where the check succeeds.
+
+   The thread cancellation test is only enabled when the required pthread
+   cancellation APIs are available.
+
+   Addresses GitHub issue #4987.
+
 ### Fixed an uninitialized pointer read in H5Pget_fapl_ros3_token()
 
 `H5Pget_fapl_ros3_token()` declared its source pointer without an initializer
@@ -175,6 +188,21 @@ Fixes GitHub issue #6757.
    hint itself.
 
 ## Java Library
+
+### Fixed crashes in binary output from `H5export_dataset()` and `H5export_attribute()`
+
+   Exporting as binary crashed when a dataset, attribute, array or sequence held more than
+   one variable-length string, because the string's length replaced the element size used
+   to step to the next element. Where it did not crash, it could write the wrong strings. It
+   also crashed on a NULL variable-length string. These strings are now exported correctly,
+   and a NULL string is written as nothing, the same as an empty string.
+
+### Fixed empty text output from `H5export_dataset()` and `H5export_attribute()` on macOS
+
+   On macOS, exporting a dataset or attribute as text always wrote a single empty line,
+   with no error. The text formatting code branched on an uninitialized format string for
+   64-bit integers, which is undefined behavior and broke formatting for every type. That
+   format string was replaced with direct format specifiers.
 
 ## Configuration
 

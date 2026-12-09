@@ -308,7 +308,8 @@ H5HL_protect(H5F_t *f, haddr_t addr, unsigned flags)
 
     /* Check arguments */
     assert(f);
-    assert(H5_addr_defined(addr));
+    if (!H5_addr_defined(addr))
+        HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, NULL, "undefined local heap address");
 
     /* Only the H5AC__READ_ONLY_FLAG may appear in flags */
     assert((flags & (unsigned)(~H5AC__READ_ONLY_FLAG)) == 0);
@@ -581,8 +582,8 @@ H5HL_insert(H5F_t *f, H5HL_t *heap, size_t buf_size, const void *buf, size_t *of
         else if (fl->size == need_size) {
             /* Free block of exact size found */
             offset = fl->offset;
-            fl     = H5HL__remove_free(heap, fl);
-            found  = true;
+            H5HL__remove_free(heap, fl);
+            found = true;
             break;
         }
         else if (!last_fl || last_fl->offset < fl->offset) {

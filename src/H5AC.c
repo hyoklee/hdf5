@@ -166,7 +166,7 @@ H5AC__init_package(void)
         const char *s; /* String for environment variables */
 
         s = getenv("H5_COLL_API_SANITY_CHECK");
-        if (s && isdigit(*s)) {
+        if (s && isdigit((unsigned char)*s)) {
             long env_val               = strtol(s, NULL, 0);
             H5_coll_api_sanity_check_g = (0 == env_val) ? false : true;
         }

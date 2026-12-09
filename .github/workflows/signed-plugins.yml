@@ -25,6 +25,9 @@ on:
 env:
   CTEST_OUTPUT_ON_FAILURE: 1
 
+permissions:
+  contents: read
+
 jobs:
   # Test signature verification across platforms and configurations
   test-signed-plugins:

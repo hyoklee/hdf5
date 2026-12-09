@@ -1824,17 +1824,17 @@ test_external(hid_t fapl, bool use_select_io)
     /* create a new file */
     h5_fixname(FILENAME[3], fapl, filename, sizeof filename);
     if ((fid = H5Fcreate(filename, H5F_ACC_TRUNC, H5P_DEFAULT, fapl)) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* modify dataset creation properties */
     if ((dcpl = H5Pcreate(H5P_DATASET_CREATE)) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     if (H5Pset_external(dcpl, EXT_FILE_NAME1, 0, size) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     if (H5Pset_external(dcpl, EXT_FILE_NAME2, 0, size) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     {
 
@@ -1843,7 +1843,7 @@ test_external(hid_t fapl, bool use_select_io)
         hsize_t file_size;   /*sizeof external file segment    */
 
         if (H5Pget_external(dcpl, 0, sizeof(name), name, &file_offset, &file_size) < 0)
-            FAIL_STACK_ERROR;
+            TEST_ERROR;
     }
 
     /*-------------------------------------------------------------------------
@@ -1861,13 +1861,13 @@ test_external(hid_t fapl, bool use_select_io)
 
     /* create the data space with unlimited dimensions. */
     if ((sid = H5Screate_simple(RANK2, dims_o, maxdims)) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
     if ((did = H5Dcreate2(fid, "dset1", H5T_NATIVE_INT, sid, H5P_DEFAULT, dcpl, H5P_DEFAULT)) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
     if (H5Dwrite(did, H5T_NATIVE_INT, sid, H5S_ALL, dxpl, buf_o) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
     if (H5Sclose(sid) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /*-------------------------------------------------------------------------
      * read
@@ -1876,7 +1876,7 @@ test_external(hid_t fapl, bool use_select_io)
 
     /* read */
     if (H5Dread(did, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, buf_ro) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
 #if defined(H5_SET_EXTENT_DEBUG)
     printf("\n");
@@ -1910,18 +1910,18 @@ test_external(hid_t fapl, bool use_select_io)
 
     /* set new dimensions for the array. */
     if (H5Dset_extent(did, dims_e) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* get the space */
     if ((sid = H5Dget_space(did)) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* get dimensions */
     if (H5Sget_simple_extent_dims(sid, dims_r, NULL) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     if (H5Sclose(sid) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* check dimensions */
     for (i = 0; i < RANK2; i++) {
@@ -1931,7 +1931,7 @@ test_external(hid_t fapl, bool use_select_io)
 
     /* read */
     if (H5Dread(did, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, buf_e) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
 #if defined(H5_SET_EXTENT_DEBUG)
     printf("\n");
@@ -1973,18 +1973,18 @@ test_external(hid_t fapl, bool use_select_io)
 
     /* set new dimensions for the array. */
     if (H5Dset_extent(did, dims_s) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* get the space */
     if ((sid = H5Dget_space(did)) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* get dimensions */
     if (H5Sget_simple_extent_dims(sid, dims_r, NULL) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     if (H5Sclose(sid) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     /* check dimensions */
     for (i = 0; i < RANK2; i++) {
@@ -1999,7 +1999,7 @@ test_external(hid_t fapl, bool use_select_io)
 
     /* read */
     if (H5Dread(did, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, buf_s) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
 #if defined(H5_SET_EXTENT_DEBUG)
     printf("\n");
@@ -2046,13 +2046,13 @@ test_external(hid_t fapl, bool use_select_io)
      */
 
     if (H5Pclose(dcpl) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     if (H5Dclose(did) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     if (H5Fclose(fid) < 0)
-        FAIL_STACK_ERROR;
+        TEST_ERROR;
 
     PASSED();
 
@@ -2345,16 +2345,17 @@ test_random_rank4(hid_t fapl, hid_t dcpl, hid_t dxpl, bool do_fillvalue, bool di
 
     /* Generate random chunk dimensions, 2-4 */
     for (i = 0; i < 4; i++)
-        cdims[i] = (hsize_t)((rand() % 3) + 2);
+        cdims[i] = (hsize_t)((arc4random() % 3) + 2);
 
     /* Pick iteration to shrink dataset to 1x1x1x1 */
-    scalar_iter = (unsigned)(rand() % RAND4_NITER);
+    scalar_iter = (unsigned)(arc4random() % RAND4_NITER);
 
     /* Generate initial dataset size, 1-10, unless using fixed array index or
      * scalar_iter is 0 */
     for (i = 0; i < 4; i++) {
         dims[i] =
-            (hsize_t)(index_type != RANK4_INDEX_FARRAY ? (0 == scalar_iter ? 1 : ((rand() % 10) + 1)) : 10);
+            (hsize_t)(index_type != RANK4_INDEX_FARRAY ? (0 == scalar_iter ? 1 : ((arc4random() % 10) + 1))
+                                                       : 10);
         dim_log->arr[0][i] = dims[i];
     } /* end for */
 
@@ -2388,7 +2389,7 @@ test_random_rank4(hid_t fapl, hid_t dcpl, hid_t dxpl, bool do_fillvalue, bool di
                 for (k = 0; k < dims[1]; k++)
                     for (l = 0; l < dims[2]; l++)
                         for (m = 0; m < dims[3]; m++)
-                            wbuf->arr[j][k][l][m] = rand();
+                            wbuf->arr[j][k][l][m] = (int)arc4random();
 
             /* Write data */
             if (H5Dwrite(dset, H5T_NATIVE_INT, mspace, H5S_ALL, dxpl, wbuf) < 0)
@@ -2400,8 +2401,8 @@ test_random_rank4(hid_t fapl, hid_t dcpl, hid_t dxpl, bool do_fillvalue, bool di
         zero_dim = false;
         for (j = 0; j < 4; j++) {
             old_dims[j] = dims[j];
-            if ((dims[j] = (hsize_t)(i == scalar_iter ? 1 : (rand() % 11))) == 0)
-                if ((dims[j] = (hsize_t)(rand() % 11)) == 0)
+            if ((dims[j] = (hsize_t)(i == scalar_iter ? 1 : (arc4random() % 11))) == 0)
+                if ((dims[j] = (hsize_t)(arc4random() % 11)) == 0)
                     zero_dim = true;
             dim_log->arr[i + 1][j] = dims[j];
         } /* end for */
@@ -2591,16 +2592,17 @@ test_random_rank4_vl(hid_t fapl, hid_t dcpl, hid_t dxpl, bool do_fillvalue, bool
 
     /* Generate random chunk dimensions, 2-4 */
     for (i = 0; i < 4; i++)
-        cdims[i] = (hsize_t)((rand() % 3) + 2);
+        cdims[i] = (hsize_t)((arc4random() % 3) + 2);
 
     /* Pick iteration to shrink dataset to 1x1x1x1 */
-    scalar_iter = (unsigned)(rand() % RAND4_NITER);
+    scalar_iter = (unsigned)(arc4random() % RAND4_NITER);
 
     /* Generate initial dataset size, 1-10, unless using fixed array index or
      * scalar_iter is 0 */
     for (i = 0; i < 4; i++) {
         dims[i] =
-            (hsize_t)(index_type != RANK4_INDEX_FARRAY ? (0 == scalar_iter ? 1 : ((rand() % 10) + 1)) : 10);
+            (hsize_t)(index_type != RANK4_INDEX_FARRAY ? (0 == scalar_iter ? 1 : ((arc4random() % 10) + 1))
+                                                       : 10);
         dim_log->arr[0][i] = dims[i];
     }
 
@@ -2647,8 +2649,8 @@ test_random_rank4_vl(hid_t fapl, hid_t dcpl, hid_t dxpl, bool do_fillvalue, bool
                 for (k = 0; k < dims[1]; k++)
                     for (l = 0; l < dims[2]; l++)
                         for (m = 0; m < dims[3]; m++) {
-                            ((int *)wbuf->arr[j][k][l][m].p)[0] = rand();
-                            ((int *)wbuf->arr[j][k][l][m].p)[1] = rand();
+                            ((int *)wbuf->arr[j][k][l][m].p)[0] = (int)arc4random();
+                            ((int *)wbuf->arr[j][k][l][m].p)[1] = (int)arc4random();
                         } /* end for */
 
             /* Write data */
@@ -2661,8 +2663,8 @@ test_random_rank4_vl(hid_t fapl, hid_t dcpl, hid_t dxpl, bool do_fillvalue, bool
         zero_dim = false;
         for (j = 0; j < 4; j++) {
             old_dims[j] = dims[j];
-            if ((dims[j] = (hsize_t)(i == scalar_iter ? 1 : (rand() % 11))) == 0)
-                if ((dims[j] = (hsize_t)(rand() % 11)) == 0)
+            if ((dims[j] = (hsize_t)(i == scalar_iter ? 1 : (arc4random() % 11))) == 0)
+                if ((dims[j] = (hsize_t)(arc4random() % 11)) == 0)
                     zero_dim = true;
             dim_log->arr[i + 1][j] = dims[j];
         }

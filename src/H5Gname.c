@@ -1047,6 +1047,10 @@ H5G__get_name_by_addr_cb(hid_t H5_ATTR_UNUSED gid, const char *path, const H5O_l
 
     FUNC_ENTER_PACKAGE
 
+        /* Silence compiler */
+        (void)
+    gid;
+
     /* Sanity check */
     assert(path);
     assert(obj_oloc);

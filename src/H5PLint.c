@@ -369,6 +369,10 @@ H5PL__open(const char *path, H5PL_type_t type, const H5PL_key_t *key, bool *succ
     if (plugin_type)
         *plugin_type = H5PL_TYPE_ERROR;
 
+    /* Reject paths with traversal sequences before passing to dlopen */
+    if (strstr(path, "../") || strstr(path, "/.."))
+        HGOTO_DONE(SUCCEED);
+
 #ifdef H5_REQUIRE_DIGITAL_SIGNATURE
     /* Verify plugin signature before loading */
     if (H5PL__verify_signature_appended(path) < 0)

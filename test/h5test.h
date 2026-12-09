@@ -25,6 +25,19 @@
 #include "H5Eprivate.h"
 
 /*
+ * On platforms without arc4random() (e.g. Linux, Windows), provide a
+ * non-negative wrapper around rand(). On OpenBSD and other BSDs, the
+ * native arc4random() returns uint32_t and is always non-negative.
+ */
+#ifndef H5_HAVE_ARC4RANDOM
+static H5_ATTR_UNUSED unsigned int
+arc4random(void)
+{
+    return (unsigned int)rand();
+}
+#endif
+
+/*
  * This contains the filename prefix specified as command line option for
  * the parallel test files.
  */
@@ -55,24 +68,30 @@ H5TEST_DLLVAR MPI_Info h5_io_info_g; /* MPI INFO object for IO */
         printf("Testing %-62s", WHAT);                                                                       \
         fflush(stdout);                                                                                      \
         n_tests_run_g++;                                                                                     \
+        h5_failure_reported_g = false;                                                                       \
     } while (0)
 #define TESTING_2(WHAT)                                                                                      \
     do {                                                                                                     \
         printf("  Testing %-60s", WHAT);                                                                     \
         fflush(stdout);                                                                                      \
         n_tests_run_g++;                                                                                     \
+        h5_failure_reported_g = false;                                                                       \
     } while (0)
 #define PASSED()                                                                                             \
     do {                                                                                                     \
         puts(" PASSED");                                                                                     \
         fflush(stdout);                                                                                      \
         n_tests_passed_g++;                                                                                  \
+        h5_failure_reported_g = false;                                                                       \
     } while (0)
 #define H5_FAILED()                                                                                          \
     do {                                                                                                     \
-        puts("*FAILED*");                                                                                    \
-        fflush(stdout);                                                                                      \
-        n_tests_failed_g++;                                                                                  \
+        if (!h5_failure_reported_g) {                                                                        \
+            puts("*FAILED*");                                                                                \
+            fflush(stdout);                                                                                  \
+            n_tests_failed_g++;                                                                              \
+            h5_failure_reported_g = true;                                                                    \
+        }                                                                                                    \
     } while (0)
 #define H5_WARNING()                                                                                         \
     do {                                                                                                     \
@@ -84,6 +103,7 @@ H5TEST_DLLVAR MPI_Info h5_io_info_g; /* MPI INFO object for IO */
         puts(" -SKIP-");                                                                                     \
         fflush(stdout);                                                                                      \
         n_tests_skipped_g++;                                                                                 \
+        h5_failure_reported_g = false;                                                                       \
     } while (0)
 #define PUTS_ERROR(s)                                                                                        \
     do {                                                                                                     \
@@ -125,6 +145,7 @@ H5TEST_DLLVAR MPI_Info h5_io_info_g; /* MPI INFO object for IO */
         printf("Testing %-62s", WHAT);                                                                       \
         puts("");                                                                                            \
         fflush(stdout);                                                                                      \
+        h5_failure_reported_g = false;                                                                       \
     } while (0)
 
 /*
@@ -155,7 +176,10 @@ H5TEST_DLLVAR MPI_Info h5_io_info_g; /* MPI INFO object for IO */
     part_##part_name##_end:
 #define PART_ERROR(part_name)                                                                                \
     do {                                                                                                     \
-        n_tests_failed_g++;                                                                                  \
+        if (!h5_failure_reported_g) {                                                                        \
+            n_tests_failed_g++;                                                                              \
+            h5_failure_reported_g = true;                                                                    \
+        }                                                                                                    \
         part_nerrors++;                                                                                      \
         goto part_##part_name##_end;                                                                         \
     } while (0)
@@ -226,6 +250,7 @@ H5TEST_DLLVAR size_t   n_tests_run_g;
 H5TEST_DLLVAR size_t   n_tests_passed_g;
 H5TEST_DLLVAR size_t   n_tests_failed_g;
 H5TEST_DLLVAR size_t   n_tests_skipped_g;
+H5TEST_DLLVAR bool     h5_failure_reported_g;
 H5TEST_DLLVAR uint64_t vol_cap_flags_g;
 
 /**
@@ -1442,6 +1467,15 @@ H5TEST_DLL herr_t h5_load_aws_profile(const char *profile_name, bool *profile_fo
                                       size_t key_id_out_len, char *secret_access_key_out,
                                       size_t secret_access_key_out_len, char *aws_region_out,
                                       size_t aws_region_out_len);
+#endif
+
+/* On OpenBSD, rand() triggers a linker warning suggesting arc4random().
+ * Redirect rand() to arc4random() so test files avoid the warning without
+ * needing individual changes. Mask the high bit so the result fits in
+ * rand()'s non-negative range [0, RAND_MAX], avoiding sign-cast issues
+ * when the uint32_t value is used as a signed int (e.g. in modulo). */
+#ifdef __OpenBSD__
+#define rand() ((int)(arc4random() & 0x7fffffffu))
 #endif
 
 #ifdef __cplusplus

@@ -194,7 +194,7 @@ static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},
  * Return:      Does not return
  *-------------------------------------------------------------------------
  */
-static void
+H5_ATTR_NORETURN static void
 leave(int ret)
 {
     h5tools_close();
@@ -1760,7 +1760,7 @@ main(int argc, char *argv[])
     /* "Default" HDFS configuration */
     hdfs_fa_g->version            = H5FD__CURR_HDFS_FAPL_T_VERSION;
     hdfs_fa_g->stream_buffer_size = 2048;
-    strcpy(hdfs_fa_g->namenode_name, "localhost");
+    strlcpy(hdfs_fa_g->namenode_name, "localhost", sizeof(hdfs_fa_g->namenode_name));
 #endif
 
     if (parse_command_line(argc, (const char *const *)argv, &hand) < 0)

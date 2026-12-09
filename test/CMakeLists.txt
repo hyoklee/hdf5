@@ -6,6 +6,7 @@
 #-----------------------------------------------------------------------------
 cmake_minimum_required (VERSION 3.26)
 project (HDF5_TEST C)
+set (CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # Include plugin signing helper function
 include(${HDF5_SOURCE_DIR}/config/cmake/SignPlugin.cmake)
@@ -463,6 +464,7 @@ set (H5_TESTS
     testhdf5 # multiple source
     cache_tagging
     lheap
+    malformed
     ohdr
     stab
     gheap
@@ -486,6 +488,7 @@ set (H5_TESTS
     external_env
     efc
     links
+    table_counts
     unlink
     twriteorder
     big
@@ -564,12 +567,26 @@ set (H5_TESTS_MULTIPLE
     ttsafe
     mirror_vfd
 )
+
+# dtypes.c triggers LNK1322 (Cortex-A53 errata 843419) on MSVC ARM64 even
+# with /Gy: a section in the object file exceeds the threshold for the ARM
+# errata linker workaround.  Skip building and testing dtypes on this platform.
+if (MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
+  list (REMOVE_ITEM H5_TESTS dtypes)
+endif ()
+
 # Only build single source tests here
 foreach (h5_test ${H5_TESTS} ${H5_EXPRESS_TESTS} ${H5_S3TESTS})
   if (NOT h5_test IN_LIST H5_TESTS_MULTIPLE)
     ADD_H5_EXE(${h5_test})
   endif ()
 endforeach ()
+
+# NVHPC 26.3 LLC crashes with signal 6 in instruction selection when
+# compiling dt_arith.c at -O1. Use -O0 to work around the compiler bug.
+if (CMAKE_C_COMPILER_ID MATCHES "NVHPC|PGI")
+  target_compile_options(dt_arith PRIVATE "-O0")
+endif ()
 
 ##############################################################################
 ###           M U L T I P L E  S O U R C E   T E S T S                     ###

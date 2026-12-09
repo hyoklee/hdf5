@@ -72,7 +72,10 @@ const char *volnames[] = {
     H5VL_PASSTHRU_NAME,
 };
 
-/* Names of VFDs. These names are always available so that
+/**
+ \ingroup h5tools
+
+ * Names of VFDs. These names are always available so that
  * the tools can emit special messages when a VFD is asked
  * for by name but is not compiled into the library or is
  * somehow otherwise not enabled.
@@ -1813,7 +1816,7 @@ render_bin_output(FILE *stream, hid_t container, hid_t tid, void *_mem, hsize_t 
 
                 bytes_wrote = fwrite(mem, 1, bytes_in, stream);
 
-                if (bytes_wrote != bytes_in || (0 == bytes_wrote && ferror(stream)))
+                if (bytes_wrote != bytes_in)
                     H5TOOLS_THROW((-1), "fwrite failed");
 
                 block_index -= (hsize_t)bytes_wrote;

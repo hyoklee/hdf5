@@ -22,6 +22,7 @@ if (DOXYGEN_FOUND)
   set (DOXYGEN_OUTPUT_DIRECTORY ${HDF5_BINARY_DIR}/hdf5lib_docs)
   set (DOXYGEN_EXAMPLES_DIRECTORY "${HDF5_DOXYGEN_DIR}/dox/cookbook ${HDF5_DOXYGEN_DIR}/examples ${HDF5_SRC_DIR} ${HDF5_SOURCE_DIR}/docs ${HDF5_TEST_SRC_DIR}")
   set (DOXYGEN_LAYOUT_FILE ${HDF5_DOXYGEN_DIR}/hdf5doxy_layout.xml)
+  set (DOXYGEN_LATEX_HEADER ${HDF5_DOXYGEN_DIR}/latex_header.tex)
   set (DOXYGEN_HTML_HEADER ${HDF5_DOXYGEN_DIR}/hdf5_header.html)
   set (DOXYGEN_HTML_FOOTER ${HDF5_DOXYGEN_DIR}/hdf5_footer.html)
   set (DOXYGEN_HTML_EXTRA_STYLESHEET "${HDF5_DOXYGEN_DIR}/hdf5doxy.css ${HDF5_DOXYGEN_DIR}/doxygen-awesome.css")
@@ -60,6 +61,14 @@ if (DOXYGEN_FOUND)
   include(${HDF5_DOXYGEN_DIR}/H5version_doxygen.cmake)
   list (JOIN _doxygen_predefined_entries " " DOXYGEN_PREDEFINED)
   set (DOXYGEN_WARN_AS_ERROR ${HDF5_DOXY_WARNINGS})
+  # Enable LaTeX generation only when epstopdf is available (Doxygen 1.16+ treats
+  # a missing epstopdf as a fatal error, so we disable it when not present)
+  find_program (EPSTOPDF_FOUND epstopdf)
+  if (EPSTOPDF_FOUND)
+    set (DOXYGEN_GENERATE_LATEX YES)
+  else ()
+    set (DOXYGEN_GENERATE_LATEX NO)
+  endif ()
 
 # This configure and individual custom targets work together
   # Replace variables inside @@ with the current values

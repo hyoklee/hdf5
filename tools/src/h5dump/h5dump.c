@@ -141,11 +141,10 @@ static struct h5_long_options l_opts[] = {{"attribute", require_arg, 'a'},
  * Return:      Does not return
  *-------------------------------------------------------------------------
  */
-static void
+H5_ATTR_NORETURN static void
 leave(int ret)
 {
     h5tools_close();
-
     exit(ret);
 }
 
@@ -605,7 +604,7 @@ parse_mask_list(const char *h_list)
         ptr = h_list;
         while (*ptr) {
             /* scan for an offset which is an unsigned int */
-            if (!isdigit(*ptr)) {
+            if (!isdigit((unsigned char)*ptr)) {
                 error_msg("Bad mask list(%s)\n", h_list);
                 return FAIL;
             }
@@ -618,7 +617,7 @@ parse_mask_list(const char *h_list)
             }
 
             /* skip to end of integer */
-            while (isdigit(*++ptr))
+            while (isdigit((unsigned char)*++ptr))
                 ;
             /* Look for the common separator */
             if (*ptr++ != ',') {
@@ -627,7 +626,7 @@ parse_mask_list(const char *h_list)
             }
 
             /* scan for a length which is a positive int */
-            if (!isdigit(*ptr)) {
+            if (!isdigit((unsigned char)*ptr)) {
                 error_msg("Bad mask list(%s)\n", h_list);
                 return FAIL;
             }
@@ -644,7 +643,7 @@ parse_mask_list(const char *h_list)
             }
 
             /* skip to end of int */
-            while (isdigit(*++ptr))
+            while (isdigit((unsigned char)*++ptr))
                 ;
 
             /* store the offset,length pair */
@@ -874,6 +873,7 @@ parse_start:
                 vfd_info_g.type   = VFD_BY_NAME;
                 vfd_info_g.u.name = H5_optarg;
                 use_custom_vfd_g  = true;
+
                 break;
             case 'g':
                 dump_opts.display_all = 0;
@@ -1381,7 +1381,7 @@ main(int argc, char *argv[])
     /* "Default" HDFS configuration */
     hdfs_fa_g->version            = H5FD__CURR_HDFS_FAPL_T_VERSION;
     hdfs_fa_g->stream_buffer_size = 2048;
-    strcpy(hdfs_fa_g->namenode_name, "localhost");
+    strlcpy(hdfs_fa_g->namenode_name, "localhost", sizeof(hdfs_fa_g->namenode_name));
 #endif
 
     if ((hand = parse_command_line(argc, (const char *const *)argv)) == NULL) {
@@ -1435,7 +1435,7 @@ main(int argc, char *argv[])
         goto done;
     }
 
-    /* Enable error reporting if --enable-error-stack command line option is specified */
+    /* enable error reporting if command line option */
     h5tools_error_report();
 
     /* Initialize indexing options */
@@ -1523,7 +1523,7 @@ main(int argc, char *argv[])
         if (doxml_g) {
             /* initialize XML */
             /* reset prefix! */
-            strcpy(prefix, "");
+            strlcpy(prefix, "", prefix_len);
 
             /* make sure the URI is initialized to something */
             if (xml_dtd_uri_g == NULL) {
@@ -1726,6 +1726,7 @@ done:
     /* To Do:  clean up XML table */
 
     leave(h5tools_getstatus());
+
 } /* main */
 
 /*-------------------------------------------------------------------------
@@ -1767,5 +1768,6 @@ add_prefix(char **prfx, size_t *prfx_len, const char *name)
     }
 
     /* Append object name to prefix */
-    strcat(strcat(*prfx, "/"), name);
+    strlcat(*prfx, "/", *prfx_len);
+    strlcat(*prfx, name, *prfx_len);
 } /* end add_prefix */

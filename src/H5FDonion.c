@@ -481,7 +481,8 @@ H5FD__onion_commit_new_revision_record(H5FD_onion_t *file)
 
     file->onion_eof = phys_addr + size;
     if (true == file->align_history_on_pages)
-        file->onion_eof = (file->onion_eof + (file->header.page_size - 1)) & (~(file->header.page_size - 1));
+        file->onion_eof =
+            (file->onion_eof + (file->header.page_size - 1)) & ~((haddr_t)(file->header.page_size - 1));
 
     /* Update history info to accommodate new revision */
 
@@ -772,7 +773,7 @@ H5FD__onion_create_truncate_onion(H5FD_onion_t *file, const char *filename, cons
         HGOTO_ERROR(H5E_VFL, H5E_WRITEERROR, FAIL, "cannot write header to the backing onion file");
     file->onion_eof = (haddr_t)size;
     if (true == file->align_history_on_pages)
-        file->onion_eof = (file->onion_eof + (hdr->page_size - 1)) & (~(hdr->page_size - 1));
+        file->onion_eof = (file->onion_eof + (hdr->page_size - 1)) & ~((haddr_t)(hdr->page_size - 1));
 
     rec->archival_index.list = NULL;
 
@@ -823,7 +824,7 @@ H5FD__onion_parse_config_str(const char *config_str, H5FD_onion_fapl_info_t *fa)
     fa->revision_num     = H5FD_ONION_FAPL_INFO_REVISION_ID_LATEST;
     fa->force_write_open = 0;
     fa->creation_flags   = 0;
-    strcpy(fa->comment, "initial comment");
+    strlcpy(fa->comment, "initial comment", sizeof(fa->comment));
 
     /* If a single integer is passed in as a string, it's a shortcut for the tools
      * (h5repack, h5diff, h5dump).  Otherwise, the string should have curly brackets,
@@ -878,7 +879,7 @@ H5FD__onion_parse_config_str(const char *config_str, H5FD_onion_fapl_info_t *fa)
                     fa->creation_flags = (uint8_t)strtoul(token2, NULL, 10);
                 }
                 else if (!strcmp(token1, "comment")) {
-                    strcpy(fa->comment, token2);
+                    strlcpy(fa->comment, token2, H5FD_ONION_FAPL_INFO_COMMENT_MAX_LEN + 1);
                 }
                 else
                     HGOTO_ERROR(H5E_VFL, H5E_BADVALUE, FAIL, "unknown token in the configure string: %s",
@@ -1112,7 +1113,8 @@ H5FD__onion_open(const char *filename, unsigned flags, hid_t fapl_id, haddr_t ma
 
                 file->onion_eof = (haddr_t)saved_size;
                 if (true == file->align_history_on_pages)
-                    file->onion_eof = (file->onion_eof + (hdr->page_size - 1)) & (~(hdr->page_size - 1));
+                    file->onion_eof =
+                        (file->onion_eof + (hdr->page_size - 1)) & ~((haddr_t)(hdr->page_size - 1));
 
                 rec->archival_index.list = NULL;
 
@@ -1197,7 +1199,8 @@ H5FD__onion_open(const char *filename, unsigned flags, hid_t fapl_id, haddr_t ma
 
     file->onion_eof = H5FD_get_eoa(file->onion_file, H5FD_MEM_DRAW);
     if (true == file->align_history_on_pages)
-        file->onion_eof = (file->onion_eof + (file->header.page_size - 1)) & (~(file->header.page_size - 1));
+        file->onion_eof =
+            (file->onion_eof + (file->header.page_size - 1)) & ~((haddr_t)(file->header.page_size - 1));
 
     ret_value = (H5FD_t *)file;
 

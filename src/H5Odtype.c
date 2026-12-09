@@ -1277,11 +1277,11 @@ H5O__dtype_encode_helper(uint8_t **pp, const H5T_t *dt)
                 /* Check that the version is at least as great as the member */
                 assert(dt->shared->version >= dt->shared->u.compnd.memb[i].type->shared->version);
 
-                /* Name */
-                strcpy((char *)(*pp), dt->shared->u.compnd.memb[i].name);
-
                 /* Version 3 of the datatype message removed the padding to multiple of 8 bytes */
                 n = strlen(dt->shared->u.compnd.memb[i].name);
+
+                /* Name */
+                memcpy((char *)(*pp), dt->shared->u.compnd.memb[i].name, n + 1);
                 if (dt->shared->version >= H5O_DTYPE_VERSION_3)
                     *pp += n + 1;
                 else {
@@ -1352,10 +1352,9 @@ H5O__dtype_encode_helper(uint8_t **pp, const H5T_t *dt)
             /* Names, each a multiple of eight bytes */
             for (i = 0; i < dt->shared->u.enumer.nmembs; i++) {
                 /* Name */
-                strcpy((char *)(*pp), dt->shared->u.enumer.name[i]);
-
                 /* Version 3 of the datatype message removed the padding to multiple of 8 bytes */
                 n = strlen(dt->shared->u.enumer.name[i]);
+                memcpy((char *)(*pp), dt->shared->u.enumer.name[i], n + 1);
                 if (dt->shared->version >= H5O_DTYPE_VERSION_3)
                     *pp += n + 1;
                 else {
@@ -1366,10 +1365,12 @@ H5O__dtype_encode_helper(uint8_t **pp, const H5T_t *dt)
                 } /* end for */
             }     /* end for */
 
-            /* Values */
-            H5MM_memcpy(*pp, dt->shared->u.enumer.value,
-                        dt->shared->u.enumer.nmembs * dt->shared->parent->shared->size);
-            *pp += dt->shared->u.enumer.nmembs * dt->shared->parent->shared->size;
+            /* Values (the value array may be NULL for an enum with no members) */
+            if (dt->shared->u.enumer.nmembs > 0) {
+                H5MM_memcpy(*pp, dt->shared->u.enumer.value,
+                            dt->shared->u.enumer.nmembs * dt->shared->parent->shared->size);
+                *pp += dt->shared->u.enumer.nmembs * dt->shared->parent->shared->size;
+            }
             break;
 
         case H5T_VLEN: /* Variable length datatypes...  */

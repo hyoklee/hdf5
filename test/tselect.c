@@ -3618,6 +3618,14 @@ test_select_hyper_checker_board_dr(hid_t dset_type, hid_t xfer_plist)
 
     for (large_rank = 1; large_rank <= max_rank; large_rank++) {
         for (small_rank = 1; small_rank < large_rank; small_rank++) {
+            /* The 1-D slices through the largest cube take most of this
+             * test's run time, which runs past the CTest timeout on a slow
+             * machine such as an emulated one, so skip them at the
+             * smoke-test TestExpress level
+             */
+            if (large_rank == max_rank && small_rank == 1 && GetTestExpress() >= H5_TEST_EXPRESS_SMOKE_TEST)
+                continue;
+
             chunk_edge_size = 0;
             test_select_hyper_checker_board_dr__run_test(test_num, cube_buf, zero_buf, edge_size,
                                                          checker_edge_size, chunk_edge_size, small_rank,
@@ -16089,7 +16097,7 @@ test_select_deserialize_invalid(void)
     }
     H5E_END_TRY
     VERIFY(ret, FAIL, "H5S_SELECT_DESERIALIZE");
-    VERIFY(space, NULL, "H5S_SELECT_DESERIALIZE");
+    CHECK_PTR_NULL(space, "H5S_SELECT_DESERIALIZE");
 
     /* A point selection with a rank larger than H5S_MAX_RANK is rejected */
     w = point_bad_rank;
@@ -16105,7 +16113,7 @@ test_select_deserialize_invalid(void)
     }
     H5E_END_TRY
     VERIFY(ret, FAIL, "H5S_SELECT_DESERIALIZE");
-    VERIFY(space, NULL, "H5S_SELECT_DESERIALIZE");
+    CHECK_PTR_NULL(space, "H5S_SELECT_DESERIALIZE");
 
     r = short_selection_type;
     H5E_BEGIN_TRY
@@ -16114,7 +16122,7 @@ test_select_deserialize_invalid(void)
     }
     H5E_END_TRY
     VERIFY(ret, FAIL, "H5S_SELECT_DESERIALIZE");
-    VERIFY(space, NULL, "H5S_SELECT_DESERIALIZE");
+    CHECK_PTR_NULL(space, "H5S_SELECT_DESERIALIZE");
 
     /* A buffer holding only a valid selection type with no type-specific
        payload passes the outer size check but is rejected by the concrete
@@ -16129,7 +16137,7 @@ test_select_deserialize_invalid(void)
     }
     H5E_END_TRY
     VERIFY(ret, FAIL, "H5S_SELECT_DESERIALIZE");
-    VERIFY(space, NULL, "H5S_SELECT_DESERIALIZE");
+    CHECK_PTR_NULL(space, "H5S_SELECT_DESERIALIZE");
 
     w = none_selection;
     UINT32ENCODE(w, (uint32_t)H5S_SEL_NONE);

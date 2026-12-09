@@ -361,3 +361,7 @@ jobs:
         run: ctest . --parallel 2 -C Developer -R H5TESTXPR -E fheap
         working-directory: ${{ runner.workspace }}/build
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

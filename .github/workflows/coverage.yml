@@ -59,13 +59,17 @@ jobs:
             -DHDF5_BUILD_FORTRAN:BOOL=OFF \
             -DHDF5_BUILD_JAVA:BOOL=OFF \
             -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
-            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON
+            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+            -DHDF5_TEST_PASSTHROUGH_VOL:BOOL=ON
 
       - name: Build
         run: cmake --build build --parallel "$(nproc)"
 
+      # HDF5_TEST_PASSTHROUGH_VOL also reruns the tests through the native
+      # connector and through two stacked pass-through connectors; those add
+      # almost no coverage over one pass-through connector, so skip them.
       - name: Run ctest
-        run: ctest --test-dir build --output-on-failure --parallel "$(nproc)"
+        run: ctest --test-dir build --output-on-failure --parallel "$(nproc)" -E 'VOL-vol_(native|pass_through2)-'
 
       # The steps below run even when a test failed, so a PR with a failing
       # test still gets a coverage report; the job itself stays red.

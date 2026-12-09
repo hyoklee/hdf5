@@ -1713,6 +1713,88 @@ test_appropriate_ids(void)
     return 0;
 }
 
+/* Callbacks for test_iterate_search() */
+static herr_t
+iterate_count_cb(hid_t H5_ATTR_UNUSED id, void *udata)
+{
+    (*(int *)udata)++;
+    return H5_ITER_CONT;
+}
+
+static int
+search_value_cb(void *obj, hid_t H5_ATTR_UNUSED id, void *key)
+{
+    return *(int *)obj == *(int *)key;
+}
+
+/*-------------------------------------------------------------------------
+ * Function:    test_iterate_search
+ *
+ * Purpose:     Tests H5Iiterate(), H5Isearch() and H5Iget_type_ref() on
+ *              an application-registered ID type
+ *
+ * Return:      Success:    0
+ *              Failure:    -1
+ *-------------------------------------------------------------------------
+ */
+static int
+test_iterate_search(void)
+{
+    H5I_type_t type    = H5I_BADID;
+    static int objs[3] = {10, 20, 30};
+    hid_t      ids[3]  = {H5I_INVALID_HID, H5I_INVALID_HID, H5I_INVALID_HID};
+    int        count   = 0;
+    int        key     = 20;
+    int       *found   = NULL;
+    int        i;
+
+    type = H5Iregister_type2(0, NULL);
+    CHECK(type, H5I_BADID, "H5Iregister_type2");
+    if (type == H5I_BADID)
+        goto error;
+
+    for (i = 0; i < 3; i++) {
+        ids[i] = H5Iregister(type, &objs[i]);
+        CHECK(ids[i], H5I_INVALID_HID, "H5Iregister");
+        if (ids[i] == H5I_INVALID_HID)
+            goto error;
+    }
+
+    /* Iterate over the IDs of the type */
+    if (H5Iiterate(type, iterate_count_cb, &count) < 0)
+        goto error;
+    VERIFY(count, 3, "H5Iiterate");
+
+    /* Search for an object by value */
+    found = (int *)H5Isearch(type, search_value_cb, &key);
+    CHECK_PTR(found, "H5Isearch");
+    if (found == NULL)
+        goto error;
+    VERIFY(*found, 20, "H5Isearch");
+
+    /* Reference count of the type itself */
+    VERIFY(H5Iget_type_ref(type), 1, "H5Iget_type_ref");
+    if (H5Iinc_type_ref(type) < 0)
+        goto error;
+    VERIFY(H5Iget_type_ref(type), 2, "H5Iget_type_ref");
+    if (H5Idec_type_ref(type) < 0)
+        goto error;
+
+    if (H5Idestroy_type(type) < 0)
+        goto error;
+
+    return 0;
+
+error:
+    H5E_BEGIN_TRY
+    {
+        H5Idestroy_type(type);
+    }
+    H5E_END_TRY
+
+    return -1;
+}
+
 void
 test_ids(void H5_ATTR_UNUSED *params)
 {
@@ -1739,4 +1821,6 @@ test_ids(void H5_ATTR_UNUSED *params)
         TestErrPrintf("Future ID test failed\n");
     if (test_appropriate_ids() < 0)
         TestErrPrintf("Detection of inappropriate ID test failed\n");
+    if (test_iterate_search() < 0)
+        TestErrPrintf("H5Iiterate/H5Isearch test failed\n");
 }

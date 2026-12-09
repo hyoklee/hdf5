@@ -714,7 +714,7 @@ H5FD_multi_sb_encode(H5FD_t *_file, char *name /*out*/, unsigned char *buf /*out
     p = buf + 8 + nseen * 2 * 8;
     UNIQUE_MEMBERS (file->fa.memb_map, mt) {
         size_t n = strlen(file->fa.memb_name[mt]) + 1;
-        strcpy((char *)p, file->fa.memb_name[mt]);
+        memcpy((char *)p, file->fa.memb_name[mt], n);
         p += n;
         for (i = n; i % 8; i++)
             *p++ = '\0';
@@ -2031,21 +2031,17 @@ H5FD_multi_ctl(H5FD_t *_file, uint64_t op_code, uint64_t flags, const void *inpu
 
     /* Silence compiler */
     (void)file;
+    (void)op_code;
     (void)input;
     (void)output;
 
     /* Clear the error stack */
     H5Eclear2(H5E_DEFAULT);
 
-    switch (op_code) {
-        /* Unknown op code */
-        default:
-            if (flags & H5FD_CTL_FAIL_IF_UNKNOWN_FLAG)
-                H5Epush_ret(__func__, H5E_ERR_CLS, H5E_VFL, H5E_FCNTL,
-                            "VFD ctl request failed (unknown op code and fail if unknown flag is set)", -1);
-
-            break;
-    }
+    /* Unknown op code - all op codes are unrecognized */
+    if (flags & H5FD_CTL_FAIL_IF_UNKNOWN_FLAG)
+        H5Epush_ret(__func__, H5E_ERR_CLS, H5E_VFL, H5E_FCNTL,
+                    "VFD ctl request failed (unknown op code and fail if unknown flag is set)", -1);
 
     return ret_value;
 } /* end H5FD_multi_ctl() */

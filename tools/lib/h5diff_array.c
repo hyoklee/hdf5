@@ -1346,13 +1346,13 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
                 nfound += diff_ulong_element(mem1, mem2, elemtno, opts);
             } /*H5T_NATIVE_ULONG*/
 
+#if H5_SIZEOF_LONG_LONG != 8
+            /* 8-byte integers are always handled by the (unsigned) long branches above */
             /*-------------------------------------------------------------------------
              * H5T_NATIVE_LLONG
              *-------------------------------------------------------------------------
              */
-            else if (type_size == 16 && type_sign != H5T_SGN_NONE) {
-                if (type_size != sizeof(long long))
-                    H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Type size is not long long size");
+            else if (type_size == sizeof(long long) && type_sign != H5T_SGN_NONE) {
                 nfound += diff_llong_element(mem1, mem2, elemtno, opts);
             } /*H5T_NATIVE_LLONG*/
 
@@ -1360,11 +1360,10 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
              * H5T_NATIVE_ULLONG
              *-------------------------------------------------------------------------
              */
-            else if (type_size == 16 && type_sign == H5T_SGN_NONE) {
-                if (type_size != sizeof(unsigned long long))
-                    H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Type size is not unsigned long long size");
+            else if (type_size == sizeof(unsigned long long) && type_sign == H5T_SGN_NONE) {
                 nfound += diff_ullong_element(mem1, mem2, elemtno, opts);
-            }      /*H5T_NATIVE_ULLONG*/
+            } /*H5T_NATIVE_ULLONG*/
+#endif
             break; /* H5T_INTEGER class */
 
         /*-------------------------------------------------------------------------

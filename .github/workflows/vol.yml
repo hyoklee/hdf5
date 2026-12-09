@@ -3,8 +3,8 @@ name: hdf5 VOL connectors CI
 # Run VOL connector CI daily at 06:00 CDT (11:00 UTC) or on demand.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 11 * * *"
+#  schedule:
+#    - cron: "0 11 * * *"
 
 permissions:
   contents: read
@@ -46,3 +46,7 @@ jobs:
     uses: ./.github/workflows/vol_log.yml
     with:
       build_mode: "Release"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

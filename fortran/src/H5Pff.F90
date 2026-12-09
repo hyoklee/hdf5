@@ -4368,6 +4368,76 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !>
 !! \ingroup FH5P
 !!
+!! \brief Restricts which external raw data files a dataset opened with this
+!!        access property list may open.
+!!
+!! \param dapl_id Dataset access property list identifier.
+!! \param flags   Bitwise combination of external file policy flags
+!!                (\li H5D_EFILE_REJECT_ABSOLUTE_F \li H5D_EFILE_REJECT_TRAVERSAL_F),
+!!                or H5D_EFILE_ALLOW_ALL_F for no restriction.
+!! \param hdferr  \fortran_error
+!!
+!! See C API: @ref H5Pset_efile_flags()
+!!
+  SUBROUTINE h5pset_efile_flags_f(dapl_id, flags, hdferr)
+
+    IMPLICIT NONE
+
+    INTEGER(HID_T), INTENT(IN) :: dapl_id
+    INTEGER, INTENT(IN)        :: flags
+    INTEGER, INTENT(OUT)       :: hdferr
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Pset_efile_flags(dapl_id, flags) BIND(C, NAME='H5Pset_efile_flags')
+         IMPORT :: HID_T, C_INT
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: dapl_id
+         INTEGER(C_INT), VALUE :: flags
+       END FUNCTION H5Pset_efile_flags
+    END INTERFACE
+
+    hdferr = INT(H5Pset_efile_flags(dapl_id, INT(flags, C_INT)))
+
+  END SUBROUTINE h5pset_efile_flags_f
+
+!>
+!! \ingroup FH5P
+!!
+!! \brief Retrieves the external raw data file access policy flags.
+!!
+!! \param dapl_id Dataset access property list identifier.
+!! \param flags   The external file access policy flags.
+!! \param hdferr  \fortran_error
+!!
+!! See C API: @ref H5Pget_efile_flags()
+!!
+  SUBROUTINE h5pget_efile_flags_f(dapl_id, flags, hdferr)
+
+    IMPLICIT NONE
+
+    INTEGER(HID_T), INTENT(IN) :: dapl_id
+    INTEGER, INTENT(OUT)       :: flags
+    INTEGER, INTENT(OUT)       :: hdferr
+
+    INTEGER(C_INT) :: c_flags
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Pget_efile_flags(dapl_id, flags) BIND(C, NAME='H5Pget_efile_flags')
+         IMPORT :: HID_T, C_INT
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: dapl_id
+         INTEGER(C_INT)        :: flags
+       END FUNCTION H5Pget_efile_flags
+    END INTERFACE
+
+    hdferr = INT(H5Pget_efile_flags(dapl_id, c_flags))
+    flags = INT(c_flags)
+
+  END SUBROUTINE h5pget_efile_flags_f
+
+!>
+!! \ingroup FH5P
+!!
 !! \brief Retrieves the append flush property values from the dataset access property list.
 !!
 !! \param dapl_id  Dataset access property list identifier.
@@ -5694,8 +5764,10 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !! \brief Retrieves local and global causes that broke collective I/O on the last parallel I/O call.
 !!
 !! \param plist_id                   Dataset transfer property list identifier
-!! \param local_no_collective_cause  An enumerated set value indicating the causes that prevented collective I/O in the local process
-!! \param global_no_collective_cause An enumerated set value indicating the causes across all processes that prevented collective I/O
+!! \param local_no_collective_cause  An enumerated set value indicating the causes that prevented collective I/O
+!!                                   in the local process
+!! \param global_no_collective_cause An enumerated set value indicating the causes across all processes that
+!!                                   prevented collective I/O
 !! \param hdferr                     \fortran_error
 !!
 !! See C API: @ref H5Pget_mpio_no_collective_cause()
@@ -6364,7 +6436,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !! \brief Gets a dataspace identifier for the selection within the virtual dataset used in the mapping.
 !!
 !! \param dcpl_id The identifier of the virtual dataset creation property list.
-!! \param index   Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
+!! \param index   Mapping index. The value of index is 0 (zero) or greater and less than count (0 <= index < count),
 !!                where count is the number of mappings returned by h5pget_virtual_count.
 !! \param ds_id   Valid dataspace identifier identifier if successful; otherwise returns H5I_INVALID_HID_F.
 !! \param hdferr  \fortran_error
@@ -6401,7 +6473,7 @@ END SUBROUTINE h5pget_virtual_vspace_f
 !! \brief Gets a dataspace identifier for the selection within the source dataset used in the mapping.
 !!
 !! \param dcpl_id The Identifier of the virtual dataset creation property list.
-!! \param index   Mapping index.The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
+!! \param index   Mapping index.The value of index is 0 (zero) or greater and less than count (0 <= index < count),
 !!                where count is the number of mappings returned by h5pget_virtual_count.
 !! \param ds_id   Dataspace identifier.
 !! \param hdferr  \fortran_error
@@ -6438,7 +6510,7 @@ END SUBROUTINE h5pget_virtual_srcspace_f
 !! \brief Gets the filename of a source dataset used in the mapping.
 !!
 !! \param dcpl_id  The identifier of the virtual dataset creation property list.
-!! \param index    Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
+!! \param index    Mapping index. The value of index is 0 (zero) or greater and less than count (0 <= index < count),
 !!                 where count is the number of mappings returned by h5pget_virtual_count.
 !! \param name     A buffer containing the name of the file containing the source dataset.
 !! \param hdferr   \fortran_error
@@ -6493,7 +6565,7 @@ END SUBROUTINE h5pget_virtual_filename_f
 !! \brief Gets the name of a source dataset used in the mapping.
 !!
 !! \param dcpl_id  The identifier of the virtual dataset creation property list.
-!! \param index    Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
+!! \param index    Mapping index. The value of index is 0 (zero) or greater and less than count (0 <= index < count),
 !!                 where count is the number of mappings returned by h5pget_virtual_count.
 !! \param name     A buffer containing the name of the source dataset.
 !! \param hdferr   \fortran_error

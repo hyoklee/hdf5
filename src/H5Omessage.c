@@ -1755,10 +1755,14 @@ done:
     if (oh->recursion_level == 0) {
         for (unsigned u = 0; oh->num_deleted_mesgs > 0 && u < oh->nmesgs;)
             if (oh->mesg[u].type->id == H5O_DELETED_ID) {
-                /* Check if mesg_idx is in the section to be moved, and adjust it if so */
-                assert(u != *mesg_idx);
-                if (*mesg_idx > u)
-                    (*mesg_idx)--;
+                /* Check if mesg_idx is in the section to be moved, and adjust it if so
+                 * (it is only set when the message was allocated successfully)
+                 */
+                if (ret_value >= 0) {
+                    assert(u != *mesg_idx);
+                    if (*mesg_idx > u)
+                        (*mesg_idx)--;
+                }
 
                 /* Slide down mesg array and adjust message counts */
                 if (u < (oh->nmesgs - 1))

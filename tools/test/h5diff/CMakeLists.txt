@@ -6,6 +6,7 @@
 cmake_minimum_required (VERSION 3.26)
 project (HDF5_TOOLS_TEST_H5DIFF C)
 
+
 #-----------------------------------------------------------------------------
 # If plugin library tests can be tested
 #-----------------------------------------------------------------------------

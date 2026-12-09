@@ -327,6 +327,8 @@ typedef struct H5D_threaded_chunk_info_t {
     void              *chunk;              /* Chunk buffer */
     hsize_t            src_accessed_bytes; /* Number of bytes accessed in the chunk */
     H5D_dset_io_info_t chk_dset_io_info;   /* Temporary dataset I/O info for individual chunk I/O */
+    H5D_storage_t      cpt_store;          /* Chunk storage information as compact dataset */
+    bool               cpt_dirty;          /* Placeholder for compact storage "dirty" flag */
 } H5D_threaded_chunk_info_t;
 
 /* Dataset-global information about an internally concurrent operation */
@@ -1111,8 +1113,10 @@ H5D__chunk_construct(H5F_t *f, H5D_t *dset)
     layout->version =
         MAX3(layout->version, version_req, MIN(H5O_layout_ver_bounds[H5F_LOW_BOUND(f)], version_perf));
 
-    /* The logic above should guarantee the calculated layout version is not above the high bound */
-    assert(layout->version <= H5O_layout_ver_bounds[H5F_HIGH_BOUND(f)]);
+    /* The DCPL can require a layout version above the high bound, e.g. version 4 for
+     * H5D_CHUNK_DONT_FILTER_PARTIAL_CHUNKS */
+    if (layout->version > H5O_layout_ver_bounds[H5F_HIGH_BOUND(f)])
+        HGOTO_ERROR(H5E_DATASET, H5E_BADRANGE, FAIL, "layout version out of bounds");
 
     /* Chunked storage is not compatible with external storage (currently) */
     if (dset->shared->dcpl_cache.efl.nused > 0)
@@ -1604,6 +1608,20 @@ H5D__chunk_io_init_selections(H5D_io_info_t *io_info, H5D_dset_io_info_t *dinfo)
                  H5S_SELECT_IS_REGULAR(dinfo->mem_space) && H5S_SELECT_IS_SINGLE(dinfo->mem_space)) {
             if (H5D__create_piece_mem_map_1d(dinfo) < 0)
                 HGOTO_ERROR(H5E_DATASET, H5E_CANTINIT, FAIL, "unable to create file chunk selections");
+        } /* end else-if */
+        else if (H5SL_count(fm->dset_sel_pieces) == 1) {
+            H5D_piece_info_t *piece_info; /* Pointer to the only piece's information */
+
+            /* All selected elements are in a single chunk, so that chunk's
+             * memory selection is the whole memory selection, whatever the
+             * shapes of the two selections. This avoids building it one
+             * element at a time below.
+             */
+            fm->mchunk_tmpl = NULL;
+            piece_info      = (H5D_piece_info_t *)H5SL_item(H5SL_first(fm->dset_sel_pieces));
+            assert(piece_info);
+            piece_info->mspace        = dinfo->mem_space;
+            piece_info->mspace_shared = true;
         } /* end else-if */
         else {
             H5S_sel_iter_op_t iter_op;   /* Operator for iteration */
@@ -3666,16 +3684,15 @@ H5D__chunk_thread_read(void *_threaded_chunk_info)
 {
     H5D_threaded_chunk_info_t *threaded_chunk_info =
         (H5D_threaded_chunk_info_t *)_threaded_chunk_info; /* Threaded info for this chunk */
-    size_t        buf_alloc;                               /* Size to allocate for chunk buffer */
-    H5CX_node_t   api_ctx = {{0}, NULL};                   /* API context node to push */
-    H5D_storage_t cpt_store;                               /* Chunk storage information as compact dataset */
-    bool          cpt_dirty;                 /* Temporary placeholder for compact storage "dirty" flag */
-    bool          filtered;                  /* Whether the chunk buffer holds filtered data */
-    bool          mutex_held      = false;   /* Whether we hold the internal mutex */
-    bool          cond_mutex_held = false;   /* Whether we hold the condition variable mutex */
-    bool          api_ctx_pushed  = false;   /* Whether API context pushed */
-    herr_t        ret_value       = SUCCEED; /* "Return value" for error macros (actual return value is always
-                                                (H5TS_thread_ret_t)0) */
+    size_t      buf_alloc;                                 /* Size to allocate for chunk buffer */
+    H5CX_node_t api_ctx = {{0}, NULL};                     /* API context node to push */
+    herr_t      read_ret;                                  /* Return value from the chunk read callback */
+    bool        filtered;                                  /* Whether the chunk buffer holds filtered data */
+    bool        mutex_held      = false;                   /* Whether we hold the internal mutex */
+    bool        cond_mutex_held = false;                   /* Whether we hold the condition variable mutex */
+    bool        api_ctx_pushed  = false;                   /* Whether API context pushed */
+    herr_t      ret_value       = SUCCEED; /* "Return value" for error macros (actual return value is always
+                                              (H5TS_thread_ret_t)0) */
 
     assert(threaded_chunk_info);
     assert(threaded_chunk_info->threaded_io_info);
@@ -3745,7 +3762,7 @@ H5D__chunk_thread_read(void *_threaded_chunk_info)
         if (H5_UNLIKELY(H5Z_pipeline(threaded_chunk_info->old_pline, H5Z_FLAG_REVERSE,
                                      &(threaded_chunk_info->udata.filter_mask),
                                      threaded_chunk_info->threaded_io_info->err_detect,
-                                     threaded_chunk_info->threaded_io_info->filter_cb,
+                                     &threaded_chunk_info->threaded_io_info->filter_cb,
                                      &threaded_chunk_info->chunk_nbytes, &buf_alloc,
                                      &threaded_chunk_info->chunk) < 0))
             HDONE_ERROR(H5E_DATASET, H5E_CANTFILTER, FAIL, "data pipeline read failed");
@@ -3776,10 +3793,12 @@ H5D__chunk_thread_read(void *_threaded_chunk_info)
     if (H5_UNLIKELY(ret_value < 0))
         HGOTO_DONE(ret_value);
 
-    /* Set up the storage buffer information for this chunk */
-    cpt_store.compact.buf                       = threaded_chunk_info->chunk;
-    cpt_store.compact.dirty                     = &cpt_dirty;
-    threaded_chunk_info->chk_dset_io_info.store = &cpt_store;
+    /* Set up the storage buffer information for this chunk. The storage
+     * struct and dirty flag live in the heap-allocated per-chunk info so no
+     * pointer to this thread's stack is stored in the shared I/O info. */
+    threaded_chunk_info->cpt_store.compact.buf   = threaded_chunk_info->chunk;
+    threaded_chunk_info->cpt_store.compact.dirty = &threaded_chunk_info->cpt_dirty;
+    threaded_chunk_info->chk_dset_io_info.store  = &threaded_chunk_info->cpt_store;
 
     /* Lock internal mutex */
     if (H5_UNLIKELY(H5TS_internal_lock() < 0))
@@ -3788,9 +3807,13 @@ H5D__chunk_thread_read(void *_threaded_chunk_info)
 
     /* Scatter data from chunk buffer to application buffer. Even though this is protected by a mutex it must
      * still not interfere with the threads in H5Z_pipeline() */
-    if (H5_UNLIKELY((threaded_chunk_info->threaded_io_info->dset_info->io_ops.single_read)(
-                        &threaded_chunk_info->threaded_io_info->cpt_io_info,
-                        &threaded_chunk_info->chk_dset_io_info) < 0))
+    read_ret = (threaded_chunk_info->threaded_io_info->dset_info->io_ops.single_read)(
+        &threaded_chunk_info->threaded_io_info->cpt_io_info, &threaded_chunk_info->chk_dset_io_info);
+
+    /* The storage info is only valid for the duration of the read */
+    threaded_chunk_info->chk_dset_io_info.store = NULL;
+
+    if (H5_UNLIKELY(read_ret < 0))
         HGOTO_ERROR(H5E_DATASET, H5E_READERROR, FAIL, "chunked read failed");
 
     /* If the chunk is not kept in the chunk cache, free its buffer now instead of leaving it to
@@ -4951,7 +4974,7 @@ H5D__chunk_flush_entry(const H5D_t *dset, H5D_rdcc_ent_t *ent, bool reset)
             } /* end else */
             H5_CHECKED_ASSIGN(nbytes, size_t, udata.chunk_block.length, hsize_t);
             if (H5Z_pipeline(&(dset->shared->dcpl_cache.pline), 0, &(udata.filter_mask), err_detect,
-                             filter_cb, &nbytes, &alloc, &buf) < 0)
+                             &filter_cb, &nbytes, &alloc, &buf) < 0)
                 HGOTO_ERROR(H5E_DATASET, H5E_CANTFILTER, FAIL, "output pipeline failed");
 
             H5_CHECKED_ASSIGN(udata.chunk_block.length, hsize_t, nbytes, size_t);
@@ -5543,7 +5566,7 @@ H5D__chunk_lock(const H5D_io_info_t H5_ATTR_NDEBUG_UNUSED *io_info, const H5D_ds
 
                         /* Perform filter pipeline */
                         if (H5Z_pipeline(old_pline, H5Z_FLAG_REVERSE, &(udata->filter_mask), err_detect,
-                                         filter_cb, &chunk_nbytes, &buf_alloc, &chunk) < 0)
+                                         &filter_cb, &chunk_nbytes, &buf_alloc, &chunk) < 0)
                             HGOTO_ERROR(H5E_DATASET, H5E_CANTFILTER, FAIL, "data pipeline read failed");
 
                         /* Make sure the chunk is the correct size after being unfiltered */
@@ -6068,7 +6091,7 @@ H5D__chunk_allocate(const H5D_t *dset, bool full_overwrite, const hsize_t old_di
             filter_mask = dset->shared->universal_filter_mask;
 
             /* Push the chunk through the filters */
-            if (H5Z_pipeline(pline, 0, &filter_mask, err_detect, filter_cb, &orig_chunk_size, &buf_size,
+            if (H5Z_pipeline(pline, 0, &filter_mask, err_detect, &filter_cb, &orig_chunk_size, &buf_size,
                              &fb_info.fill_buf) < 0)
                 HGOTO_ERROR(H5E_PLINE, H5E_WRITEERROR, FAIL, "output pipeline failed");
         } /* end if */
@@ -6214,7 +6237,7 @@ H5D__chunk_allocate(const H5D_t *dset, bool full_overwrite, const hsize_t old_di
                     filter_mask = dset->shared->universal_filter_mask;
 
                     /* Push the chunk through the filters */
-                    if (H5Z_pipeline(pline, 0, &filter_mask, err_detect, filter_cb, &nbytes,
+                    if (H5Z_pipeline(pline, 0, &filter_mask, err_detect, &filter_cb, &nbytes,
                                      &fb_info.fill_buf_size, &fb_info.fill_buf) < 0)
                         HGOTO_ERROR(H5E_PLINE, H5E_WRITEERROR, FAIL, "output pipeline failed");
 
@@ -7467,8 +7490,8 @@ H5D__chunk_update_cache(H5D_t *dset)
 {
     H5D_rdcc_t     *rdcc = &(dset->shared->cache.chunk); /*raw data chunk cache */
     H5D_rdcc_ent_t *ent, *next;                          /*cache entry  */
-    H5D_rdcc_ent_t  tmp_head;                            /* Sentinel entry for temporary entry list */
-    H5D_rdcc_ent_t *tmp_tail;                            /* Tail pointer for temporary entry list */
+    H5D_rdcc_ent_t *tmp_head  = NULL;                    /* Sentinel entry for temporary entry list */
+    H5D_rdcc_ent_t *tmp_tail  = NULL;                    /* Tail pointer for temporary entry list */
     herr_t          ret_value = SUCCEED;                 /* Return value */
 
     FUNC_ENTER_PACKAGE
@@ -7480,10 +7503,11 @@ H5D__chunk_update_cache(H5D_t *dset)
     /* Check the rank */
     assert((dset->shared->layout.u.chunk.ndims - 1) > 1);
 
-    /* Add temporary entry list to rdcc */
-    (void)memset(&tmp_head, 0, sizeof(tmp_head));
-    rdcc->tmp_head = &tmp_head;
-    tmp_tail       = &tmp_head;
+    /* Allocate and add temporary sentinel entry list to rdcc */
+    if (NULL == (tmp_head = H5FL_CALLOC(H5D_rdcc_ent_t)))
+        HGOTO_ERROR(H5E_RESOURCE, H5E_NOSPACE, FAIL, "memory allocation failed for temporary sentinel");
+    rdcc->tmp_head = tmp_head;
+    tmp_tail       = tmp_head;
 
     /* Recompute the index for each cached chunk that is in a dataset */
     for (ent = rdcc->head; ent; ent = next) {
@@ -7522,8 +7546,8 @@ H5D__chunk_update_cache(H5D_t *dset)
              * not in the hash table, remove it from the temporary list.
              * Otherwise clear the old hash table slot. */
             if (ent->tmp_prev) {
-                assert(tmp_head.tmp_next);
-                assert(tmp_tail != &tmp_head);
+                assert(tmp_head->tmp_next);
+                assert(tmp_tail != tmp_head);
                 ent->tmp_prev->tmp_next = ent->tmp_next;
                 if (ent->tmp_next) {
                     ent->tmp_next->tmp_prev = ent->tmp_prev;
@@ -7545,8 +7569,8 @@ H5D__chunk_update_cache(H5D_t *dset)
     tmp_tail = NULL;
 
     /* Evict chunks that are still on the temporary list */
-    while (tmp_head.tmp_next) {
-        ent = tmp_head.tmp_next;
+    while (tmp_head->tmp_next) {
+        ent = tmp_head->tmp_next;
 
         /* Remove the old entry from the cache */
         if (H5D__chunk_cache_evict(dset, ent, true) < 0)
@@ -7554,7 +7578,8 @@ H5D__chunk_update_cache(H5D_t *dset)
     } /* end while */
 
 done:
-    /* Remove temporary list from rdcc */
+    /* Free temporary sentinel and remove temporary list from rdcc */
+    tmp_head       = H5FL_FREE(H5D_rdcc_ent_t, tmp_head);
     rdcc->tmp_head = NULL;
 
     FUNC_LEAVE_NOAPI(ret_value)
@@ -7695,7 +7720,7 @@ H5D__chunk_copy_cb(const H5D_chunk_rec_t *chunk_rec, void *_udata)
         unsigned filter_mask = chunk_rec->filter_mask;
 
         /* Execute filter pipeline */
-        if (H5Z_pipeline(pline, H5Z_FLAG_REVERSE, &filter_mask, H5Z_NO_EDC, filter_cb, &nbytes,
+        if (H5Z_pipeline(pline, H5Z_FLAG_REVERSE, &filter_mask, H5Z_NO_EDC, &filter_cb, &nbytes,
                          &udata->buf_size, &udata->buf) < 0)
             HGOTO_ERROR(H5E_PLINE, H5E_CANTFILTER, H5_ITER_ERROR, "data pipeline read failed");
 
@@ -7761,8 +7786,8 @@ H5D__chunk_copy_cb(const H5D_chunk_rec_t *chunk_rec, void *_udata)
     /* Need to compress variable-length or reference data elements or a chunk found in cache before writing to
      * file */
     if (must_filter && (is_vlen || fix_ref || udata->chunk_in_cache)) {
-        if (H5Z_pipeline(pline, 0, &(udata_dst.filter_mask), H5Z_NO_EDC, filter_cb, &nbytes, &udata->buf_size,
-                         &udata->buf) < 0)
+        if (H5Z_pipeline(pline, 0, &(udata_dst.filter_mask), H5Z_NO_EDC, &filter_cb, &nbytes,
+                         &udata->buf_size, &udata->buf) < 0)
             HGOTO_ERROR(H5E_PLINE, H5E_CANTFILTER, H5_ITER_ERROR, "output pipeline failed");
 
         H5_CHECKED_ASSIGN(udata_dst.chunk_block.length, hsize_t, nbytes, size_t);
@@ -8497,7 +8522,7 @@ H5D__chunk_format_convert_cb(const H5D_chunk_rec_t *chunk_rec, void *_udata)
             HGOTO_ERROR(H5E_IO, H5E_READERROR, H5_ITER_ERROR, "unable to read raw data chunk");
 
         /* Pass the chunk through the pipeline */
-        if (H5Z_pipeline(new_idx_info->pline, 0, &filter_mask, H5Z_NO_EDC, filter_cb, &nbytes, &read_size,
+        if (H5Z_pipeline(new_idx_info->pline, 0, &filter_mask, H5Z_NO_EDC, &filter_cb, &nbytes, &read_size,
                          &buf) < 0)
             HGOTO_ERROR(H5E_PLINE, H5E_CANTFILTER, H5_ITER_ERROR, "output pipeline failed");
 

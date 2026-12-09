@@ -1,0 +1,38 @@
+name: win ninja icx ifx
+
+on:
+  push:
+    branches:
+      - develop-
+
+permissions: read-all
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: cmake
+        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # latest
+      - name: ifx
+        uses: awvwgk/setup-fortran@0d5f20c1e84319e4c7da0a09888010d43f6c3f6b # main
+        with:
+          compiler: intel
+          version: '2024.1'
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: test
+        shell: pwsh
+        run: |
+          Get-ChildItem env:
+          mkdir build
+          cd build
+          cmake -G Ninja -DBUILD_SHARED_LIBS:BOOL=OFF -DHDF5_BUILD_FORTRAN:BOOL=ON -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=OFF -DHDF5_ENABLE_Z_LIB_SUPPORT:BOOL=OFF  -DCTEST_DROP_SITE_INIT=my.cdash.org -DSITE=win -DBUILDNAME="ninja/icx/+f/-sh" ..
+          # ctest -D Experimental -C Release
+          ctest -T Build
+          ctest -T Test
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

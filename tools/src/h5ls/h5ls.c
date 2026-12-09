@@ -15,6 +15,9 @@
  * programming environment it declares.  Other than that, h5ls only calls
  * HDF5 API functions (except for H5G_basename())
  */
+#if defined(__CYGWIN__)
+#include <windows.h>
+#endif
 #include "H5private.h"
 #include "h5tools.h"
 #include "h5tools_utils.h"
@@ -2762,7 +2765,7 @@ out:
  * Return:      Does not return
  *-------------------------------------------------------------------------
  */
-static void
+H5_ATTR_NORETURN static void
 leave(int ret)
 {
     h5tools_close();
@@ -2833,7 +2836,7 @@ main(int argc, char *argv[])
     /* "Default" HDFS configuration */
     hdfs_fa->version            = H5FD__CURR_HDFS_FAPL_T_VERSION;
     hdfs_fa->stream_buffer_size = 2048;
-    strcpy(hdfs_fa->namenode_name, "localhost");
+    strlcpy(hdfs_fa->namenode_name, "localhost", sizeof(hdfs_fa->namenode_name));
 #endif /* H5_HAVE_LIBHDFS */
 
     /* Build object display table */

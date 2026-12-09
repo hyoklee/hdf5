@@ -1,0 +1,63 @@
+name: hdf5 dev s390x
+
+# Triggers the workflow on a call from another workflow
+on:
+  workflow_call:
+    inputs:
+      build_mode:
+        description: "release vs. debug build"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CTEST_OUTPUT_ON_FAILURE: 1
+
+jobs:
+  s390x_build_and_test:
+    name: "s390x ${{ inputs.build_mode }}"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: setup alpine (s390x)
+        uses: jirutka/setup-alpine@ae3b3ddba35054804fc4a3507b519fa7e8152050 # v1
+        with:
+          arch: s390x
+          packages: >
+            build-base
+            gfortran
+            libaec-dev
+            libgit2-dev
+            cmake
+
+      - name: Configure
+        shell: alpine.sh --root {0}
+        run: |
+          mkdir build
+          cd build
+          cmake -C ../config/cmake/cacheinit.cmake -G "Unix Makefiles" \
+          --log-level=VERBOSE \
+          -DCMAKE_BUILD_TYPE=${{ inputs.build_mode }} \
+          -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=OFF \
+          -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=OFF \
+          -DHDF5_ENABLE_PLUGIN_SUPPORT:BOOL=OFF \
+          -DHDF5_BUILD_CPP_LIB:BOOL=OFF \
+          -DHDF5_BUILD_FORTRAN:BOOL=ON \
+          -DHDF5_BUILD_JAVA:BOOL=OFF \
+          ..
+
+      - name: Build
+        shell: alpine.sh --root {0}
+        run: |
+          cmake --build . --parallel 3 --config ${{ inputs.build_mode }}
+        working-directory: build
+
+      - name: Run Tests
+        shell: alpine.sh --root {0}
+        run: |
+          ctest . --parallel 2 -C ${{ inputs.build_mode }}
+        working-directory: build

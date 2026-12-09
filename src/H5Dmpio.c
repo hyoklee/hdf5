@@ -2010,7 +2010,6 @@ done:
                 HDONE_ERROR(H5E_DATASET, H5E_CLOSEERROR, FAIL, "can't close fill space");
 
             H5MM_free(curr_dset_info);
-            curr_dset_info = NULL;
         }
     }
 
@@ -2226,6 +2225,9 @@ done:
     /* Reset collective opt mode */
     if (H5CX_set_mpio_coll_opt(orig_coll_opt_mode) < 0)
         HDONE_ERROR(H5E_DATASET, H5E_CANTSET, FAIL, "can't reset MPI-I/O collective_op property");
+
+    /* Reset store pointer so it doesn't dangle after local variable goes out of scope */
+    dset_info->store = NULL;
 
     /* Free memory */
     if (chunk_io_option)
@@ -2513,7 +2515,6 @@ done:
                 HDONE_ERROR(H5E_DATASET, H5E_CLOSEERROR, FAIL, "can't close fill space");
 
             H5MM_free(curr_dset_info);
-            curr_dset_info = NULL;
         }
     }
 
@@ -3507,7 +3508,6 @@ done:
             {
                 HASH_DELETE(hh, chunk_list->dset_info.dset_info_hash_table, curr_dset_info);
                 H5MM_free(curr_dset_info);
-                curr_dset_info = NULL;
             }
         }
 
@@ -4610,7 +4610,7 @@ H5D__mpio_collective_filtered_chunk_read(H5D_filtered_collective_io_info_t *chun
         /* Unfilter the chunk, unless we didn't read it from the file */
         if (chunk_entry->need_read && !chunk_entry->skip_filter_pline) {
             if (H5Z_pipeline(&chunk_info->dset_info->dset->shared->dcpl_cache.pline, H5Z_FLAG_REVERSE,
-                             &(chunk_entry->index_info.filter_mask), err_detect, filter_cb,
+                             &(chunk_entry->index_info.filter_mask), err_detect, &filter_cb,
                              (size_t *)&chunk_entry->chunk_new.length, &chunk_entry->chunk_buf_size,
                              &chunk_entry->buf) < 0)
                 HGOTO_ERROR(H5E_DATASET, H5E_CANTFILTER, FAIL, "couldn't unfilter chunk for modifying");
@@ -4833,7 +4833,7 @@ H5D__mpio_collective_filtered_chunk_update(H5D_filtered_collective_io_info_t *ch
          */
         if (chunk_entry->need_read && !chunk_entry->skip_filter_pline) {
             if (H5Z_pipeline(&chunk_info->dset_info->dset->shared->dcpl_cache.pline, H5Z_FLAG_REVERSE,
-                             &(chunk_entry->index_info.filter_mask), err_detect, filter_cb,
+                             &(chunk_entry->index_info.filter_mask), err_detect, &filter_cb,
                              (size_t *)&chunk_entry->chunk_new.length, &chunk_entry->chunk_buf_size,
                              &chunk_entry->buf) < 0)
                 HGOTO_ERROR(H5E_DATASET, H5E_CANTFILTER, FAIL, "couldn't unfilter chunk for modifying");
@@ -4924,7 +4924,7 @@ H5D__mpio_collective_filtered_chunk_update(H5D_filtered_collective_io_info_t *ch
         if (!chunk_list->chunk_infos[info_idx].skip_filter_pline) {
             if (H5Z_pipeline(
                     &chunk_list->chunk_infos[info_idx].chunk_info->dset_info->dset->shared->dcpl_cache.pline,
-                    0, &(chunk_list->chunk_infos[info_idx].index_info.filter_mask), err_detect, filter_cb,
+                    0, &(chunk_list->chunk_infos[info_idx].index_info.filter_mask), err_detect, &filter_cb,
                     (size_t *)&chunk_list->chunk_infos[info_idx].chunk_new.length,
                     &chunk_list->chunk_infos[info_idx].chunk_buf_size,
                     &chunk_list->chunk_infos[info_idx].buf) < 0)

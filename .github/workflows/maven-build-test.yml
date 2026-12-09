@@ -42,6 +42,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build-maven-packages:

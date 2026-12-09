@@ -1480,9 +1480,11 @@ H5B2_delete(H5F_t *f, haddr_t addr, void *ctx_udata, H5B2_remove_t op, void *op_
     if (NULL == (hdr = H5B2__hdr_protect(f, addr, ctx_udata, H5AC__NO_FLAGS_SET)))
         HGOTO_ERROR(H5E_BTREE, H5E_CANTPROTECT, FAIL, "unable to protect v2 B-tree header");
 
-    /* Remember the callback & context for later */
+    /* Remember the callback & context for later — op_data may point to
+     * caller-stack data, but hdr is deleted (and op_data dereferenced) within
+     * H5B2__hdr_delete() before this function returns. */
     hdr->remove_op      = op;
-    hdr->remove_op_data = op_data;
+    hdr->remove_op_data = op_data; // codeql[cpp/stack-address-escape]
 
     /* Check for files using shared v2 B-tree header */
     if (hdr->file_rc)

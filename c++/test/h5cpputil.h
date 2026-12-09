@@ -21,6 +21,7 @@
 #ifndef H5cpputil_H
 #define H5cpputil_H
 
+#include "H5Wrapper.h"
 #include "h5test.h"
 #include "testframe.h"
 
@@ -142,6 +143,8 @@ void test_array(void *params);
 void test_attr(void *params);
 void test_compound(void *params);
 void test_dsproplist(void *params);
+void test_proplist(void *params);
+void test_misc(void *params);
 void test_file(void *params);
 void test_filters(void *params);
 void test_links(void *params);
@@ -158,6 +161,8 @@ void cleanup_array(void *params);
 void cleanup_attr(void *params);
 void cleanup_compound(void *params);
 void cleanup_dsproplist(void *params);
+void cleanup_proplist(void *params);
+void cleanup_misc(void *params);
 void cleanup_dsets(void *params);
 void cleanup_file(void *params);
 void cleanup_filters(void *params);

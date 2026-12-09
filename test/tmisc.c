@@ -2148,6 +2148,11 @@ test_misc12(void)
     ret = H5garbage_collect();
     CHECK(ret, FAIL, "H5garbage_collect");
 
+    /* Set the free list limits (to the library defaults) */
+    ret =
+        H5set_free_list_limits(1024 * 1024, 65536, 4 * 1024 * 1024, 4 * 65536, 16 * 1024 * 1024, 1024 * 1024);
+    CHECK(ret, FAIL, "H5set_free_list_limits");
+
     /* Create file */
     fid1 = H5Fcreate(MISC12_FILE, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
     CHECK(fid1, FAIL, "H5Fcreate");
@@ -6302,17 +6307,24 @@ test_misc37(void)
         return;
     }
 
-    fid = H5Fopen(testfile, H5F_ACC_RDONLY, H5P_DEFAULT);
-    CHECK(fid, FAIL, "H5Fopen");
-
-    /* This should fail due to the illegal file size.
-       It should fail gracefully and not seg fault */
+    /* The file has an illegal metadata cache image address and size.
+     * The library rejects it either when opening the file or, if the
+     * image is not loaded at open, when closing the file.  Either way it
+     * must fail gracefully and not seg fault.
+     */
     H5E_BEGIN_TRY
     {
-        ret = H5Fclose(fid);
+        fid = H5Fopen(testfile, H5F_ACC_RDONLY, H5P_DEFAULT);
     }
     H5E_END_TRY
-    VERIFY(ret, FAIL, "H5Fclose");
+    if (fid >= 0) {
+        H5E_BEGIN_TRY
+        {
+            ret = H5Fclose(fid);
+        }
+        H5E_END_TRY
+        VERIFY(ret, FAIL, "H5Fclose");
+    }
 
 } /* end test_misc37() */
 

@@ -86,6 +86,9 @@
 /* Define to 1 if you have the `alarm' function. */
 #cmakedefine H5_HAVE_ALARM @H5_HAVE_ALARM@
 
+/* Define to 1 if you have the `arc4random' function. */
+#cmakedefine H5_HAVE_ARC4RANDOM @H5_HAVE_ARC4RANDOM@
+
 /* Define to 1 if you have the <arpa/inet.h> header file. */
 #cmakedefine H5_HAVE_ARPA_INET_H @H5_HAVE_ARPA_INET_H@
 
@@ -280,6 +283,12 @@
 /* Define to 1 if you have the `strdup' function. */
 #cmakedefine H5_HAVE_STRDUP @H5_HAVE_STRDUP@
 
+/* Define to 1 if you have the `strlcat' function. */
+#cmakedefine H5_HAVE_STRLCAT @H5_HAVE_STRLCAT@
+
+/* Define to 1 if you have the `strlcpy' function. */
+#cmakedefine H5_HAVE_STRLCPY @H5_HAVE_STRLCPY@
+
 /* Define if struct text_info is defined */
 #cmakedefine H5_HAVE_STRUCT_TEXT_INFO @H5_HAVE_STRUCT_TEXT_INFO@
 
@@ -354,6 +363,9 @@
 
 /* Define to 1 if you have the `vasprintf' function. */
 #cmakedefine H5_HAVE_VASPRINTF @H5_HAVE_VASPRINTF@
+
+/* Define to 1 if you have the `qsort_r' function. */
+#cmakedefine H5_HAVE_QSORT_R @H5_HAVE_QSORT_R@
 
 /* Define to 1 if you have the `waitpid' function. */
 #cmakedefine H5_HAVE_WAITPID @H5_HAVE_WAITPID@

@@ -174,6 +174,7 @@ typedef struct H5FD__s3comms_check_cred_provider_params_t {
  * from HDF5's default atexit() handler.
  */
 static void H5FD__s3comms_term_func(void);
+static void H5FD__s3comms_release_resources(void);
 
 /* Callbacks for processing general requests */
 static void H5FD__s3comms_s3r_req_finish_cb(struct aws_s3_meta_request              *meta_request,
@@ -227,8 +228,15 @@ static const char *H5FD__s3comms_httpcode_to_str(long httpcode, bool *handled);
 /* Local Variables */
 /*******************/
 
-/* Boolean to determine if the AWS library has been initialized */
+/* Boolean to determine if the S3 communications interface (event loop group
+ * and host resolver) has been initialized
+ */
 static bool H5FD_ros3_aws_init_g = false;
+
+/* Boolean to determine if aws_s3_library_init() has been called and the
+ * atexit() cleanup handler has been registered
+ */
+static bool H5FD_ros3_aws_lib_init_g = false;
 
 /* Pointer to allocator used for AWS operations */
 static struct aws_allocator *H5FD_ros3_aws_allocator_g = NULL;
@@ -279,7 +287,26 @@ H5FD__s3comms_init(void)
      */
     H5FD_ros3_aws_allocator_g = aws_default_allocator();
 
-    aws_s3_library_init(H5FD_ros3_aws_allocator_g);
+    /* The interface may be re-initialized after H5close(), but on non-Windows
+     * platforms the aws-c-s3 library is only cleaned up at process exit, so
+     * initialize it and register the atexit() handler only once.
+     *
+     * On non-Windows platforms, work around issue where aws-c-s3 library
+     * doesn't shut down cleanly when called from HDF5's default atexit()
+     * handler. On Windows platforms, this cleanup is performed during VFD
+     * termination.
+     */
+    if (!H5FD_ros3_aws_lib_init_g) {
+        aws_s3_library_init(H5FD_ros3_aws_allocator_g);
+
+#ifndef H5_HAVE_WINDOWS
+        if (0 != atexit(H5FD__s3comms_term_func))
+            HGOTO_ERROR(H5E_VFL, H5E_CANTINIT, FAIL,
+                        "couldn't register function for cleaning up aws-c-s3 library");
+#endif
+
+        H5FD_ros3_aws_lib_init_g = true;
+    }
 
     /* Set up an event loop group using platform default event loop */
     event_loop_group_opts.loop_count = 0;
@@ -310,7 +337,7 @@ H5FD__s3comms_init(void)
 
     /* Configure aws-c-s3 logging if enabled */
     log_level = getenv(HDF5_ROS3_VFD_LOG_LEVEL);
-    if (log_level && (*log_level != '\0')) {
+    if (!H5FD_ros3_aws_log_init_g && log_level && (*log_level != '\0')) {
         log_opts.level = AWS_LL_NONE;
         if (0 == HDstrcasecmp(log_level, "trace"))
             log_opts.level = AWS_LL_TRACE;
@@ -343,17 +370,6 @@ H5FD__s3comms_init(void)
         }
     }
 
-    /* On non-Windows platforms, work around issue where aws-c-s3 library
-     * doesn't shut down cleanly when called from HDF5's default atexit()
-     * handler. On Windows platforms, this cleanup is performed during VFD
-     * termination.
-     */
-#ifndef H5_HAVE_WINDOWS
-    if (0 != atexit(H5FD__s3comms_term_func))
-        HGOTO_ERROR(H5E_VFL, H5E_CANTINIT, FAIL,
-                    "couldn't register function for cleaning up aws-c-s3 library");
-#endif
-
     H5FD_ros3_aws_init_g = true;
 
 done:
@@ -377,10 +393,9 @@ done:
 static void
 H5FD__s3comms_term_func(void)
 {
-    if (H5FD_ros3_aws_init_g) {
-        aws_host_resolver_release(H5FD_ros3_aws_host_resolver_g);
-        aws_event_loop_group_release(H5FD_ros3_aws_event_loop_group_g);
+    H5FD__s3comms_release_resources();
 
+    if (H5FD_ros3_aws_lib_init_g) {
 #ifndef H5_HAVE_WINDOWS
         aws_s3_library_clean_up();
 #elif defined(H5_HAVE_RTLDLLSHUTDOWNINPROGRESS)
@@ -399,14 +414,40 @@ H5FD__s3comms_term_func(void)
         /* Clean up logger interface after being sure everything else
          * has finished cleaning up
          */
-        if (H5FD_ros3_aws_log_init_g)
+        if (H5FD_ros3_aws_log_init_g) {
             aws_logger_clean_up(&H5FD_ros3_aws_logger_g);
+            H5FD_ros3_aws_log_init_g = false;
+        }
+
+        H5FD_ros3_aws_lib_init_g = false;
+    }
+} /* end H5FD__s3comms_term_func() */
+
+/*----------------------------------------------------------------------------
+ * Function:    H5FD__s3comms_release_resources
+ *
+ * Purpose:     Release the event loop group and host resolver created by
+ *              H5FD__s3comms_init(). Their threads exit asynchronously once
+ *              the last reference (including those held by S3 clients of
+ *              files that were already closed) is gone.
+ *
+ * Return:      void
+ *----------------------------------------------------------------------------
+ */
+static void
+H5FD__s3comms_release_resources(void)
+{
+    if (H5FD_ros3_aws_init_g) {
+        aws_host_resolver_release(H5FD_ros3_aws_host_resolver_g);
+        H5FD_ros3_aws_host_resolver_g = NULL;
+        aws_event_loop_group_release(H5FD_ros3_aws_event_loop_group_g);
+        H5FD_ros3_aws_event_loop_group_g = NULL;
 
         H5FD_ros3_debug_g = false;
 
         H5FD_ros3_aws_init_g = false;
     }
-} /* end H5FD__s3comms_term_func() */
+} /* end H5FD__s3comms_release_resources() */
 
 /*----------------------------------------------------------------------------
  * Function:    H5FD__s3comms_term
@@ -423,11 +464,23 @@ H5FD__s3comms_term(void)
 
     FUNC_ENTER_PACKAGE_NOERR
 
-    /* On non-Windows platforms, cleanup is currently handled by an atexit()
-     * function above to work around cleanup ordering issues.
-     */
 #ifdef H5_HAVE_WINDOWS
+    /* On Windows platforms, no atexit() handler is registered, so the
+     * aws-c-s3 library is fully cleaned up here.
+     */
     H5FD__s3comms_term_func();
+#else
+    /* Release the event loop group and host resolver when the library is
+     * closed explicitly (H5close()). Their threads are "managed" aws-c-common
+     * threads, so another aws-c-* user in the process that calls
+     * aws_thread_join_all_managed() during its own shutdown (e.g., the AWS C++
+     * SDK's Aws::ShutdownAPI()) would otherwise block forever waiting for them.
+     *
+     * aws_s3_library_clean_up() also joins all managed threads, including ones
+     * owned by those other users, so on non-Windows platforms it is left to the
+     * atexit() handler above to work around cleanup ordering issues.
+     */
+    H5FD__s3comms_release_resources();
 #endif
 
     FUNC_LEAVE_NOAPI(ret_value)
@@ -767,6 +820,30 @@ H5FD__s3comms_s3r_open(const char *url, const H5FD_ros3_fapl_t *fa, const char *
     client_config.region           = region_cursor;
     client_config.signing_config   = &aws_params->signing_config;
 
+    /* B3: tune the CRT S3 client for many concurrent small range reads. The
+     * defaults are conservative; raising the throughput target and allowing more
+     * active connections lets the chunk GETs issued through read_vector actually
+     * run in parallel instead of trickling out a few at a time. Overridable via
+     * environment for experimentation. */
+    {
+        const char *env_gbps = getenv("HDF5_ROS3_THROUGHPUT_GBPS");
+        const char *env_conn = getenv("HDF5_ROS3_MAX_CONNECTIONS");
+        const char *env_part = getenv("HDF5_ROS3_PART_SIZE_MB");
+        double      gbps     = env_gbps ? atof(env_gbps) : 25.0;
+        uint32_t    max_conn = (uint32_t)(env_conn ? atoi(env_conn) : 64);
+        uint64_t    part_mb  = (uint64_t)(env_part ? atoi(env_part) : 2);
+
+        if (gbps > 0.0)
+            client_config.throughput_target_gbps = gbps;
+        if (max_conn > 0)
+            client_config.max_active_connections_override = max_conn;
+        /* Smaller part size => the CRT splits each GET into more parts that are
+         * fetched concurrently, which helps variables stored as one large
+         * chunk (where read_vector alone only issues a single request). */
+        if (part_mb > 0)
+            client_config.part_size = part_mb * (uint64_t)1024 * (uint64_t)1024;
+    }
+
     client = aws_s3_client_new(aws_params->allocator, &client_config);
     if (!client)
         HGOTO_ERROR(H5E_VFL, H5E_CANTINIT, NULL, "couldn't initialize AWS client: %s",
@@ -944,7 +1021,7 @@ H5FD__s3comms_s3r_read(s3r_t *handle, haddr_t offset, size_t len, void *dest, si
         }
         else {
             fprintf(stderr, " -- GET: Bytes %" PRIuHADDR " - %" PRIuHADDR ", Request Size: %zu\n", offset,
-                    handle->filesize - 1, handle->filesize - offset);
+                    (haddr_t)(handle->filesize - 1), (size_t)(handle->filesize - offset));
         }
 
         fflush(stderr);
@@ -1056,6 +1133,162 @@ done:
 
     FUNC_LEAVE_NOAPI(ret_value)
 } /* end H5FD__s3comms_s3r_read() */
+
+/* Wait state + predicate for H5FD__s3comms_s3r_read_vector(): the wait returns
+ * once the first `count` requests have all set their `finished` flag. */
+typedef struct H5FD__s3comms_readv_wait_t {
+    H5FD__s3comms_read_params_t *params;
+    uint32_t                     count;
+} H5FD__s3comms_readv_wait_t;
+
+static bool
+H5FD__s3comms_s3r_readv_finish_pred(void *user_data)
+{
+    H5FD__s3comms_readv_wait_t *w = (H5FD__s3comms_readv_wait_t *)user_data;
+    for (uint32_t i = 0; i < w->count; i++)
+        if (!w->params[i].request.finished)
+            return false;
+    return true;
+}
+
+/*----------------------------------------------------------------------------
+ * Function:    H5FD__s3comms_s3r_read_vector
+ *
+ * Purpose:     Read `count` byte ranges concurrently. Each range is dispatched
+ *              as its own GetObject meta-request to the AWS CRT S3 client (which
+ *              services them in parallel on its own event-loop threads); the
+ *              call then blocks until all of them have finished. This replaces
+ *              the one-blocking-request-at-a-time behavior of s3r_read for
+ *              callers (e.g. the VFD read_vector callback) that have many
+ *              independent ranges to fetch.
+ *
+ * Return:      Non-negative on success / Negative on failure
+ *----------------------------------------------------------------------------
+ */
+herr_t
+H5FD__s3comms_s3r_read_vector(s3r_t *handle, uint32_t count, haddr_t *offsets, size_t *lens, void **dests,
+                              size_t *dest_sizes)
+{
+    H5FD__s3comms_aws_params_t  *aws_params  = NULL;
+    H5FD__s3comms_read_params_t *read_params = NULL;
+    struct aws_http_message    **messages    = NULL;
+    struct aws_s3_meta_request **requests    = NULL;
+    H5FD__s3comms_readv_wait_t   wait_state  = {0};
+    uint32_t                     ndispatched = 0;
+    bool                         locked      = false;
+    herr_t                       ret_value   = SUCCEED;
+
+    FUNC_ENTER_PACKAGE
+
+    if (!handle || !handle->purl || !handle->priv_data)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "invalid handle");
+    if (count == 0)
+        HGOTO_DONE(SUCCEED);
+
+    aws_params = (H5FD__s3comms_aws_params_t *)handle->priv_data;
+
+    if (NULL == (read_params = (H5FD__s3comms_read_params_t *)calloc(count, sizeof(*read_params))))
+        HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate read params");
+    if (NULL == (messages = (struct aws_http_message **)calloc(count, sizeof(*messages))))
+        HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate message array");
+    if (NULL == (requests = (struct aws_s3_meta_request **)calloc(count, sizeof(*requests))))
+        HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate request array");
+
+    for (uint32_t i = 0; i < count; i++)
+        if ((offsets[i] >= handle->filesize) || (offsets[i] + lens[i] > handle->filesize))
+            HGOTO_ERROR(H5E_VFL, H5E_BADVALUE, FAIL, "read past EOF in vector element %u", i);
+
+    /* Build and dispatch every request without blocking. On a build/dispatch
+     * failure we stop dispatching but still fall through to wait for whatever
+     * was already dispatched, so no in-flight callback references freed memory. */
+    for (uint32_t i = 0; i < count; i++) {
+        struct aws_s3_meta_request_options opts = {0};
+
+        if (H5FD__s3comms_format_http_request_message(aws_params, "GET", handle->purl->bucket_name,
+                                                      handle->purl->key, &messages[i]) < 0 ||
+            H5FD__s3comms_format_host_header(
+                aws_params, messages[i], handle->purl->bucket_name,
+                (handle->alternate_purl ? handle->alternate_purl->host : handle->purl->host),
+                (handle->alternate_purl ? handle->alternate_purl->port : handle->purl->port)) < 0 ||
+            H5FD__s3comms_format_user_agent_header(messages[i]) < 0 ||
+            H5FD__s3comms_format_range_header(messages[i], offsets[i], lens[i]) < 0) {
+            ret_value = FAIL;
+            break;
+        }
+
+        read_params[i].request.status   = SUCCEED;
+        read_params[i].request.finished = false;
+        read_params[i].request.mutex    = &aws_params->req_mutex; /* shared */
+        read_params[i].request.cvar     = &aws_params->req_cvar;  /* shared */
+        read_params[i].read_buf         = dests[i];
+        read_params[i].read_buf_size    = dest_sizes[i];
+        read_params[i].read_offset      = offsets[i];
+
+        opts.type            = AWS_S3_META_REQUEST_TYPE_GET_OBJECT;
+        opts.signing_config  = NULL;
+        opts.message         = messages[i];
+        opts.body_callback   = H5FD__s3comms_s3r_read_cb;
+        opts.finish_callback = H5FD__s3comms_s3r_req_finish_cb;
+        opts.user_data       = &read_params[i];
+        if (handle->alternate_purl)
+            opts.endpoint = &aws_params->alt_parsed_uri;
+
+        requests[i] = aws_s3_client_make_meta_request(aws_params->client, &opts);
+        if (!requests[i]) {
+            ret_value = FAIL;
+            break;
+        }
+        ndispatched++;
+    }
+
+    /* Wait for all successfully dispatched requests to finish before touching
+     * read_params again (their callbacks write into it). */
+    if (ndispatched > 0) {
+        wait_state.params = read_params;
+        wait_state.count  = ndispatched;
+
+        if (AWS_OP_SUCCESS != aws_mutex_lock(&aws_params->req_mutex))
+            HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "couldn't lock mutex: %s",
+                        aws_error_str(aws_last_error()));
+        locked = true;
+        if (AWS_OP_SUCCESS != aws_condition_variable_wait_pred(&aws_params->req_cvar, &aws_params->req_mutex,
+                                                               H5FD__s3comms_s3r_readv_finish_pred,
+                                                               &wait_state))
+            HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "couldn't wait on condition variable: %s",
+                        aws_error_str(aws_last_error()));
+        if (AWS_OP_SUCCESS != aws_mutex_unlock(&aws_params->req_mutex))
+            HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "couldn't unlock mutex: %s",
+                        aws_error_str(aws_last_error()));
+        locked = false;
+    }
+
+    if (ret_value == SUCCEED)
+        for (uint32_t i = 0; i < count; i++)
+            if (read_params[i].request.status != SUCCEED) {
+                const char *msg = read_params[i].request.err_msg ? read_params[i].request.err_msg
+                                                                 : "internal error during request setup";
+                HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "error reading s3 object (element %u): %s", i, msg);
+            }
+
+done:
+    if (locked)
+        aws_mutex_unlock(&aws_params->req_mutex);
+    if (messages) {
+        for (uint32_t i = 0; i < count; i++)
+            if (messages[i])
+                aws_http_message_release(messages[i]);
+        free(messages);
+    }
+    if (requests) {
+        for (uint32_t i = 0; i < count; i++)
+            if (requests[i])
+                aws_s3_meta_request_release(requests[i]);
+        free(requests);
+    }
+    free(read_params);
+
+    FUNC_LEAVE_NOAPI(ret_value)
+} /* end H5FD__s3comms_s3r_read_vector() */
 
 /*----------------------------------------------------------------------------
  * Function:    H5FD__s3comms_s3r_read_cb

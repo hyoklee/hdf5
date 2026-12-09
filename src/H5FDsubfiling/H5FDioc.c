@@ -493,8 +493,8 @@ H5FD__ioc_sb_encode(H5FD_t *_file, char *name, unsigned char *buf)
         HGOTO_ERROR(H5E_VFL, H5E_CANTGET, FAIL, "can't get subfiling context object");
 
     /* Encode driver name */
-    strncpy(name, "IOC", 9);
-    name[8] = '\0';
+    strncpy(name, "IOC", 3);
+    name[4] = '\0';
 
     /* Encode configuration structure magic number */
     UINT32ENCODE(p, file->fa.magic);
@@ -538,7 +538,7 @@ H5FD__ioc_sb_decode(H5FD_t *_file, const char *name, const unsigned char *buf)
     if (NULL == (sf_context = H5FD__subfiling_get_object(file->context_id)))
         HGOTO_ERROR(H5E_VFL, H5E_CANTGET, FAIL, "can't get subfiling context object");
 
-    if (strncmp(name, "IOC", 9))
+    if (strncmp(name, "IOC", 3))
         HGOTO_ERROR(H5E_VFL, H5E_BADVALUE, FAIL, "invalid driver name in superblock");
 
     /* Decode configuration structure magic number */
@@ -1291,6 +1291,12 @@ H5FD__ioc_delete(const char *name, hid_t fapl)
 
         /* Check if a prefix has been set for the configuration file name */
         prefix_env = getenv(H5FD_SUBFILING_CONFIG_FILE_PREFIX);
+
+        /* Reject path traversal sequences in the env var to prevent path injection */
+        if (prefix_env && (strstr(prefix_env, "../") || strstr(prefix_env, "/.."))) {
+            HGOTO_ERROR(H5E_FILE, H5E_BADVALUE, FAIL,
+                        H5FD_SUBFILING_CONFIG_FILE_PREFIX " contains path traversal sequence");
+        }
 
         /* TODO: No support for subfile directory prefix currently */
         /* TODO: Possibly try loading config file prefix from file before deleting */

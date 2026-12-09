@@ -798,6 +798,7 @@ typedef struct H5T_conv_hw_t {
         typedef H5T_CONV_Fx_CMP_TYPE(STYPE) fx_cmp_t;                                                        \
         H5T_conv_ret_t except_ret;                                                                           \
                                                                                                              \
+        /* codeql[cpp/equality-on-floats] -- intentional: checks exact boundary for overflow detection */    \
         if ((fx_cmp_t)(*(S)) > (fx_cmp_t)(D_MAX) ||                                                          \
             (sprec < dprec && (fx_cmp_t)(*(S)) == (fx_cmp_t)(D_MAX))) {                                      \
             /* Prepare & restore library for user callback */                                                \
@@ -878,6 +879,7 @@ typedef struct H5T_conv_hw_t {
 #define H5T_CONV_Xf_CORE(STYPE, DTYPE, S, D, ST, DT, D_MIN, D_MAX)                                           \
     {                                                                                                        \
         H5T_conv_ret_t except_ret;                                                                           \
+        /* codeql[cpp/equality-on-floats] -- intentional: checks exact boundary for overflow detection */    \
         if (*(S) > (ST)(D_MAX) || (sprec < dprec && *(S) == (ST)(D_MAX))) {                                  \
             /* Prepare & restore library for user callback */                                                \
             H5_BEFORE_USER_CB(FAIL)                                                                          \
@@ -1003,18 +1005,18 @@ typedef struct H5T_conv_hw_t {
  * needed and used as appropriate. With other platforms/compilers, the
  * H5T_CONV_CAST_Z macro just maps this to direct casts.
  */
-#ifndef H5_HAVE_C99_COMPLEX_NUMBERS
+#if !defined(H5_HAVE_C99_COMPLEX_NUMBERS) || defined(_MSC_VER)
 #define H5T_CONV_CAST_TO_FLOAT_COMPLEX(S_REAL, S_IMAG, D, DT)                                                \
     {                                                                                                        \
-        *(D) = H5_CMPLXF(S_REAL, S_IMAG);                                                                    \
+        *(D) = H5_CMPLXF((float)(S_REAL), (float)(S_IMAG));                                                  \
     }
 #define H5T_CONV_CAST_TO_DOUBLE_COMPLEX(S_REAL, S_IMAG, D, DT)                                               \
     {                                                                                                        \
-        *(D) = H5_CMPLX(S_REAL, S_IMAG);                                                                     \
+        *(D) = H5_CMPLX((double)(S_REAL), (double)(S_IMAG));                                                 \
     }
 #define H5T_CONV_CAST_TO_LDOUBLE_COMPLEX(S_REAL, S_IMAG, D, DT)                                              \
     {                                                                                                        \
-        *(D) = H5_CMPLXL(S_REAL, S_IMAG);                                                                    \
+        *(D) = H5_CMPLXL((long double)(S_REAL), (long double)(S_IMAG));                                      \
     }
 
 #define H5T_CONV_CAST_zZ(STYPE, DTYPE, S, S_REAL, S_IMAG, D, ST, DT)                                         \
@@ -1480,6 +1482,7 @@ typedef struct H5T_conv_hw_t {
 #define H5T_CONV_Zx_CORE_IMP(STYPE, DTYPE, S, D, ST, DT, SBT, D_MIN, D_MAX)                                  \
     {                                                                                                        \
         H5T_CONV_##STYPE##_REALVAL(S); /* Extract "real" part of complex number */                           \
+        /* codeql[cpp/equality-on-floats] -- intentional: checks exact boundary for overflow detection */    \
         if ((sr_val) > (SBT)(D_MAX) || (sprec < dprec && (sr_val) == (SBT)(D_MAX))) {                        \
             H5T_conv_ret_t except_ret;                                                                       \
                                                                                                              \

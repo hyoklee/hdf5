@@ -438,6 +438,8 @@ CHECK_FUNCTION_EXISTS (pwrite            ${HDF_PREFIX}_HAVE_PWRITE)
 
 CHECK_FUNCTION_EXISTS (strcasestr        ${HDF_PREFIX}_HAVE_STRCASESTR)
 CHECK_FUNCTION_EXISTS (strdup            ${HDF_PREFIX}_HAVE_STRDUP)
+CHECK_FUNCTION_EXISTS (strlcat           ${HDF_PREFIX}_HAVE_STRLCAT)
+CHECK_FUNCTION_EXISTS (strlcpy           ${HDF_PREFIX}_HAVE_STRLCPY)
 CHECK_FUNCTION_EXISTS (symlink           ${HDF_PREFIX}_HAVE_SYMLINK)
 
 CHECK_FUNCTION_EXISTS (tmpfile           ${HDF_PREFIX}_HAVE_TMPFILE)
@@ -461,6 +463,11 @@ if (NOT ${HDF_PREFIX}_HAVE_SIGSETJMP)
     set (${HDF_PREFIX}_HAVE_SIGSETJMP 1)
   endif ()
 endif ()
+
+#-----------------------------------------------------------------------------
+# Check for arc4random (available on OpenBSD, FreeBSD, macOS; not on Linux)
+#-----------------------------------------------------------------------------
+CHECK_SYMBOL_EXISTS (arc4random "stdlib.h" ${HDF_PREFIX}_HAVE_ARC4RANDOM)
 
 #-----------------------------------------------------------------------------
 # Check a bunch of other functions

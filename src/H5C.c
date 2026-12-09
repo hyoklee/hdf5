@@ -523,7 +523,7 @@ H5C_dest(H5F_t *f)
     HASH_ITER(hh, cache_ptr->tag_list, item, tmp)
     {
         HASH_DELETE(hh, cache_ptr->tag_list, item);
-        item = H5FL_FREE(H5C_tag_info_t, item);
+        (void)H5FL_FREE(H5C_tag_info_t, item);
     }
 
     if (cache_ptr->log_info != NULL)

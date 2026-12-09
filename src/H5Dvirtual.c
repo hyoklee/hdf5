@@ -708,6 +708,14 @@ H5D__virtual_load_layout(H5F_t *f, H5O_layout_t *layout)
             HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, FAIL, "ran off end of input buffer while decoding");
         H5F_DECODE_LENGTH(f, heap_block_p, tmp_hsize);
 
+        /* Validate entry count before allocation */
+        if (tmp_hsize > (hsize_t)(SIZE_MAX / sizeof(H5O_storage_virtual_ent_t)))
+            HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, FAIL,
+                        "virtual dataset mapping count overflows allocation size");
+        if (tmp_hsize > (hsize_t)block_size)
+            HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, FAIL,
+                        "virtual dataset mapping count exceeds global heap block size");
+
         /* Allocate entry list */
         if (tmp_hsize > 0) {
             if (NULL == (layout->storage.u.virt.list = (H5O_storage_virtual_ent_t *)H5MM_calloc(
@@ -907,8 +915,9 @@ H5D__virtual_load_layout(H5F_t *f, H5O_layout_t *layout)
                             "unable to update virtual dataset minimum dimensions");
         }
 
-        /* Read stored checksum */
-        if (H5_IS_BUFFER_OVERFLOW(heap_block_p, 4, heap_block_p_end))
+        /* Read stored checksum - verify 4 bytes remain using direct arithmetic
+         * so static analyzers can prove the UINT32DECODE reads are in-bounds */
+        if (heap_block_p + 4 > (const uint8_t *)heap_block + block_size)
             HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, FAIL, "ran off end of input buffer while decoding");
         UINT32DECODE(heap_block_p, stored_chksum);
 

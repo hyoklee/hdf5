@@ -1559,7 +1559,7 @@ done:
  */
 herr_t
 H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*in,out*/, H5Z_EDC_t edc_read,
-             H5Z_cb_t cb_struct, size_t *nbytes /*in,out*/, size_t *buf_size /*in,out*/,
+             const H5Z_cb_t *cb_struct, size_t *nbytes /*in,out*/, size_t *buf_size /*in,out*/,
              void **buf /*in,out*/)
 {
     size_t        idx;
@@ -1628,7 +1628,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
 #endif /* H5_HAVE_THREADS */
 
             /* Pause errors if there's a callback defined */
-            if (cb_struct.func)
+            if (cb_struct && cb_struct->func)
                 H5E_PAUSE_ERRORS
 
             {
@@ -1648,7 +1648,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
                 }
             }
 
-            if (cb_struct.func)
+            if (cb_struct && cb_struct->func)
                 H5E_RESUME_ERRORS
 
 #ifdef H5_HAVE_THREADS
@@ -1675,7 +1675,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
 #endif
 
             if (0 == new_nbytes) {
-                if (cb_struct.func) {
+                if (cb_struct && cb_struct->func) {
                     H5Z_cb_return_t status;
 
 #ifdef H5_HAVE_THREADS
@@ -1691,7 +1691,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
                     H5_BEFORE_USER_CB(FAIL)
                         {
                             /* Invoke user callback */
-                            status = cb_struct.func(pline->filter[idx].id, *buf, *buf_size, cb_struct.op_data);
+                            status = cb_struct->func(pline->filter[idx].id, *buf, *buf_size, cb_struct->op_data);
                         }
                     H5_AFTER_USER_CB(FAIL)
                     if (H5Z_CB_FAIL == status)
@@ -1759,7 +1759,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
 #endif /* H5_HAVE_THREADS */
 
             /* Pause errors if the filter is optional or if there's a callback defined */
-            if ((pline->filter[idx].flags & H5Z_FLAG_OPTIONAL) || cb_struct.func)
+            if ((pline->filter[idx].flags & H5Z_FLAG_OPTIONAL) || (cb_struct && cb_struct->func))
                 H5E_PAUSE_ERRORS
 
             {
@@ -1779,7 +1779,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
                 }
             }
 
-            if ((pline->filter[idx].flags & H5Z_FLAG_OPTIONAL) || cb_struct.func)
+            if ((pline->filter[idx].flags & H5Z_FLAG_OPTIONAL) || (cb_struct && cb_struct->func))
                 H5E_RESUME_ERRORS
 
 #ifdef H5_HAVE_THREADS
@@ -1807,7 +1807,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
 
             if (0 == new_nbytes) {
                 if (0 == (pline->filter[idx].flags & H5Z_FLAG_OPTIONAL)) {
-                    if (cb_struct.func) {
+                    if (cb_struct && cb_struct->func) {
                         H5Z_cb_return_t status;
 
 #ifdef H5_HAVE_THREADS
@@ -1822,7 +1822,7 @@ H5Z_pipeline(const H5O_pline_t *pline, unsigned flags, unsigned *filter_mask /*i
                         /* Prepare & restore library for user callback */
                         H5_BEFORE_USER_CB(FAIL)
                             {
-                                status = cb_struct.func(pline->filter[idx].id, *buf, *nbytes, cb_struct.op_data);
+                                status = cb_struct->func(pline->filter[idx].id, *buf, *nbytes, cb_struct->op_data);
                             }
                         H5_AFTER_USER_CB(FAIL)
                         if (H5Z_CB_FAIL == status)

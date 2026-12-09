@@ -3,8 +3,9 @@ name: Check Markdown links
 # Triggers the workflow on push or pull request or on demand
 on:
   workflow_dispatch:
-  schedule:
-      - cron: "0 10 * * 6"
+  push:
+    branches:
+      - develop-  
 
 permissions:
   contents: read
@@ -22,3 +23,7 @@ jobs:
     - uses: gaurav-nelson/github-action-markdown-link-check@3c3b66f1f7d0900e37b71eca45b63ea9eedfce31 # 1.0.17
       with:
         config-file: '.github/workflows/markdown_config.json'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

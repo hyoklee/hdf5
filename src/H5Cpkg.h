@@ -16,12 +16,12 @@
  *		include H5Cprivate.h instead.
  */
 
+#ifndef H5Cpkg_H
+#define H5Cpkg_H
+
 #if !(defined H5C_FRIEND || defined H5C_MODULE)
 #error "Do not include this file outside the H5C package!"
 #endif
-
-#ifndef H5Cpkg_H
-#define H5Cpkg_H
 
 /* Get package's private header */
 #include "H5Cprivate.h"

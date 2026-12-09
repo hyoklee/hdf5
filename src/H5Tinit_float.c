@@ -90,6 +90,7 @@
                 _buf1[_i] ^= _byte_mask;                                                                     \
                 H5MM_memcpy((void *)&_v2, (const void *)_buf1, sizeof(TYPE));                                \
                 H5_WARN_FLOAT_EQUAL_OFF                                                                      \
+                /* codeql[cpp/equality-on-floats] -- intentional: bit-level float format detection */        \
                 if (_v1 != _v2)                                                                              \
                     _pad_mask[_i] |= _byte_mask;                                                             \
                 H5_WARN_FLOAT_EQUAL_ON                                                                       \

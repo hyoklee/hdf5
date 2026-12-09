@@ -1,0 +1,83 @@
+name: mac-14 clang15 r f mpich sf
+
+on:
+  push:
+    branches:
+      - develop-
+
+permissions: read-all
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        name: ["macOS Latest Clang"]
+        include:
+          - name: "macOS Latest Clang"
+            artifact: "macOS.tar.xz"
+            os: macos-14
+            build_type: "Release"
+            cpp: OFF
+            fortran: ON
+            java: ON
+            ts: OFF
+            hl: ON
+            parallel: ON
+            toolchain: "config/toolchain/clang.cmake"
+            generator: "-G Ninja"
+
+    name: ${{ matrix.name }}
+    # The type of runner that the job will run on
+    runs-on: ${{ matrix.os }}
+    if: "!contains(github.event.head_commit.message, 'skip-ci')"
+
+    steps:
+    - name: Install Dependencies (macOS)
+      run: brew install ninja mpich
+
+    - name: Install gfortran
+      uses: awvwgk/setup-fortran@0d5f20c1e84319e4c7da0a09888010d43f6c3f6b # v1.11.2
+
+    - name: Get Sources
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Configure
+      if: matrix.generator != 'autogen'
+      run: |
+        export CC=$(brew --prefix llvm@15)/bin/clang
+        echo $CC
+        mkdir "${RUNNER_WORKSPACE}/build"
+        cd "${RUNNER_WORKSPACE}/build"
+        cmake ${{ matrix.generator }} \
+        -DBUILD_SHARED_LIBS=ON \
+        -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+        -DCMAKE_TOOLCHAIN_FILE=${{ matrix.toolchain }} \
+        -DHDF5_BUILD_CPP_LIB:BOOL=${{ matrix.cpp }} \
+        -DHDF5_BUILD_JAVA=${{ matrix.java }} \
+        -DHDF5_BUILD_FORTRAN:BOOL=ON \
+        -DHDF5_BUILD_HL_LIB:BOOL=${{ matrix.hl }} \
+        -DHDF5_ENABLE_ALL_WARNINGS=ON \
+        -DHDF5_ENABLE_PARALLEL:BOOL=${{ matrix.parallel }} \
+        -DHDF5_ENABLE_THREADSAFE:BOOL=${{ matrix.ts }} \
+        -DHDF5_ENABLE_SUBFILING_VFD:BOOL=ON \
+        -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=OFF \
+        -DMPIEXEC_MAX_NUMPROCS:STRING=3 \
+        $GITHUB_WORKSPACE
+      env:
+        RUNNER_WORKSPACE: ${{ runner.workspace }}
+
+    - name: Build
+      run: cmake --build . --config ${{ matrix.build_type }}
+      working-directory: ${{ runner.workspace }}/build
+
+    - name: Test
+      run: |
+        ctest --build . -C ${{ matrix.build_type }} \
+        -E MPI_TEST_H5DIFF-h5diff -VV --output-on-error
+      working-directory: ${{ runner.workspace }}/build
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

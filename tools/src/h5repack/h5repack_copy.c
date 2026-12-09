@@ -117,6 +117,23 @@ copy_objects(const char *fnamein, const char *fnameout, pack_opt_t *options)
             H5TOOLS_GOTO_ERROR((-1), "H5Pclose failed to close property list");
     }
 
+    /* If the source file uses superblock version >= 2 (i.e., was created with
+     * at least H5F_LIBVER_V18), ensure the output low bound is also at least
+     * H5F_LIBVER_V18.  Superblock v2 files use version-2 object headers, which
+     * support dense attribute storage via the fractal heap.  Without this
+     * promotion the output would be created with H5F_LIBVER_EARLIEST, yielding
+     * version-1 object headers that cannot store attributes larger than
+     * H5O_MESG_MAX_SIZE (64 KiB), causing copy_attr() to fail on files that
+     * contain large attributes such as ISO-19139 XML metadata.
+     * An explicitly requested low bound is honored as-is. */
+    if (!options->low_bound_set) {
+        H5F_info2_t finfo;
+        if (H5Fget_info2(fidin, &finfo) < 0)
+            H5TOOLS_GOTO_ERROR((-1), "H5Fget_info2 failed to get source file info");
+        if (finfo.super.version >= 2 && options->low_bound < H5F_LIBVER_V18)
+            options->low_bound = H5F_LIBVER_V18;
+    }
+
     if (options->latest)
         options->low_bound = options->high_bound = H5F_LIBVER_LATEST;
 
@@ -1423,15 +1440,32 @@ do_copy_objects(hid_t fidin, hid_t fidout, trav_table_t *travt, pack_opt_t *opti
                             if (H5Pset_create_intermediate_group(lcpl_id, true) < 0)
                                 H5TOOLS_GOTO_ERROR((-1), "H5Pset_create_intermediate_group failed");
 
-                            if (H5Ocopy(fidin, travt->objs[i].name, fidout, travt->objs[i].name, ocpl_id,
-                                        lcpl_id) < 0)
-                                H5TOOLS_GOTO_ERROR((-1), "H5Ocopy failed");
+                            {
+                                herr_t ocopy_ret;
 
-                            if (H5Pclose(lcpl_id) < 0)
-                                H5TOOLS_GOTO_ERROR((-1), "H5Pclose failed");
+                                H5E_BEGIN_TRY
+                                {
+                                    ocopy_ret = H5Ocopy(fidin, travt->objs[i].name, fidout,
+                                                        travt->objs[i].name, ocpl_id, lcpl_id);
+                                }
+                                H5E_END_TRY
 
-                            if (H5Pclose(ocpl_id) < 0)
-                                H5TOOLS_GOTO_ERROR((-1), "H5Pclose failed");
+                                if (H5Pclose(lcpl_id) < 0)
+                                    H5TOOLS_GOTO_ERROR((-1), "H5Pclose failed");
+                                lcpl_id = H5I_INVALID_HID;
+
+                                if (H5Pclose(ocpl_id) < 0)
+                                    H5TOOLS_GOTO_ERROR((-1), "H5Pclose failed");
+                                ocpl_id = H5I_INVALID_HID;
+
+                                if (ocopy_ret < 0) {
+                                    /* H5Ocopy failed (e.g. chained or circular external links).
+                                     * Fall back to copying the link as-is. */
+                                    if (H5Lcopy(fidin, travt->objs[i].name, fidout, travt->objs[i].name,
+                                                H5P_DEFAULT, H5P_DEFAULT) < 0)
+                                        H5TOOLS_GOTO_ERROR((-1), "H5Lcopy failed");
+                                }
+                            }
                         }
 
                         /* free link info path */
@@ -1528,7 +1562,7 @@ print_dataset_info(hid_t dcpl_id, char *objname, double ratio, int pr, pack_opt_
     char         f_objname[256];              /* filter objname */
     int          i;
 
-    strcpy(strfilter, "\0");
+    strlcpy(strfilter, "\0", sizeof(strfilter));
 
     /* get information about input filters */
     if ((nfilters = H5Pget_nfilters(dcpl_id)) < 0)
@@ -1539,30 +1573,30 @@ print_dataset_info(hid_t dcpl_id, char *objname, double ratio, int pr, pack_opt_
 
         if ((filtn = H5Pget_filter2(dcpl_id, (unsigned)i, &filt_flags, &cd_nelmts, cd_values,
                                     sizeof(f_objname), f_objname, NULL)) < 0) {
-            strcat(strfilter, "ERROR ");
+            strlcat(strfilter, "ERROR ", sizeof(strfilter));
             continue;
         }
 
         switch (filtn) {
             case H5Z_FILTER_NONE:
-                strcat(strfilter, "NONE ");
+                strlcat(strfilter, "NONE ", sizeof(strfilter));
                 break;
 
             case H5Z_FILTER_DEFLATE:
-                strcat(strfilter, "GZIP ");
+                strlcat(strfilter, "GZIP ", sizeof(strfilter));
 
 #if defined(PRINT_DEBUG)
                 {
                     unsigned level = cd_values[0];
 
                     snprintf(temp, sizeof(temp), "(%d)", level);
-                    strcat(strfilter, temp);
+                    strlcat(strfilter, temp, sizeof(strfilter));
                 }
 #endif
                 break;
 
             case H5Z_FILTER_SZIP:
-                strcat(strfilter, "SZIP ");
+                strlcat(strfilter, "SZIP ", sizeof(strfilter));
 
 #if defined(PRINT_DEBUG)
                 {
@@ -1570,34 +1604,34 @@ print_dataset_info(hid_t dcpl_id, char *objname, double ratio, int pr, pack_opt_
                     unsigned ppb          = cd_values[1];
 
                     snprintf(temp, sizeof(temp), "(%d,", ppb);
-                    strcat(strfilter, temp);
+                    strlcat(strfilter, temp, sizeof(strfilter));
                     if (options_mask & H5_SZIP_EC_OPTION_MASK)
-                        strcpy(temp, "EC) ");
+                        strlcpy(temp, "EC) ", sizeof(temp));
                     else if (options_mask & H5_SZIP_NN_OPTION_MASK)
-                        strcpy(temp, "NN) ");
+                        strlcpy(temp, "NN) ", sizeof(temp));
                 }
-                strcat(strfilter, temp);
+                strlcat(strfilter, temp, sizeof(strfilter));
 #endif
                 break;
 
             case H5Z_FILTER_SHUFFLE:
-                strcat(strfilter, "SHUF ");
+                strlcat(strfilter, "SHUF ", sizeof(strfilter));
                 break;
 
             case H5Z_FILTER_FLETCHER32:
-                strcat(strfilter, "FLET ");
+                strlcat(strfilter, "FLET ", sizeof(strfilter));
                 break;
 
             case H5Z_FILTER_NBIT:
-                strcat(strfilter, "NBIT ");
+                strlcat(strfilter, "NBIT ", sizeof(strfilter));
                 break;
 
             case H5Z_FILTER_SCALEOFFSET:
-                strcat(strfilter, "SCALEOFFSET ");
+                strlcat(strfilter, "SCALEOFFSET ", sizeof(strfilter));
                 break;
 
             default:
-                strcat(strfilter, "UD ");
+                strlcat(strfilter, "UD ", sizeof(strfilter));
                 break;
         } /* end switch */
     }     /* end for each filter */
@@ -1610,10 +1644,9 @@ print_dataset_info(hid_t dcpl_id, char *objname, double ratio, int pr, pack_opt_
     else {
         char str[512], temp[512];
 
-        strcpy(str, "dset     ");
-        strcat(str, strfilter);
+        snprintf(str, sizeof(str), "dset     %s", strfilter);
         snprintf(temp, sizeof(temp), "  (%.3f:1)", ratio);
-        strcat(str, temp);
+        strlcat(str, temp, sizeof(str));
         if (options->verbose == 2)
             printf(FORMAT_OBJ_TIME, str, read_time, write_time, objname);
         else
@@ -1651,9 +1684,9 @@ copy_user_block(const char *infile, const char *outfile, hsize_t size)
 
         /* Read buffer from source file */
         if (size > USERBLOCK_XFER_SIZE)
-            nread = HDread(infid, rbuf, (size_t)USERBLOCK_XFER_SIZE);
+            nread = HDread(infid, rbuf, (h5_posix_io_t)USERBLOCK_XFER_SIZE);
         else
-            nread = HDread(infid, rbuf, (size_t)size);
+            nread = HDread(infid, rbuf, (h5_posix_io_t)size);
         if (nread < 0)
             H5TOOLS_GOTO_ERROR((-1), "HDread failed to read userblock");
 
@@ -1665,7 +1698,7 @@ copy_user_block(const char *infile, const char *outfile, hsize_t size)
             ssize_t nwritten; /* # of bytes written */
 
             do {
-                nwritten = HDwrite(outfid, wbuf, (size_t)nbytes);
+                nwritten = HDwrite(outfid, wbuf, (h5_posix_io_t)nbytes);
             } while (-1 == nwritten && EINTR == errno);
             if (-1 == nwritten) /* error */
                 H5TOOLS_GOTO_ERROR((-1), "HDwrite failed");

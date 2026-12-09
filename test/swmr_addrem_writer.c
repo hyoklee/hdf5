@@ -46,7 +46,7 @@
 
 static hid_t open_skeleton(const char *filename, unsigned verbose);
 static int   addrem_records(hid_t fid, unsigned verbose, unsigned long nops, unsigned long flush_count);
-static void  usage(void);
+static void  usage(void) H5_ATTR_NORETURN;
 
 /*-------------------------------------------------------------------------
  * Function:    open_skeleton
@@ -172,7 +172,7 @@ addrem_records(hid_t fid, unsigned verbose, unsigned long nops, unsigned long fl
         symbol = choose_dataset();
 
         /* Decide whether to shrink or expand, and by how much */
-        count[1] = (hsize_t)rand() % (MAX_SIZE_CHANGE * 2) + 1;
+        count[1] = (hsize_t)swmr_rand() % (MAX_SIZE_CHANGE * 2) + 1;
 
         if (count[1] > MAX_SIZE_CHANGE) {
             /* Add records */
@@ -359,7 +359,7 @@ main(int argc, char *argv[])
         HDgettimeofday(&t, NULL);
         random_seed = (unsigned)(t.tv_usec);
     } /* end if */
-    srand(random_seed);
+    swmr_srand(random_seed);
     /* ALWAYS emit the random seed for possible debugging */
     fprintf(stderr, "Using writer random seed: %u\n", random_seed);
 

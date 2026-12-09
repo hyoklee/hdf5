@@ -125,6 +125,9 @@ size_t     n_tests_failed_g  = 0;
 size_t     n_tests_skipped_g = 0;
 uint64_t   vol_cap_flags_g   = H5VL_CAP_FLAG_NONE;
 
+/* Set once the current test's failure has been reported */
+bool h5_failure_reported_g = false;
+
 /* Whether h5_cleanup should clean up temporary testing files */
 static bool do_test_file_cleanup_g = true;
 
@@ -485,10 +488,10 @@ h5_fixname_real(const char *base_name, hid_t fapl, const char *_suffix, char *fu
                          * subdirectory.  Default to PREFIX's original
                          * prefix value.
                          */
-                        strcpy(fullname, prefix);
+                        strlcpy(fullname, prefix, size);
 
-                strcat(fullname, "/");
-                strcat(fullname, base_name);
+                strlcat(fullname, "/", size);
+                strlcat(fullname, base_name, size);
             }
             else {
                 /* Buffer is too small */
@@ -506,7 +509,7 @@ h5_fixname_real(const char *base_name, hid_t fapl, const char *_suffix, char *fu
         return NULL;
     }
     else {
-        strcpy(fullname, base_name);
+        strlcpy(fullname, base_name, size);
     }
 
     /* Append a suffix */
@@ -514,7 +517,7 @@ h5_fixname_real(const char *base_name, hid_t fapl, const char *_suffix, char *fu
         if (strlen(fullname) + strlen(suffix) >= size)
             return NULL;
 
-        strcat(fullname, suffix);
+        strlcat(fullname, suffix, size);
     }
 
     /* Remove any double slashes in the filename */
@@ -2050,7 +2053,6 @@ herr_t
 h5_using_native_vol(hid_t fapl_id, hid_t obj_id, bool *is_native_vol)
 {
     bool   is_native = false;
-    hid_t  native_id = H5I_INVALID_HID;
     hid_t  vol_id    = H5I_INVALID_HID;
     herr_t ret_value = SUCCEED;
 
@@ -2067,22 +2069,21 @@ h5_using_native_vol(hid_t fapl_id, hid_t obj_id, bool *is_native_vol)
         }
     }
     else {
-        if (true != H5VLis_connector_registered_by_value(H5VL_NATIVE_VALUE)) {
-            ret_value = FAIL;
-            goto done;
-        }
-
-        if ((native_id = H5VLget_connector_id_by_value(H5VL_NATIVE_VALUE)) < 0) {
-            ret_value = FAIL;
-            goto done;
-        }
+        H5VL_class_value_t vol_value;
 
         if (H5Pget_vol_id(fapl_id, &vol_id) < 0) {
             ret_value = FAIL;
             goto done;
         }
 
-        if (vol_id == native_id)
+        /* Compare connector values, not IDs: each call that returns a
+         * connector ID registers a new ID */
+        if (H5VLget_value(vol_id, &vol_value) < 0) {
+            ret_value = FAIL;
+            goto done;
+        }
+
+        if (vol_value == H5VL_NATIVE_VALUE)
             is_native = true;
     }
 
@@ -2091,8 +2092,6 @@ h5_using_native_vol(hid_t fapl_id, hid_t obj_id, bool *is_native_vol)
 done:
     if (vol_id != H5I_INVALID_HID)
         H5VLclose(vol_id);
-    if (native_id != H5I_INVALID_HID)
-        H5VLclose(native_id);
 
     return ret_value;
 }

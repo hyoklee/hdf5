@@ -12,7 +12,8 @@ on:
   schedule:
     - cron: '36 22 * * 4'
   push:
-    branches: [ "develop" ]
+    branches: [ "develop-" ]
+  workflow_dispatch:  # Allow manual triggering to re-evaluate Scorecard alerts
 
 # Declare default permissions as read only.
 permissions: read-all

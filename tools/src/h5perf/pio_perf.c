@@ -328,9 +328,8 @@ run_test_loop(struct options *opts)
 
         parms.num_procs = num_procs;
 
-        if (create_comm_world(parms.num_procs, &doing_pio) != SUCCESS) {
-            /* do something harsh */
-        }
+        if (create_comm_world(parms.num_procs, &doing_pio) != SUCCESS)
+            fprintf(stderr, "create_comm_world failed for %d procs\n", parms.num_procs);
 
         /* only processes doing PIO will run the tests */
         if (doing_pio) {
@@ -343,11 +342,11 @@ run_test_loop(struct options *opts)
                 if (parms.dim2d) {
                     parms.num_bytes = squareo(opts->num_bpp * parms.num_procs);
                     if (parms.interleaved)
-                        output_report("Transfer Buffer Size: %ldx%ld bytes, File size: %.2f MB\n", buf_size,
+                        output_report("Transfer Buffer Size: %zux%zu bytes, File size: %.2f MB\n", buf_size,
                                       opts->blk_size,
                                       ((double)parms.num_dsets * (double)parms.num_bytes) / ONE_MB);
                     else
-                        output_report("Transfer Buffer Size: %ldx%ld bytes, File size: %.2f MB\n",
+                        output_report("Transfer Buffer Size: %zux%zu bytes, File size: %.2f MB\n",
                                       opts->blk_size, buf_size,
                                       ((double)parms.num_dsets * (double)parms.num_bytes) / ONE_MB);
 
@@ -359,7 +358,7 @@ run_test_loop(struct options *opts)
                 }
                 else {
                     parms.num_bytes = (off_t)opts->num_bpp * parms.num_procs;
-                    output_report("Transfer Buffer Size: %ld bytes, File size: %.2f MB\n", buf_size,
+                    output_report("Transfer Buffer Size: %zu bytes, File size: %.2f MB\n", buf_size,
                                   ((double)parms.num_dsets * (double)parms.num_bytes) / ONE_MB);
 
                     print_indent(1);
@@ -382,9 +381,8 @@ run_test_loop(struct options *opts)
                     break;
             }
 
-            if (destroy_comm_world() != SUCCESS) {
-                /* do something harsh */
-            }
+            if (destroy_comm_world() != SUCCESS)
+                fprintf(stderr, "destroy_comm_world failed\n");
         }
     }
 }
@@ -1238,6 +1236,8 @@ parse_command_line(int argc, const char *const *argv)
     struct options *cl_opts;
 
     cl_opts = (struct options *)malloc(sizeof(struct options));
+    if (!cl_opts)
+        return NULL;
 
     cl_opts->output_file   = NULL;
     cl_opts->io_types      = 0; /* will set default after parsing options */

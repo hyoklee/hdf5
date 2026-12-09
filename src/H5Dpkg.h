@@ -15,12 +15,12 @@
  *          the H5D package.  Source files outside the H5D package should
  *          include H5Dprivate.h instead.
  */
+#ifndef H5Dpkg_H
+#define H5Dpkg_H
+
 #if !(defined H5D_FRIEND || defined H5D_MODULE)
 #error "Do not include this file outside the H5D package!"
 #endif
-
-#ifndef H5Dpkg_H
-#define H5Dpkg_H
 
 /* Get package's private header */
 #include "H5Dprivate.h"
@@ -601,6 +601,7 @@ struct H5D_shared_t {
 
     H5D_append_flush_t append_flush;   /* Append flush property information */
     char              *extfile_prefix; /* expanded external file prefix */
+    unsigned           extfile_flags;  /* external file access policy flags (H5D_EFILE_*) */
     char              *vds_prefix;     /* expanded vds prefix */
 };
 

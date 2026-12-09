@@ -1,0 +1,43 @@
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+    patch:
+      default:
+        target: 50%
+        threshold: 5%
+
+# Post the coverage result as a comment on every pull request.
+comment:
+  layout: "header, diff, flags, components, files"
+  behavior: default
+  require_changes: false
+
+flag_management:
+  default_rules:
+    carryforward: true
+
+# Path-based components give per-area coverage in the PR comment.
+component_management:
+  individual_components:
+    - component_id: library
+      name: C library
+      paths: ["src/**"]
+    - component_id: hl
+      name: High-level library
+      paths: ["hl/src/**"]
+    - component_id: cpp
+      name: C++ library
+      paths: ["c++/src/**", "hl/c++/src/**"]
+    - component_id: tools
+      name: Tools
+      paths: ["tools/**", "hl/tools/**", "utils/**"]
+
+ignore:
+  - "**/test/**"
+  - "**/testpar/**"
+  - "**/examples/**"
+  - "HDF5Examples/**"
+  - "tools/libtest/**"

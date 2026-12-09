@@ -10,12 +10,12 @@
  * help@hdfgroup.org.                                                        *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+#ifndef H5Opkg_H
+#define H5Opkg_H
+
 #if !(defined H5O_FRIEND || defined H5O_MODULE)
 #error "Do not include this file outside the H5O package!"
 #endif
-
-#ifndef H5Opkg_H
-#define H5Opkg_H
 
 /* Get package's private header */
 #include "H5Oprivate.h" /* Object headers		  	*/

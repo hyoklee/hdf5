@@ -2,6 +2,7 @@ name: r
 
 on:
   push:
+    branches: [develop]
   pull_request:
 
 permissions: read-all

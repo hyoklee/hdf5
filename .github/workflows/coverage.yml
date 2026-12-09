@@ -29,6 +29,10 @@ jobs:
     if: github.repository == 'hyoklee/hdf5'
     runs-on: ubuntu-26.04
     timeout-minutes: 120
+    permissions:
+      contents: read
+      # Lets the job post the coverage totals as a pull request comment.
+      pull-requests: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,7 +101,28 @@ jobs:
                  --ignore-errors inconsistent,count,negative,empty 2>&1 \
               | grep -E 'lines|functions|branches' || true
             echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+          } | tee build/coverage_summary.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Report the totals on the pull request itself, independent of Codecov.
+      # One comment per PR, updated in place on each new run. Pull requests
+      # from other forks get a read-only token, so they are skipped.
+      - name: Comment coverage on the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            cat build/coverage_summary.md
+            echo
+            echo "Commit ${HEAD_SHA}, library and tool sources only (tests excluded)."
+            echo "[Workflow run and HTML report](${RUN_URL}) ·" \
+                 "[Codecov](https://app.codecov.io/github/${GITHUB_REPOSITORY}/pull/${PR_NUMBER})"
+          } > build/coverage_comment.md
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+             --body-file build/coverage_comment.md --edit-last --create-if-none
 
       - name: Generate HTML report
         if: ${{ !cancelled() }}
@@ -121,6 +146,11 @@ jobs:
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:
           files: build/coverage_filtered.info
+          # Upload only the filtered lcov report. Left on, the uploader also
+          # runs gcov over the whole build tree and sends that unfiltered data
+          # (tests, system headers) alongside it.
+          disable_search: true
+          plugins: noop
           flags: unit
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: hyoklee/hdf5

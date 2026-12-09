@@ -2,10 +2,10 @@ name: arm64 zl
 
 on:
   push:
-    branches: develop
+    branches: [develop-]
+  pull_request:
 
-permissions:
-  contents: read
+permissions: read-all
 
 jobs:
   test:
@@ -50,3 +50,6 @@ jobs:
           -DSITE:STRING="obsd-8.0.arm64" \
           ..
           CMAKE_BUILD_PARALLEL_LEVEL=4 ctest -D Experimental -j4 --timeout 3600
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

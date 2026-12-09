@@ -158,6 +158,17 @@ documented.
 
 Fixes GitHub issue #6757.
 
+### Fixed `H5Fcreate()` emptying a file that another process has locked
+
+When another process had a file open, `H5Fcreate()` with `H5F_ACC_TRUNC` failed
+with a file locking error as expected, but only after it had already discarded
+the file's contents. The library now acquires the file lock before truncating
+the file, so a create that fails because of a conflicting lock leaves the
+existing file intact. This applies to every file driver that supports file
+locking.
+
+Fixes GitHub issue #6919.
+
 ### Fixed a buffer overflow when decoding a chunked layout from an encoded property list
 
    The dataset creation property list decoder read the number of chunk dimensions from an

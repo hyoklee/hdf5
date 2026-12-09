@@ -1717,6 +1717,177 @@ test_genprop_list_copy_prop(void)
     CHECK_I(ret, "H5Pclose_class");
 } /* end test_genprop_list_copy_prop() */
 
+/* Variable-length memory manager callbacks for test_genprop_getters() */
+static void *
+getters_vlen_alloc(size_t size, void H5_ATTR_UNUSED *info)
+{
+    return malloc(size);
+}
+
+static void
+getters_vlen_free(void *mem, void H5_ATTR_UNUSED *info)
+{
+    free(mem);
+}
+
+/****************************************************************
+**
+**  test_genprop_getters(): Test that "get" routines for predefined
+**      property list classes return the values set with the
+**      matching "set" routines.
+**
+****************************************************************/
+static void
+test_genprop_getters(void)
+{
+    hid_t           dxpl, fapl, fcpl, lapl, dapl; /* Property list IDs */
+    char            tconv[64], bkg[64];           /* Type conversion buffers */
+    void           *tconv_out, *bkg_out;          /* Type conversion buffers retrieved */
+    size_t          size;                         /* Generic size */
+    bool            flag;                         /* Generic flag */
+    H5MM_allocate_t alloc_func;                   /* VL allocation callback */
+    H5MM_free_t     free_func;                    /* VL free callback */
+    void           *alloc_info, *free_info;       /* VL callback data */
+    hsize_t         hsize;                        /* Generic hsize_t */
+    unsigned        uval1, uval2;                 /* Generic unsigned values */
+    char            str[64];                      /* String buffer */
+    ssize_t         ssize;                        /* Generic signed size */
+    H5FD_mem_t      memb_map[H5FD_MEM_NTYPES];    /* Multi driver memory map */
+    hid_t           memb_fapl[H5FD_MEM_NTYPES];   /* Multi driver member FAPLs */
+    char           *memb_name[H5FD_MEM_NTYPES];   /* Multi driver member names */
+    haddr_t         memb_addr[H5FD_MEM_NTYPES];   /* Multi driver member addresses */
+    bool            relax;                        /* Multi driver relax flag */
+    int             mt;                           /* Memory type index */
+    herr_t          ret;                          /* Generic return value */
+
+    /* Output message about test being performed */
+    MESSAGE(5, ("Testing Property List Get Routines\n"));
+
+    /* Dataset transfer property list */
+    dxpl = H5Pcreate(H5P_DATASET_XFER);
+    CHECK_I(dxpl, "H5Pcreate");
+    ret = H5Pset_buffer(dxpl, sizeof(tconv), tconv, bkg);
+    CHECK_I(ret, "H5Pset_buffer");
+    size = H5Pget_buffer(dxpl, &tconv_out, &bkg_out);
+    VERIFY(size, sizeof(tconv), "H5Pget_buffer");
+    flag = (tconv_out == tconv && bkg_out == bkg);
+    VERIFY(flag, true, "H5Pget_buffer");
+    ret = H5Pset_hyper_vector_size(dxpl, 512);
+    CHECK_I(ret, "H5Pset_hyper_vector_size");
+    ret = H5Pget_hyper_vector_size(dxpl, &size);
+    CHECK_I(ret, "H5Pget_hyper_vector_size");
+    VERIFY(size, 512, "H5Pget_hyper_vector_size");
+    ret = H5Pset_modify_write_buf(dxpl, true);
+    CHECK_I(ret, "H5Pset_modify_write_buf");
+    flag = false;
+    ret  = H5Pget_modify_write_buf(dxpl, &flag);
+    CHECK_I(ret, "H5Pget_modify_write_buf");
+    VERIFY(flag, true, "H5Pget_modify_write_buf");
+    ret = H5Pset_vlen_mem_manager(dxpl, getters_vlen_alloc, NULL, getters_vlen_free, NULL);
+    CHECK_I(ret, "H5Pset_vlen_mem_manager");
+    ret = H5Pget_vlen_mem_manager(dxpl, &alloc_func, &alloc_info, &free_func, &free_info);
+    CHECK_I(ret, "H5Pget_vlen_mem_manager");
+    flag = (alloc_func == getters_vlen_alloc && free_func == getters_vlen_free);
+    VERIFY(flag, true, "H5Pget_vlen_mem_manager");
+    ret = H5Pclose(dxpl);
+    CHECK_I(ret, "H5Pclose");
+
+    /* File access property list */
+    fapl = H5Pcreate(H5P_FILE_ACCESS);
+    CHECK_I(fapl, "H5Pcreate");
+    ret = H5Pset_gc_references(fapl, 1);
+    CHECK_I(ret, "H5Pset_gc_references");
+    ret = H5Pget_gc_references(fapl, &uval1);
+    CHECK_I(ret, "H5Pget_gc_references");
+    VERIFY(uval1, 1, "H5Pget_gc_references");
+    ret = H5Pset_sieve_buf_size(fapl, 32768);
+    CHECK_I(ret, "H5Pset_sieve_buf_size");
+    ret = H5Pget_sieve_buf_size(fapl, &size);
+    CHECK_I(ret, "H5Pget_sieve_buf_size");
+    VERIFY(size, 32768, "H5Pget_sieve_buf_size");
+    ret = H5Pset_small_data_block_size(fapl, 4096);
+    CHECK_I(ret, "H5Pset_small_data_block_size");
+    ret = H5Pget_small_data_block_size(fapl, &hsize);
+    CHECK_I(ret, "H5Pget_small_data_block_size");
+    VERIFY(hsize, 4096, "H5Pget_small_data_block_size");
+    ret = H5Pset_fapl_family(fapl, (hsize_t)1024 * 1024, H5P_DEFAULT);
+    CHECK_I(ret, "H5Pset_fapl_family");
+    ret = H5Pset_family_offset(fapl, 1024);
+    CHECK_I(ret, "H5Pset_family_offset");
+    ret = H5Pget_family_offset(fapl, &hsize);
+    CHECK_I(ret, "H5Pget_family_offset");
+    VERIFY(hsize, 1024, "H5Pget_family_offset");
+
+    /* Driver set by value and by name, with a configuration string */
+    ret = H5Pset_driver_by_value(fapl, H5_VFD_SEC2, NULL);
+    CHECK_I(ret, "H5Pset_driver_by_value");
+    VERIFY(H5Pget_driver(fapl), H5FD_SEC2, "H5Pset_driver_by_value");
+    ssize = H5Pget_driver_config_str(fapl, str, sizeof(str));
+    VERIFY(ssize, 0, "H5Pget_driver_config_str");
+    ret = H5Pset_driver_by_name(fapl, "sec2", "config");
+    CHECK_I(ret, "H5Pset_driver_by_name");
+    ssize = H5Pget_driver_config_str(fapl, str, sizeof(str));
+    VERIFY(ssize, 6, "H5Pget_driver_config_str");
+    VERIFY_STR(str, "config", "H5Pget_driver_config_str");
+
+    /* Multi driver */
+    ret = H5Pset_fapl_multi(fapl, NULL, NULL, NULL, NULL, true);
+    CHECK_I(ret, "H5Pset_fapl_multi");
+    ret = H5Pget_fapl_multi(fapl, memb_map, memb_fapl, memb_name, memb_addr, &relax);
+    CHECK_I(ret, "H5Pget_fapl_multi");
+    VERIFY(relax, true, "H5Pget_fapl_multi");
+    for (mt = H5FD_MEM_DEFAULT; mt < H5FD_MEM_NTYPES; mt++) {
+        if (memb_fapl[mt] >= 0)
+            H5Pclose(memb_fapl[mt]);
+        free(memb_name[mt]);
+    }
+    ret = H5Pclose(fapl);
+    CHECK_I(ret, "H5Pclose");
+
+    /* File creation property list: shared object header messages */
+    fcpl = H5Pcreate(H5P_FILE_CREATE);
+    CHECK_I(fcpl, "H5Pcreate");
+    ret = H5Pset_shared_mesg_nindexes(fcpl, 1);
+    CHECK_I(ret, "H5Pset_shared_mesg_nindexes");
+    ret = H5Pset_shared_mesg_index(fcpl, 0, H5O_SHMESG_DTYPE_FLAG, 32);
+    CHECK_I(ret, "H5Pset_shared_mesg_index");
+    ret = H5Pget_shared_mesg_index(fcpl, 0, &uval1, &uval2);
+    CHECK_I(ret, "H5Pget_shared_mesg_index");
+    VERIFY(uval1, H5O_SHMESG_DTYPE_FLAG, "H5Pget_shared_mesg_index");
+    VERIFY(uval2, 32, "H5Pget_shared_mesg_index");
+    ret = H5Pset_shared_mesg_phase_change(fcpl, 40, 30);
+    CHECK_I(ret, "H5Pset_shared_mesg_phase_change");
+    ret = H5Pget_shared_mesg_phase_change(fcpl, &uval1, &uval2);
+    CHECK_I(ret, "H5Pget_shared_mesg_phase_change");
+    VERIFY(uval1, 40, "H5Pget_shared_mesg_phase_change");
+    VERIFY(uval2, 30, "H5Pget_shared_mesg_phase_change");
+    ret = H5Pclose(fcpl);
+    CHECK_I(ret, "H5Pclose");
+
+    /* Link access property list */
+    lapl = H5Pcreate(H5P_LINK_ACCESS);
+    CHECK_I(lapl, "H5Pcreate");
+    ret = H5Pset_elink_prefix(lapl, "prefix/");
+    CHECK_I(ret, "H5Pset_elink_prefix");
+    ssize = H5Pget_elink_prefix(lapl, str, sizeof(str));
+    VERIFY(ssize, 7, "H5Pget_elink_prefix");
+    VERIFY_STR(str, "prefix/", "H5Pget_elink_prefix");
+    ret = H5Pclose(lapl);
+    CHECK_I(ret, "H5Pclose");
+
+    /* Dataset access property list */
+    dapl = H5Pcreate(H5P_DATASET_ACCESS);
+    CHECK_I(dapl, "H5Pcreate");
+    ret = H5Pset_virtual_spatial_tree(dapl, false);
+    CHECK_I(ret, "H5Pset_virtual_spatial_tree");
+    flag = true;
+    ret  = H5Pget_virtual_spatial_tree(dapl, &flag);
+    CHECK_I(ret, "H5Pget_virtual_spatial_tree");
+    VERIFY(flag, false, "H5Pget_virtual_spatial_tree");
+    ret = H5Pclose(dapl);
+    CHECK_I(ret, "H5Pclose");
+} /* end test_genprop_getters() */
+
 /****************************************************************
 **
 **  test_genprop_equal(): Test basic generic property list code.
@@ -2333,6 +2504,7 @@ test_genprop(void H5_ATTR_UNUSED *params)
     test_set_default_plist_fail(); /* Test that default property lists cannot be modified */
 
     test_genprop_list_copy_prop(); /* Test copying properties between lists */
+    test_genprop_getters();        /* Test property list get routines */
     test_genprop_equal();          /* Tests for more H5Pequal verification */
     test_genprop_path();           /* Tests for class path verification */
     test_genprop_refcount();       /* Tests for class reference counting */

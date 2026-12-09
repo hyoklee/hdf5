@@ -1873,6 +1873,24 @@ test_h5o_getinfo_visit(void)
     /* Verify the object info returned to the callback function is correct */
     ret = H5Ovisit1(fid, H5_INDEX_NAME, H5_ITER_INC, visit_obj_cb, NULL);
 
+    /* Visit starting from a named object */
+    ret = H5Ovisit_by_name1(fid, "group1", H5_INDEX_NAME, H5_ITER_INC, visit_obj_cb, NULL, H5P_DEFAULT);
+    CHECK(ret, FAIL, "H5Ovisit_by_name1");
+    ret = H5Ovisit_by_name2(fid, "group2", H5_INDEX_NAME, H5_ITER_INC, visit_obj_cb, NULL, H5O_INFO_ALL,
+                            H5P_DEFAULT);
+    CHECK(ret, FAIL, "H5Ovisit_by_name2");
+
+    /* Query object info by index: the links in the root group are
+     * "group1" and "group2" */
+    memset(&oinfo1, 0, sizeof(oinfo1));
+    memset(&oinfo2, 0, sizeof(oinfo2));
+    ret = H5Oget_info_by_idx1(fid, ".", H5_INDEX_NAME, H5_ITER_INC, 1, &oinfo1, H5P_DEFAULT);
+    CHECK(ret, FAIL, "H5Oget_info_by_idx1");
+    ret = H5Oget_info_by_idx2(fid, ".", H5_INDEX_NAME, H5_ITER_INC, 1, &oinfo2, H5O_INFO_HDR, H5P_DEFAULT);
+    CHECK(ret, FAIL, "H5Oget_info_by_idx2");
+    VERIFY(oinfo1.type, H5O_TYPE_GROUP, "H5Oget_info_by_idx1");
+    VERIFY(oinfo1.hdr.nmesgs, oinfo2.hdr.nmesgs, "H5Oget_info_by_idx1/2");
+
     /* Close the file */
     ret = H5Fclose(fid);
     CHECK(ret, FAIL, "H5Fclose");
@@ -2041,6 +2059,54 @@ test_h5o_visit2(void)
 
 /****************************************************************
 **
+**  test_h5o_token_str(): Test converting object tokens to and from
+**      strings with H5Otoken_to_str() and H5Otoken_from_str().
+**
+****************************************************************/
+static void
+test_h5o_token_str(void)
+{
+    hid_t       fid;              /* File ID */
+    hid_t       gid;              /* Group ID */
+    H5O_info2_t oinfo;            /* Object info */
+    H5O_token_t token;            /* Token converted back from a string */
+    char       *token_str = NULL; /* Token string */
+    int         cmp_value = -1;   /* Token comparison result */
+    char        filename[1024];   /* File name */
+    herr_t      ret;              /* Generic return value */
+
+    /* Output message about test being performed */
+    MESSAGE(5, ("Testing H5Otoken_to_str and H5Otoken_from_str\n"));
+
+    h5_fixname(TEST_FILENAME, H5P_DEFAULT, filename, sizeof filename);
+
+    fid = H5Fcreate(filename, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+    CHECK(fid, FAIL, "H5Fcreate");
+    gid = H5Gcreate2(fid, "group", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    CHECK(gid, FAIL, "H5Gcreate2");
+
+    ret = H5Oget_info3(gid, &oinfo, H5O_INFO_BASIC);
+    CHECK(ret, FAIL, "H5Oget_info3");
+
+    /* Round trip the group's token through a string */
+    ret = H5Otoken_to_str(fid, &oinfo.token, &token_str);
+    CHECK(ret, FAIL, "H5Otoken_to_str");
+    CHECK_PTR(token_str, "H5Otoken_to_str");
+    ret = H5Otoken_from_str(fid, token_str, &token);
+    CHECK(ret, FAIL, "H5Otoken_from_str");
+    ret = H5Otoken_cmp(fid, &oinfo.token, &token, &cmp_value);
+    CHECK(ret, FAIL, "H5Otoken_cmp");
+    VERIFY(cmp_value, 0, "H5Otoken_from_str");
+    H5free_memory(token_str);
+
+    ret = H5Gclose(gid);
+    CHECK(ret, FAIL, "H5Gclose");
+    ret = H5Fclose(fid);
+    CHECK(ret, FAIL, "H5Fclose");
+} /* test_h5o_token_str() */
+
+/****************************************************************
+**
 **  test_h5o(): Main H5O (generic object) testing routine.
 **
 ****************************************************************/
@@ -2055,6 +2121,7 @@ test_h5o(void H5_ATTR_UNUSED *params)
     test_h5o_open_by_addr();      /* Test opening objects by address */
 #endif                            /* H5_NO_DEPRECATED_SYMBOLS */
     test_h5o_open_by_token();     /* Test opening objects by token */
+    test_h5o_token_str();         /* Test converting tokens to and from strings */
     test_h5o_close();             /* Test generic close function */
     test_h5o_refcount();          /* Test incrementing and decrementing reference count */
     test_h5o_plist();             /* Test object creation properties */

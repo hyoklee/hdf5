@@ -553,8 +553,13 @@ test_vltypes_vlen_atomic(void)
     CHECK(ret, FAIL, "H5Dclose");
 
     /* Reclaim the write VL data */
+#ifndef H5_NO_DEPRECATED_SYMBOLS
+    ret = H5Dvlen_reclaim(tid1, sid1, H5P_DEFAULT, wdata);
+    CHECK(ret, FAIL, "H5Dvlen_reclaim");
+#else
     ret = H5Treclaim(tid1, sid1, H5P_DEFAULT, wdata);
     CHECK(ret, FAIL, "H5Treclaim");
+#endif /* H5_NO_DEPRECATED_SYMBOLS */
 
     /* Close datatype */
     ret = H5Tclose(tid1);

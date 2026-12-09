@@ -16200,6 +16200,162 @@ test_select_hyper_serialize_scalar(void)
 
 /****************************************************************
 **
+**  test_select_api_misc(): Test H5Sselect_adjust(), H5Sselect_copy()
+**      and H5Sselect_project_intersection() for each selection type,
+**      and "none" selections with the selection iterator, encoding
+**      and dataset I/O.
+**
+****************************************************************/
+static void
+test_select_api_misc(void)
+{
+    hid_t         sid1, sid2, sid3, sid4;            /* Dataspace IDs */
+    hid_t         proj_sid;                          /* Projected dataspace ID */
+    hid_t         iter_id;                           /* Selection iterator ID */
+    hid_t         fid, did;                          /* File and dataset IDs */
+    hsize_t       dims2[2]       = {10, 10};         /* 2-D dataspace dimensions */
+    hsize_t       dims1[1]       = {100};            /* 1-D dataspace dimensions */
+    hsize_t       start[2]       = {2, 2};           /* Hyperslab start */
+    hsize_t       count[2]       = {3, 3};           /* Hyperslab count */
+    hsize_t       coord[2][2]    = {{4, 4}, {5, 5}}; /* Point selection coordinates */
+    hsize_t       start1[1]      = {10};             /* 1-D hyperslab start */
+    hsize_t       count1[1]      = {9};              /* 1-D hyperslab count */
+    hssize_t      offset[2]      = {1, 1};           /* Selection adjustment offset */
+    hssize_t      zero_offset[2] = {0, 0};           /* Zero selection adjustment offset */
+    hsize_t       off[4];                            /* Sequence offsets */
+    size_t        len[4];                            /* Sequence lengths */
+    size_t        nseq, nelmts;                      /* Sequence and element counts */
+    hsize_t       low[2], high[2];                   /* Selection bounds */
+    unsigned char buf[512];                          /* Encoding buffer */
+    size_t        buf_size;                          /* Encoding buffer size */
+    int           data[100];                         /* Dataset I/O buffer */
+    htri_t        tri;                               /* Generic boolean return value */
+    herr_t        ret;                               /* Generic return value */
+
+    /* Output message about test being performed */
+    MESSAGE(5, ("Testing Miscellaneous Selection API Routines\n"));
+
+    sid1 = H5Screate_simple(2, dims2, NULL);
+    CHECK(sid1, FAIL, "H5Screate_simple");
+    sid2 = H5Screate_simple(2, dims2, NULL);
+    CHECK(sid2, FAIL, "H5Screate_simple");
+
+    /* Adjust each type of selection */
+    /* An "all" selection starts at the origin, so only a zero offset is valid */
+    ret = H5Sselect_all(sid1);
+    CHECK(ret, FAIL, "H5Sselect_all");
+    ret = H5Sselect_adjust(sid1, zero_offset);
+    CHECK(ret, FAIL, "H5Sselect_adjust");
+    ret = H5Sselect_elements(sid1, H5S_SELECT_SET, 2, (const hsize_t *)coord);
+    CHECK(ret, FAIL, "H5Sselect_elements");
+    ret = H5Sselect_adjust(sid1, offset);
+    CHECK(ret, FAIL, "H5Sselect_adjust");
+    ret = H5Sget_select_bounds(sid1, low, high);
+    CHECK(ret, FAIL, "H5Sget_select_bounds");
+    VERIFY(low[0], 3, "H5Sselect_adjust");
+    VERIFY(high[1], 4, "H5Sselect_adjust");
+    ret = H5Sselect_hyperslab(sid1, H5S_SELECT_SET, start, NULL, count, NULL);
+    CHECK(ret, FAIL, "H5Sselect_hyperslab");
+    ret = H5Sselect_adjust(sid1, offset);
+    CHECK(ret, FAIL, "H5Sselect_adjust");
+    ret = H5Sget_select_bounds(sid1, low, high);
+    CHECK(ret, FAIL, "H5Sget_select_bounds");
+    VERIFY(low[0], 1, "H5Sselect_adjust");
+    VERIFY(high[0], 3, "H5Sselect_adjust");
+
+    /* Copy a selection */
+    ret = H5Sselect_copy(sid2, sid1);
+    CHECK(ret, FAIL, "H5Sselect_copy");
+    VERIFY(H5Sget_select_npoints(sid2), 9, "H5Sselect_copy");
+
+    /* Project the intersection of a 2-D hyperslab with another onto a 1-D space */
+    sid3 = H5Screate_simple(1, dims1, NULL);
+    CHECK(sid3, FAIL, "H5Screate_simple");
+    ret = H5Sselect_hyperslab(sid3, H5S_SELECT_SET, start1, NULL, count1, NULL);
+    CHECK(ret, FAIL, "H5Sselect_hyperslab");
+    proj_sid = H5Sselect_project_intersection(sid1, sid3, sid2);
+    CHECK(proj_sid, FAIL, "H5Sselect_project_intersection");
+    VERIFY(H5Sget_select_npoints(proj_sid), 9, "H5Sselect_project_intersection");
+    ret = H5Sclose(proj_sid);
+    CHECK(ret, FAIL, "H5Sclose");
+
+    /* "All" selection properties */
+    ret = H5Sselect_all(sid1);
+    CHECK(ret, FAIL, "H5Sselect_all");
+    ret = H5Sselect_all(sid2);
+    CHECK(ret, FAIL, "H5Sselect_all");
+    tri = H5Sselect_shape_same(sid1, sid2);
+    VERIFY(tri, true, "H5Sselect_shape_same");
+    iter_id = H5Ssel_iter_create(sid1, sizeof(int), 0);
+    CHECK(iter_id, FAIL, "H5Ssel_iter_create");
+    ret = H5Ssel_iter_get_seq_list(iter_id, 4, 1000, &nseq, &nelmts, off, len);
+    CHECK(ret, FAIL, "H5Ssel_iter_get_seq_list");
+    VERIFY(nseq, 1, "H5Ssel_iter_get_seq_list");
+    ret = H5Ssel_iter_close(iter_id);
+    CHECK(ret, FAIL, "H5Ssel_iter_close");
+
+    /* "None" selection: shape, iteration and encoding */
+    ret = H5Sselect_none(sid1);
+    CHECK(ret, FAIL, "H5Sselect_none");
+    ret = H5Sselect_none(sid3);
+    CHECK(ret, FAIL, "H5Sselect_none");
+    tri = H5Sselect_shape_same(sid1, sid3);
+    VERIFY(tri, true, "H5Sselect_shape_same");
+    tri = H5Sselect_valid(sid1);
+    VERIFY(tri, true, "H5Sselect_valid");
+    iter_id = H5Ssel_iter_create(sid1, sizeof(int), 0);
+    CHECK(iter_id, FAIL, "H5Ssel_iter_create");
+    ret = H5Ssel_iter_get_seq_list(iter_id, 4, 1000, &nseq, &nelmts, off, len);
+    CHECK(ret, FAIL, "H5Ssel_iter_get_seq_list");
+    VERIFY(nseq, 0, "H5Ssel_iter_get_seq_list");
+    VERIFY(nelmts, 0, "H5Ssel_iter_get_seq_list");
+    ret = H5Ssel_iter_reset(iter_id, sid1);
+    CHECK(ret, FAIL, "H5Ssel_iter_reset");
+    ret = H5Ssel_iter_close(iter_id);
+    CHECK(ret, FAIL, "H5Ssel_iter_close");
+    buf_size = sizeof(buf);
+    ret      = H5Sencode2(sid1, buf, &buf_size, H5P_DEFAULT);
+    CHECK(ret, FAIL, "H5Sencode2");
+    sid4 = H5Sdecode(buf);
+    CHECK(sid4, FAIL, "H5Sdecode");
+    VERIFY(H5Sget_select_type(sid4), H5S_SEL_NONE, "H5Sdecode");
+    ret = H5Sclose(sid4);
+    CHECK(ret, FAIL, "H5Sclose");
+
+    /* Dataset I/O with "none" selections of different ranks, and from a scalar
+     * memory dataspace with nothing selected */
+    fid = H5Fcreate(FILENAME, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+    CHECK(fid, FAIL, "H5Fcreate");
+    did = H5Dcreate2(fid, "dset", H5T_NATIVE_INT, sid1, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    CHECK(did, FAIL, "H5Dcreate2");
+    memset(data, 0, sizeof(data));
+    ret = H5Dwrite(did, H5T_NATIVE_INT, sid3, sid1, H5P_DEFAULT, data);
+    CHECK(ret, FAIL, "H5Dwrite");
+    ret = H5Dread(did, H5T_NATIVE_INT, sid3, sid1, H5P_DEFAULT, data);
+    CHECK(ret, FAIL, "H5Dread");
+    sid4 = H5Screate(H5S_SCALAR);
+    CHECK(sid4, FAIL, "H5Screate");
+    ret = H5Sselect_none(sid4);
+    CHECK(ret, FAIL, "H5Sselect_none");
+    ret = H5Dwrite(did, H5T_NATIVE_INT, sid4, sid1, H5P_DEFAULT, data);
+    CHECK(ret, FAIL, "H5Dwrite");
+    ret = H5Sclose(sid4);
+    CHECK(ret, FAIL, "H5Sclose");
+    ret = H5Dclose(did);
+    CHECK(ret, FAIL, "H5Dclose");
+    ret = H5Fclose(fid);
+    CHECK(ret, FAIL, "H5Fclose");
+
+    ret = H5Sclose(sid1);
+    CHECK(ret, FAIL, "H5Sclose");
+    ret = H5Sclose(sid2);
+    CHECK(ret, FAIL, "H5Sclose");
+    ret = H5Sclose(sid3);
+    CHECK(ret, FAIL, "H5Sclose");
+} /* test_select_api_misc() */
+
+/****************************************************************
+**
 **  test_select(): Main H5S selection testing routine.
 **
 ****************************************************************/
@@ -16398,6 +16554,9 @@ test_select(void H5_ATTR_UNUSED *params)
 
     /* Test reading of 1-d disjoint file space to 1-d single block memory space */
     test_hyper_io_1d();
+
+    /* Test miscellaneous selection API routines */
+    test_select_api_misc();
 
     /* Test H5Sset_extent_none() functionality after we updated it to set
      * the class to H5S_NULL instead of H5S_NO_CLASS.

@@ -6862,6 +6862,89 @@ error:
     return FAIL;
 } /* end link_iterate_deprec() */
 
+/* Callback for link_visit_deprec() */
+static herr_t
+link_visit_deprec_cb(hid_t H5_ATTR_UNUSED group_id, const char H5_ATTR_UNUSED *name,
+                     const H5L_info1_t H5_ATTR_UNUSED *info, void *op_data)
+{
+    (*(unsigned *)op_data)++;
+    return H5_ITER_CONT;
+}
+
+/*-------------------------------------------------------------------------
+ * Function:    link_visit_deprec
+ *
+ * Purpose:     Test H5Lvisit1, H5Lvisit_by_name1 and H5Literate_by_name1
+ *
+ * Return:      Success:        0
+ *              Failure:        -1
+ *-------------------------------------------------------------------------
+ */
+static int
+link_visit_deprec(hid_t fapl)
+{
+    hid_t    file_id  = H5I_INVALID_HID;
+    hid_t    group_id = H5I_INVALID_HID;
+    char     filename[NAME_BUF_SIZE];
+    unsigned count;
+    hsize_t  idx;
+
+    TESTING("visiting links using deprecated routines");
+
+    h5_fixname(FILENAME[0], fapl, filename, sizeof filename);
+    if ((file_id = H5Fcreate(filename, H5F_ACC_TRUNC, H5P_DEFAULT, fapl)) < 0)
+        TEST_ERROR;
+
+    /* /g1, /g1/g2, /g1/soft */
+    if ((group_id = H5Gcreate2(file_id, "g1", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+        TEST_ERROR;
+    if (H5Gclose(group_id) < 0)
+        TEST_ERROR;
+    if ((group_id = H5Gcreate2(file_id, "g1/g2", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+        TEST_ERROR;
+    if (H5Gclose(group_id) < 0)
+        TEST_ERROR;
+    group_id = H5I_INVALID_HID;
+    if (H5Lcreate_soft("/g1/g2", file_id, "g1/soft", H5P_DEFAULT, H5P_DEFAULT) < 0)
+        TEST_ERROR;
+
+    count = 0;
+    if (H5Lvisit1(file_id, H5_INDEX_NAME, H5_ITER_INC, link_visit_deprec_cb, &count) < 0)
+        TEST_ERROR;
+    if (count != 3)
+        TEST_ERROR;
+
+    count = 0;
+    if (H5Lvisit_by_name1(file_id, "g1", H5_INDEX_NAME, H5_ITER_INC, link_visit_deprec_cb, &count,
+                          H5P_DEFAULT) < 0)
+        TEST_ERROR;
+    if (count != 2)
+        TEST_ERROR;
+
+    count = 0;
+    idx   = 0;
+    if (H5Literate_by_name1(file_id, "g1", H5_INDEX_NAME, H5_ITER_INC, &idx, link_visit_deprec_cb, &count,
+                            H5P_DEFAULT) < 0)
+        TEST_ERROR;
+    if (count != 2 || idx != 2)
+        TEST_ERROR;
+
+    if (H5Fclose(file_id) < 0)
+        TEST_ERROR;
+
+    PASSED();
+    return SUCCEED;
+
+error:
+    H5E_BEGIN_TRY
+    {
+        H5Gclose(group_id);
+        H5Fclose(file_id);
+    }
+    H5E_END_TRY
+    return FAIL;
+} /* end link_visit_deprec() */
+
 /*-------------------------------------------------------------------------
  * Function:    link_iterate_old_deprec_cb
  *
@@ -23881,6 +23964,7 @@ main(void)
         nerrors += link_iterate(fapl2) < 0 ? 1 : 0;
 #ifndef H5_NO_DEPRECATED_SYMBOLS
         nerrors += link_iterate_deprec(fapl2) < 0 ? 1 : 0;
+        nerrors += link_visit_deprec(fapl2) < 0 ? 1 : 0;
 #endif /* H5_NO_DEPRECATED_SYMBOLS */
         nerrors += open_by_idx(fapl2) < 0 ? 1 : 0;
         nerrors += object_info(fapl2) < 0 ? 1 : 0;

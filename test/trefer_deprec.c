@@ -487,6 +487,14 @@ test_reference_obj(void)
     ret = H5Dread(dataset, H5T_STD_REF_OBJ, H5S_ALL, H5S_ALL, H5P_DEFAULT, rbuf);
     CHECK(ret, FAIL, "H5Dread");
 
+#ifndef H5_NO_DEPRECATED_SYMBOLS
+    /* Open dataset object with the deprecated routine */
+    dset2 = H5Rdereference1(dataset, H5R_OBJECT, &rbuf[0]);
+    CHECK(dset2, FAIL, "H5Rdereference1");
+    ret = H5Dclose(dset2);
+    CHECK(ret, FAIL, "H5Dclose");
+#endif /* H5_NO_DEPRECATED_SYMBOLS */
+
     /* Open dataset object */
     dset2 = H5Rdereference2(dataset, dapl_id, H5R_OBJECT, &rbuf[0]);
     CHECK(dset2, FAIL, "H5Rdereference2");

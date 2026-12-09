@@ -2053,7 +2053,6 @@ herr_t
 h5_using_native_vol(hid_t fapl_id, hid_t obj_id, bool *is_native_vol)
 {
     bool   is_native = false;
-    hid_t  native_id = H5I_INVALID_HID;
     hid_t  vol_id    = H5I_INVALID_HID;
     herr_t ret_value = SUCCEED;
 
@@ -2070,22 +2069,21 @@ h5_using_native_vol(hid_t fapl_id, hid_t obj_id, bool *is_native_vol)
         }
     }
     else {
-        if (true != H5VLis_connector_registered_by_value(H5VL_NATIVE_VALUE)) {
-            ret_value = FAIL;
-            goto done;
-        }
-
-        if ((native_id = H5VLget_connector_id_by_value(H5VL_NATIVE_VALUE)) < 0) {
-            ret_value = FAIL;
-            goto done;
-        }
+        H5VL_class_value_t vol_value;
 
         if (H5Pget_vol_id(fapl_id, &vol_id) < 0) {
             ret_value = FAIL;
             goto done;
         }
 
-        if (vol_id == native_id)
+        /* Compare connector values, not IDs: each call that returns a
+         * connector ID registers a new ID */
+        if (H5VLget_value(vol_id, &vol_value) < 0) {
+            ret_value = FAIL;
+            goto done;
+        }
+
+        if (vol_value == H5VL_NATIVE_VALUE)
             is_native = true;
     }
 
@@ -2094,8 +2092,6 @@ h5_using_native_vol(hid_t fapl_id, hid_t obj_id, bool *is_native_vol)
 done:
     if (vol_id != H5I_INVALID_HID)
         H5VLclose(vol_id);
-    if (native_id != H5I_INVALID_HID)
-        H5VLclose(native_id);
 
     return ret_value;
 }

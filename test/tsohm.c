@@ -70,16 +70,9 @@ typedef struct dtype1_struct {
 } dtype1_struct;
 
 #define DTYPE2_SIZE 1024
-static const char *DSETNAME[]       = {"dataset0",  "dataset1",  "dataset2", "dataset3", "dataset4",
-                                       "dataset5",  "dataset6",  "dataset7", "dataset8", "dataset9",
-                                       "dataset10", "dataset11", NULL};
-static const char *EXTRA_DSETNAME[] = {"ex_dataset0",  "ex_dataset1",  "ex_dataset2",
-                                       "ex_dataset3",  "ex_dataset4",  "ex_dataset5",
-                                       "ex_dataset6",  "ex_dataset7",  "ex_dataset8",
-                                       "ex_dataset9",  "ex_dataset10", "ex_dataset11",
-                                       "ex_dataset12", "ex_dataset13", "ex_dataset14",
-                                       "ex_dataset15", "ex_dataset16", "ex_dataset17",
-                                       "ex_dataset18", "ex_dataset19", NULL};
+static const char *DSETNAME[] = {"dataset0",  "dataset1",  "dataset2", "dataset3", "dataset4",
+                                 "dataset5",  "dataset6",  "dataset7", "dataset8", "dataset9",
+                                 "dataset10", "dataset11", NULL};
 #define SOHM_HELPER_NUM_EX_DSETS 20
 typedef struct complex_t {
     double re;
@@ -693,8 +686,10 @@ size1_helper(hid_t file, const char *filename, hid_t fapl_id, bool test_file_clo
      * this increases the amount of space saved by sharing the datatype message
      */
     for (x = 0; x < SOHM_HELPER_NUM_EX_DSETS; x++) {
-        dset_id =
-            H5Dcreate2(file, EXTRA_DSETNAME[x], dtype1_id, space_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+        char ex_dset_name[32];
+
+        snprintf(ex_dset_name, sizeof(ex_dset_name), "ex_dataset%d", x);
+        dset_id = H5Dcreate2(file, ex_dset_name, dtype1_id, space_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
         if (dset_id < 0)
             TEST_ERROR;
         if (H5Dclose(dset_id) < 0)
@@ -826,6 +821,10 @@ test_sohm_size1(void)
     CHECK_I(fapl_id, "H5Pcreate");
     ret = H5Pset_fclose_degree(fapl_id, H5F_CLOSE_SEMI);
     CHECK_I(ret, "H5Pset_fclose_degree");
+
+    /* The size checks below were calibrated for the earliest format versions */
+    ret = H5Pset_libver_bounds(fapl_id, H5F_LIBVER_EARLIEST, H5F_LIBVER_LATEST);
+    CHECK_I(ret, "H5Pset_libver_bounds");
 
     /* ----------------------------------------
      * Run operations, accumulating file sizes to compare later.
@@ -1505,6 +1504,15 @@ size2_dump_struct(const char *name, size2_helper_struct *sizes)
 } /* size2_dump_struct */
 #endif /* NOT_NOW */
 
+/* File access property list for size2_helper().  The size checks in
+ * test_sohm_size1() and test_sohm_size2() were calibrated for files that
+ * use the earliest possible format versions (the library default before
+ * HDF5 2.0), so the tests set that low bound explicitly.  With the 1.8
+ * format, dataset object headers are small enough that sharing a small
+ * message often saves no space.
+ */
+static hid_t size2_fapl_g = H5I_INVALID_HID;
+
 /*-------------------------------------------------------------------------
  * Function:    size2_helper
  *
@@ -1557,7 +1565,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
         test_file_closing = 0;
 
     /* Create a file and get its size */
-    file_id = H5Fcreate(FILENAME, H5F_ACC_TRUNC, fcpl_id, H5P_DEFAULT);
+    file_id = H5Fcreate(FILENAME, H5F_ACC_TRUNC, fcpl_id, size2_fapl_g);
     CHECK_I(file_id, "H5Fcreate");
 
     ret = H5Fclose(file_id);
@@ -1567,7 +1575,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
     ret_sizes->empty_size = h5_get_file_size(FILENAME, H5P_DEFAULT);
 
     /* Re-open the file and set up messages to write */
-    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
+    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, size2_fapl_g);
     CHECK_I(file_id, "H5Fopen");
 
     /* Create two large datatype messages */
@@ -1671,12 +1679,12 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
             else
                 ret_sizes->second_dset = h5_get_file_size(FILENAME, H5P_DEFAULT);
 
-            file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
+            file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, size2_fapl_g);
             CHECK_I(file_id, "H5Fopen");
         } /* end if */
         /* Close & reopen file if requested */
         else if (test_file_closing) {
-            file_id = close_reopen_file(file_id, FILENAME, H5P_DEFAULT);
+            file_id = close_reopen_file(file_id, FILENAME, size2_fapl_g);
             CHECK_I(file_id, "H5Fopen");
         } /* end if */
     }     /* end for */
@@ -1687,7 +1695,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
     ret_sizes->dsets1 = h5_get_file_size(FILENAME, H5P_DEFAULT);
 
     /* Create new group filled with datasets that use all different messages */
-    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
+    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, size2_fapl_g);
     CHECK_I(file_id, "H5Fopen");
     group_id = H5Gcreate2(file_id, "group", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
     CHECK_I(group_id, "H5Gcreate2");
@@ -1712,7 +1720,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
         if (test_file_closing) {
             ret = H5Gclose(group_id);
             CHECK_I(ret, "H5Gclose");
-            file_id = close_reopen_file(file_id, FILENAME, H5P_DEFAULT);
+            file_id = close_reopen_file(file_id, FILENAME, size2_fapl_g);
             CHECK_I(file_id, "H5Fopen");
             group_id = H5Gopen2(file_id, "group", H5P_DEFAULT);
             CHECK_I(group_id, "H5Gopen2");
@@ -1727,7 +1735,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
     ret_sizes->dsets2 = h5_get_file_size(FILENAME, H5P_DEFAULT);
 
     /* Create a new group and interleave writes of datasets types 1 and 2. */
-    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
+    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, size2_fapl_g);
     CHECK_I(file_id, "H5Fopen");
     group_id = H5Gcreate2(file_id, "interleaved group", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
     CHECK_I(group_id, "H5Gcreate2");
@@ -1766,7 +1774,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
         if (test_file_closing) {
             ret = H5Gclose(group_id);
             CHECK_I(ret, "H5Gclose");
-            file_id = close_reopen_file(file_id, FILENAME, H5P_DEFAULT);
+            file_id = close_reopen_file(file_id, FILENAME, size2_fapl_g);
             CHECK_I(file_id, "H5Fopen");
             group_id = H5Gopen2(file_id, "interleaved group", H5P_DEFAULT);
             CHECK_I(group_id, "H5Gopen2");
@@ -1783,7 +1791,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
     /* Create lots of new attribute messages on the group
      * (using different strings for the attribute)
      */
-    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
+    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, size2_fapl_g);
     CHECK_I(file_id, "H5Fopen");
     group_id = H5Gopen2(file_id, "group", H5P_DEFAULT);
     CHECK_I(group_id, "H5Gopen2");
@@ -1808,7 +1816,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
         if (test_file_closing) {
             ret = H5Gclose(group_id);
             CHECK_I(ret, "H5Gclose");
-            file_id = close_reopen_file(file_id, FILENAME, H5P_DEFAULT);
+            file_id = close_reopen_file(file_id, FILENAME, size2_fapl_g);
             CHECK_I(file_id, "H5Fopen");
             group_id = H5Gopen2(file_id, "group", H5P_DEFAULT);
             CHECK_I(group_id, "H5Gopen2");
@@ -1823,7 +1831,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
     ret_sizes->attrs1 = h5_get_file_size(FILENAME, H5P_DEFAULT);
 
     /* Create all of the attributes again on the other group */
-    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
+    file_id = H5Fopen(FILENAME, H5F_ACC_RDWR, size2_fapl_g);
     CHECK_I(file_id, "H5Fopen");
     group_id = H5Gopen2(file_id, "interleaved group", H5P_DEFAULT);
     CHECK_I(group_id, "H5Gopen2");
@@ -1846,7 +1854,7 @@ size2_helper(hid_t fcpl_id, int test_file_closing, size2_helper_struct *ret_size
         if (test_file_closing) {
             ret = H5Gclose(group_id);
             CHECK_I(ret, "H5Gclose");
-            file_id = close_reopen_file(file_id, FILENAME, H5P_DEFAULT);
+            file_id = close_reopen_file(file_id, FILENAME, size2_fapl_g);
             CHECK_I(file_id, "H5Fopen");
             group_id = H5Gopen2(file_id, "interleaved group", H5P_DEFAULT);
             CHECK_I(group_id, "H5Gopen2");
@@ -2116,6 +2124,12 @@ test_sohm_size2(int close_reopen)
         MESSAGE(5, ("Testing that shared messages save space when file is closed and reopened\n"));
 
     /* Create an fcpl with SOHMs disabled */
+    /* The size checks below were calibrated for the earliest format versions */
+    size2_fapl_g = H5Pcreate(H5P_FILE_ACCESS);
+    CHECK_I(size2_fapl_g, "H5Pcreate");
+    ret = H5Pset_libver_bounds(size2_fapl_g, H5F_LIBVER_EARLIEST, H5F_LIBVER_LATEST);
+    CHECK_I(ret, "H5Pset_libver_bounds");
+
     fcpl_id = H5Pcreate(H5P_FILE_CREATE);
     CHECK_I(fcpl_id, "H5Pcreate");
 
@@ -2659,6 +2673,10 @@ test_sohm_size2(int close_reopen)
         VERIFY(0, 1, "h5_get_file_size");
     if ((h5_stat_size_t)((float)share_tiny_index.attrs2 * OVERHEAD_ALLOWED) < type_space_index.attrs2)
         VERIFY(0, 1, "h5_get_file_size");
+
+    ret = H5Pclose(size2_fapl_g);
+    CHECK_I(ret, "H5Pclose");
+    size2_fapl_g = H5I_INVALID_HID;
 } /* test_sohm_size2 */
 
 /*-------------------------------------------------------------------------

@@ -42,7 +42,7 @@ jobs:
           mkdir build
           cd build
           cmake \
-          -DBUILDNAME:STRING="hk/sz/zl" \
+          -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/sz/zl" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
           -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \

@@ -28,7 +28,7 @@ jobs:
           cd build
           cmake -G Ninja \
            -DSITE:STRING=cyg \
-           -DBUILDNAME:STRING="hk/ninja/p" \
+           -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/ninja/p" \
            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
            -DCMAKE_C_COMPILER=/usr/bin/mpicc \
            -DCMAKE_CXX_COMPILER=/usr/bin/mpicxx \

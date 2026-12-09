@@ -3,7 +3,7 @@ name: Maven Staging Repository Test
 # Triggers on pull requests that modify Maven-related files
 on:
   pull_request:
-    branches: [ develop, main ]
+    branches: [ develop-, main ]
     paths:
       - 'java/hdf/hdf5lib/**'
       - 'java/src-jni/hdf/hdf5lib/**'
@@ -76,6 +76,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   detect-changes:

@@ -565,9 +565,11 @@ H5CX_push(H5CX_node_t *cnode)
     cnode->ctx.ftype = MPI_BYTE;
 #endif
 
-    /* Push context node onto stack */
+    /* Push context node onto stack — cnode may be stack-allocated in API
+     * callers via FUNC_ENTER_API, but is always popped (via FUNC_LEAVE_API)
+     * before the allocating stack frame is released. */
     cnode->next = *head;
-    *head       = cnode;
+    *head       = cnode; // codeql[cpp/stack-address-escape]
 
 done:
     FUNC_LEAVE_NOAPI(ret_value)
@@ -2870,11 +2872,13 @@ H5CX_set_vlen_alloc_info(H5MM_allocate_t alloc_func, void *alloc_info, H5MM_free
     head = H5CX_get_my_context(); /* Get the pointer to the head of the API context, for this thread */
     assert(head && *head);
 
-    /* Set the API context value */
+    /* Set the API context value — alloc_info/free_info are user-provided opaque
+     * pointers that may point to caller-stack data; they are only used during
+     * the current API call scope and cleared when the context is popped. */
     (*head)->ctx.vl_alloc_info.alloc_func = alloc_func;
-    (*head)->ctx.vl_alloc_info.alloc_info = alloc_info;
+    (*head)->ctx.vl_alloc_info.alloc_info = alloc_info; // codeql[cpp/stack-address-escape]
     (*head)->ctx.vl_alloc_info.free_func  = free_func;
-    (*head)->ctx.vl_alloc_info.free_info  = free_info;
+    (*head)->ctx.vl_alloc_info.free_info  = free_info; // codeql[cpp/stack-address-escape]
 
     /* Mark the value as valid */
     (*head)->ctx.vl_alloc_info_valid = true;

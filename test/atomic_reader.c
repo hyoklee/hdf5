@@ -346,7 +346,7 @@ main(int argc, char *argv[])
     return EXIT_SUCCESS;
 }
 
-#else /* WIN32 / MINGW32 */
+#else /* WIN32 / _WIN32 / MINGW32 */
 
 int
 main(void)
@@ -355,4 +355,4 @@ main(void)
     return EXIT_FAILURE;
 } /* end main() */
 
-#endif /* WIN32 / MINGW32 */
+#endif /* WIN32 / _WIN32 / MINGW32 */

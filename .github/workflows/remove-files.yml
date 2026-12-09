@@ -20,6 +20,10 @@ on:
         type: string
 
 # Minimal permissions to be inherited by any job that doesn't declare its own permissions
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 

@@ -245,14 +245,13 @@ H5T__conv_struct_init(const H5T_t *src, const H5T_t *dst, H5T_cdata_t *cdata, co
             H5T_path_t *tpath;
             bool        need_ids;
 
-            tpath = H5T_path_find(src->shared->u.compnd.memb[i].type,
-                                  dst->shared->u.compnd.memb[src2dst[i]].type);
-
-            if (NULL == (priv->memb_path[i] = tpath)) {
+            if (NULL == (tpath = H5T_path_find(src->shared->u.compnd.memb[i].type,
+                                               dst->shared->u.compnd.memb[src2dst[i]].type))) {
                 H5T__conv_struct_free(priv);
                 cdata->priv = NULL;
                 HGOTO_ERROR(H5E_DATATYPE, H5E_UNSUPPORTED, FAIL, "unable to convert member datatype");
             } /* end if */
+            priv->memb_path[i] = tpath;
 
             /* Create IDs for the compound member datatypes if the conversion path uses
              * an application conversion function or if a conversion exception function
@@ -340,10 +339,8 @@ H5T__conv_struct_init(const H5T_t *src, const H5T_t *dst, H5T_cdata_t *cdata, co
             priv->subset_info.copy_size = dst->shared->u.compnd.memb[dst_nmembs - 1].offset +
                                           dst->shared->u.compnd.memb[dst_nmembs - 1].size;
     }
-    else /* If the numbers of source and dest members are equal and no conversion is needed,
-          * the case should have been handled as noop earlier in H5Dio.c. */
-    {
-    }
+    /* else: If the numbers of source and dest members are equal and no conversion is needed,
+     * the case should have been handled as noop earlier in H5Dio.c. */
 
     cdata->recalc = false;
 

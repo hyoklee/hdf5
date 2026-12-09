@@ -6,6 +6,11 @@ file1     file2
            x    /src_file/ext2soft_link1
            x    /src_file/ext2softdangle_link1
            x    /src_file/ext_link1
+           x    /src_file/ext_link1/dset
+           x    /src_file/ext_link1/elink_t1
+           x    /src_file/ext_link1/elink_t2
+           x    /src_file/ext_link1/subgroup
+           x    /src_file/ext_link1/subgroup/link_to_group
            x    /src_file/ext_link2
            x    /src_file/ext_link3
            x    /src_file/ext_link4

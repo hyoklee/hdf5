@@ -209,9 +209,7 @@ dump_all_cb(hid_t group, const char *name, const H5L_info2_t *linfo, void H5_ATT
         goto done;
     }
 
-    strcpy(obj_path, prefix);
-    strcat(obj_path, "/");
-    strcat(obj_path, name);
+    snprintf(obj_path, strlen(prefix) + strlen(name) + 2, "%s/%s", prefix, name);
 
     if (linfo->type == H5L_TYPE_HARD) {
         H5O_info2_t oinfo;
@@ -244,7 +242,7 @@ dump_all_cb(hid_t group, const char *name, const H5L_info2_t *linfo, void H5_ATT
                         dump_function_table->dump_group_function(obj, name);
 
                         /* Restore old prefix name */
-                        strcpy(prefix, old_prefix);
+                        memcpy(prefix, old_prefix, strlen(old_prefix) + 1);
                         free(old_prefix);
                     }
                     else
@@ -1254,25 +1252,25 @@ dump_fcpl(hid_t fid)
 
 #ifdef SHOW_FILE_DRIVER
     if (H5FD_CORE == fdriver)
-        strcpy(dname, "H5FD_CORE");
+        strlcpy(dname, "H5FD_CORE", sizeof(dname));
 #ifdef H5_HAVE_DIRECT
     else if (H5FD_DIRECT == fdriver)
-        strcpy(dname, "H5FD_DIRECT");
+        strlcpy(dname, "H5FD_DIRECT", sizeof(dname));
 #endif
     else if (H5FD_FAMILY == fdriver)
-        strcpy(dname, "H5FD_FAMILY");
+        strlcpy(dname, "H5FD_FAMILY", sizeof(dname));
     else if (H5FD_LOG == fdriver)
-        strcpy(dname, "H5FD_LOG");
+        strlcpy(dname, "H5FD_LOG", sizeof(dname));
     else if (H5FD_MPIO == fdriver)
-        strcpy(dname, "H5FD_MPIO");
+        strlcpy(dname, "H5FD_MPIO", sizeof(dname));
     else if (H5FD_MULTI == fdriver)
-        strcpy(dname, "H5FD_MULTI");
+        strlcpy(dname, "H5FD_MULTI", sizeof(dname));
     else if (H5FD_SEC2 == fdriver)
-        strcpy(dname, "H5FD_SEC2");
+        strlcpy(dname, "H5FD_SEC2", sizeof(dname));
     else if (H5FD_STDIO == fdriver)
-        strcpy(dname, "H5FD_STDIO");
+        strlcpy(dname, "H5FD_STDIO", sizeof(dname));
     else
-        strcpy(dname, "Unknown driver");
+        strlcpy(dname, "Unknown driver", sizeof(dname));
 
         /* Take out this because the driver used can be different from the
          * standard output. */
@@ -1475,12 +1473,10 @@ lnk_search(const char *path, const H5L_info2_t *li, void *_op_data)
         h5tools_setstatus(EXIT_FAILURE);
     }
     else {
-        if (k == 2) {
-            strcpy(search_name, "/");
-            strcat(search_name, op_name);
-        }
+        if (k == 2)
+            snprintf(search_name, search_len + k, "/%s", op_name);
         else
-            strcpy(search_name, op_name);
+            memcpy(search_name, op_name, search_len + 1);
         search_name[search_len + k - 1] = '\0';
 
         if (strcmp(path, search_name) == 0) {
@@ -1596,7 +1592,7 @@ handle_attributes(hid_t fid, const char *attr, void H5_ATTR_UNUSED *data, int H5
 
     /* object name */
     if (j == -1)
-        strcpy(obj_name, "/");
+        strlcpy(obj_name, "/", strlen(attr) + 1);
     else {
         strncpy(obj_name, attr, (size_t)j + 1);
         obj_name[j + 1] = '\0';
@@ -1915,7 +1911,7 @@ handle_groups(hid_t fid, const char *group, void H5_ATTR_UNUSED *data, int pe, c
             prefix     = (char *)realloc(prefix, prefix_len);
         } /* end if */
 
-        strcpy(prefix, group);
+        memcpy(prefix, group, strlen(group) + 1);
 
         dump_indent += COL;
         dump_group(gid, real_name);

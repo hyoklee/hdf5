@@ -10,6 +10,11 @@ file1     file2
            x    /group/elink_t1/ext2soft_link1
            x    /group/elink_t1/ext2softdangle_link1
            x    /group/elink_t1/ext_link1
+           x    /group/elink_t1/ext_link1/dset
+           x    /group/elink_t1/ext_link1/elink_t1
+           x    /group/elink_t1/ext_link1/elink_t2
+           x    /group/elink_t1/ext_link1/subgroup
+           x    /group/elink_t1/ext_link1/subgroup/link_to_group
            x    /group/elink_t1/ext_link2
            x    /group/elink_t1/ext_link3
            x    /group/elink_t1/ext_link4

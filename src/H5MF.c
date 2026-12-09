@@ -2406,7 +2406,8 @@ H5MF_get_free_sections(H5F_t *f, H5FD_mem_t type, size_t nsects, H5F_sect_info_t
     curr_ring = H5AC_RING_RDFSM;
 
     /* Iterate over memory types, retrieving the number of sections of each type */
-    for (ty = start_type; ty < end_type; ty++) {
+    ty = start_type;
+    while (ty < end_type) {
         bool   fs_started = false; /* The free-space manager is opened or not */
         size_t nums       = 0;     /* The number of free-space sections */
 
@@ -2443,7 +2444,8 @@ H5MF_get_free_sections(H5F_t *f, H5FD_mem_t type, size_t nsects, H5F_sect_info_t
                 HGOTO_ERROR(H5E_RESOURCE, H5E_CANTCLOSEOBJ, FAIL, "can't close file free space");
         if ((H5F_PAGED_AGGR(f)) && (type != H5FD_MEM_DEFAULT))
             ty = ty + (H5F_mem_page_t)H5FD_MEM_NTYPES - 2;
-    } /* end for */
+        ty++;
+    } /* end while */
 
     /* Set value to return */
     *sect_count = total_sects;

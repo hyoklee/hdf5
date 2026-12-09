@@ -861,7 +861,7 @@ rct_free_cb(void *_obj, void H5_ATTR_UNUSED **_ctx)
          * and then scanning through the list to find that nth unfreed
          * object.
          */
-        remove_nth = rand() % obj->list->remaining;
+        remove_nth = (long)(arc4random() % (unsigned long)obj->list->remaining);
         for (i = 0; i < obj->list->count; i++)
             if (obj->list->objects[i].nfrees == 0) {
                 if (remove_nth == 0)
@@ -950,7 +950,7 @@ test_remove_clear_type(void)
 
         /* The number of objects used is a random number between the min and max */
         obj_list.count = obj_list.remaining =
-            RCT_MIN_NOBJS + (rand() % (long)(RCT_MAX_NOBJS - RCT_MIN_NOBJS + 1));
+            RCT_MIN_NOBJS + (long)(arc4random() % (RCT_MAX_NOBJS - RCT_MIN_NOBJS + 1));
 
         /* Create the actual objects */
         for (j = 0; j < obj_list.count; j++) {
@@ -967,7 +967,7 @@ test_remove_clear_type(void)
                 goto error;
 
             /* Bump the reference count by 1 (to 2) 50% of the time */
-            if (rand() % 2) {
+            if (arc4random() % 2) {
                 ret = H5Iinc_ref(objects[j].id);
                 CHECK(ret, FAIL, "H5Iinc_ref");
                 if (ret == FAIL)

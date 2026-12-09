@@ -422,9 +422,9 @@ typedef enum H5D_mpio_actual_chunk_opt_mode_t {
     H5D_MPIO_NO_CHUNK_OPTIMIZATION = 0,
     /**< No chunk optimization was performed. Either no collective I/O was
         attempted or the dataset wasn't chunked. */
-    H5D_MPIO_LINK_CHUNK,
+    H5D_MPIO_LINK_CHUNK = 1,
     /**< Collective I/O is performed on all chunks simultaneously. */
-    H5D_MPIO_MULTI_CHUNK
+    H5D_MPIO_MULTI_CHUNK = 2
     /**< Each chunk was individually assigned collective or independent I/O based
          on what fraction of processes access the chunk. If the fraction is greater
          than the multi chunk ratio threshold, collective I/O is performed on that
@@ -551,9 +551,9 @@ typedef enum H5D_mpio_no_collective_cause_t {
 typedef enum H5D_selection_io_mode_t {
     H5D_SELECTION_IO_MODE_DEFAULT = 0,
     /**< Default selection I/O mode. */
-    H5D_SELECTION_IO_MODE_OFF,
+    H5D_SELECTION_IO_MODE_OFF = 1,
     /**< Selection I/O is off. */
-    H5D_SELECTION_IO_MODE_ON
+    H5D_SELECTION_IO_MODE_ON = 2
     /**< Selection I/O is on. */
 } H5D_selection_io_mode_t;
 //! <!--[H5D_selection_io_mode_t_snip] -->
@@ -564,6 +564,30 @@ typedef enum H5D_selection_io_mode_t {
 #define H5D_SCALAR_IO    (0x0001u) /**< Scalar (or legacy MPIO) I/O was performed \since 1.14.3 */
 #define H5D_VECTOR_IO    (0x0002u) /**< Vector I/O was performed \since 1.14.3 */
 #define H5D_SELECTION_IO (0x0004u) /**< Selection I/O was performed \since 1.14.3 */
+
+/**
+ * \defgroup H5D_EFILE_FLAGS External raw data file access policy flags
+ *
+ * Flags for H5Pset_efile_flags() that restrict which external raw data files
+ * (created via H5Pset_external()) a dataset is permitted to open. These are a
+ * defense for applications that open \b untrusted HDF5 files: the External File
+ * List (EFL) feature lets a dataset declare that its raw data lives at an
+ * arbitrary local path, so a malicious file can name e.g. \c /etc/passwd or
+ * \c /proc/self/environ and have the library disclose its contents on read.
+ *
+ * The default is #H5D_EFILE_ALLOW_ALL, which preserves the historical behavior
+ * of following whatever path the file specifies.
+ * \{
+ */
+/** Follow any external file path the dataset specifies (default, legacy behavior) */
+#define H5D_EFILE_ALLOW_ALL (0x0000u)
+/** Reject external file names that are absolute (e.g. "/etc/passwd", "C:\\x", "\\x") */
+#define H5D_EFILE_REJECT_ABSOLUTE (0x0001u)
+/** Reject external file names containing a ".." path component */
+#define H5D_EFILE_REJECT_TRAVERSAL (0x0002u)
+/** Mask of all defined external file policy flags */
+#define H5D_EFILE_FLAGS_ALL (H5D_EFILE_REJECT_ABSOLUTE | H5D_EFILE_REJECT_TRAVERSAL)
+/** \} */
 
 /********************/
 /* Public Variables */
@@ -6270,7 +6294,7 @@ H5_DLL herr_t H5Pget_virtual_count(hid_t dcpl_id, size_t *count /*out*/);
  * \dcpl_id
  * \param[in]  index Mapping index. The value of \p index is 0 (zero) or
  *                   greater and less than \p count
- *                   (0 ≤ \p index < \p count), where \p count is the
+ *                   (0 <= \p index < \p count), where \p count is the
  *                   number of mappings returned by H5Pget_virtual_count().
  * \param[out] name  A buffer containing the name of the source dataset
  * \param[in]  size  The size, in bytes, of the \p name buffer. Must be the
@@ -6306,7 +6330,7 @@ H5_DLL ssize_t H5Pget_virtual_dsetname(hid_t dcpl_id, size_t index, char *name /
  * \dcpl_id
  * \param[in]  index Mapping index. The value of \p index is 0 (zero) or
  *                   greater and less than \p count
- *                   (0 ≤ \p index < \p count), where \p count is the
+ *                   (0 <= \p index < \p count), where \p count is the
  *                   number of mappings returned by H5Pget_virtual_count().
  * \param[out] name  A buffer containing the name of the file containing
  *                   the source dataset
@@ -6344,7 +6368,7 @@ H5_DLL ssize_t H5Pget_virtual_filename(hid_t dcpl_id, size_t index, char *name /
  * \dcpl_id
  * \param[in] index Mapping index. The value of \p index is 0 (zero) or
  *                  greater and less than \p count
- *                  (0 ≤ \p index < \p count), where \p count is the number
+ *                  (0 <= \p index < \p count), where \p count is the number
  *                  of mappings returned by H5Pget_virtual_count().
  *
  * \return \hid_t{valid dataspace identifier}
@@ -6369,7 +6393,7 @@ H5_DLL hid_t H5Pget_virtual_srcspace(hid_t dcpl_id, size_t index);
  * \dcpl_id
  * \param[in] index Mapping index. The value of \p index is 0 (zero) or
  *                  greater and less than \p count
- *                  (0 ≤ \p index < \p count), where \p count is the number
+ *                  (0 <= \p index < \p count), where \p count is the number
  *                  of mappings returned by H5Pget_virtual_count()
  *
  * \return \hid_t{valid dataspace identifier}
@@ -7415,6 +7439,27 @@ H5_DLL ssize_t H5Pget_efile_prefix(hid_t dapl_id, char *prefix /*out*/, size_t s
 /**
  * \ingroup DAPL
  *
+ * \brief Retrieves the external raw data file access policy flags
+ *
+ * \dapl_id
+ * \param[out] flags Bitwise combination of external file policy flags
+ *             (see \ref H5D_EFILE_FLAGS). #H5D_EFILE_ALLOW_ALL (0) means no
+ *             restriction.
+ *
+ * \return \herr_t
+ *
+ * \details H5Pget_efile_flags() retrieves the policy set with
+ *          H5Pset_efile_flags() that governs which external raw data files
+ *          a dataset opened with this access property list is permitted to
+ *          read or write.
+ *
+ * \since 2.3.0
+ *
+ */
+H5_DLL herr_t H5Pget_efile_flags(hid_t dapl_id, unsigned *flags /*out*/);
+/**
+ * \ingroup DAPL
+ *
  * \brief Retrieves prefix applied to VDS source file paths
  *
  * \dapl_id
@@ -7757,6 +7802,48 @@ H5_DLL herr_t H5Pset_chunk_cache(hid_t dapl_id, size_t rdcc_nslots, size_t rdcc_
  *
  */
 H5_DLL herr_t H5Pset_efile_prefix(hid_t dapl_id, const char *prefix);
+/**
+ * \ingroup DAPL
+ *
+ * \brief Restricts which external raw data files a dataset may open
+ *
+ * \dapl_id
+ * \param[in] flags Bitwise combination of external file policy flags
+ *            (see \ref H5D_EFILE_FLAGS), or #H5D_EFILE_ALLOW_ALL for no
+ *            restriction.
+ *
+ * \return \herr_t
+ *
+ * \details H5Pset_efile_flags() restricts which external raw data files a
+ *          dataset opened with the access property list \p dapl_id is allowed
+ *          to open when its raw data is stored outside the HDF5 file via the
+ *          External File List (see H5Pset_external()).
+ *
+ *          This is intended for applications that open \b untrusted HDF5
+ *          files. Because the EFL feature lets a dataset name an arbitrary
+ *          local path for its raw data, a malicious file can cause the library
+ *          to read from sensitive locations (for example \c /proc/self/environ)
+ *          purely by having the dataset read. Setting #H5D_EFILE_REJECT_ABSOLUTE
+ *          blocks absolute paths, and #H5D_EFILE_REJECT_TRAVERSAL blocks names
+ *          containing a ".." component; combined with
+ *          H5Pset_efile_prefix() set to "${ORIGIN}", external files are then
+ *          confined to the directory subtree of the HDF5 file itself.
+ *
+ *          The policy may also be turned on globally, without changing any
+ *          property list, via the \c HDF5_EFILE_FLAGS environment variable
+ *          (an integer whose bits are OR'd into every dataset's policy). This
+ *          lets a site harden tools whose source it does not control.
+ *
+ *          The default policy is #H5D_EFILE_ALLOW_ALL, which preserves the
+ *          historical behavior of following any path the file specifies.
+ *
+ * \note The policy is captured when the dataset is opened; changing \p flags
+ *       afterward does not affect datasets that are already open.
+ *
+ * \since 2.3.0
+ *
+ */
+H5_DLL herr_t H5Pset_efile_flags(hid_t dapl_id, unsigned flags);
 /**
  * \ingroup DAPL
  *

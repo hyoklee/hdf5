@@ -1477,8 +1477,12 @@ H5Pset_btree_ratios(hid_t plist_id, double left, double middle, double right)
 
     FUNC_ENTER_API(FAIL)
 
-    /* Check arguments */
-    if (left < 0.0 || left > 1.0 || middle < 0.0 || middle > 1.0 || right < 0.0 || right > 1.0)
+    /* Check arguments — each split ratio must be in [0.0, 1.0] */
+    if (left < 0.0 || left > 1.0)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "split ratio must satisfy 0.0 <= X <= 1.0");
+    if (middle < 0.0 || middle > 1.0)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "split ratio must satisfy 0.0 <= X <= 1.0");
+    if (right < 0.0 || right > 1.0)
         HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "split ratio must satisfy 0.0 <= X <= 1.0");
 
     /* Get the plist structure */

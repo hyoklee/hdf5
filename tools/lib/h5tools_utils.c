@@ -187,7 +187,7 @@ parse_hsize_list(const char *h_list, subset_d *d)
     H5TOOLS_START_DEBUG(" - h_list:%s", h_list);
     /* count how many integers do we have */
     for (ptr = h_list; ptr && *ptr && *ptr != ';' && *ptr != ']'; ptr++)
-        if (isdigit(*ptr)) {
+        if (isdigit((unsigned char)*ptr)) {
             if (!last_digit)
                 /* the last read character wasn't a digit */
                 size_count++;
@@ -209,11 +209,11 @@ parse_hsize_list(const char *h_list, subset_d *d)
         H5TOOLS_INFO("Unable to allocate space for subset data");
 
     for (ptr = h_list; i < size_count && ptr && *ptr && *ptr != ';' && *ptr != ']'; ptr++)
-        if (isdigit(*ptr)) {
+        if (isdigit((unsigned char)*ptr)) {
             /* we should have an integer now */
             p_list[i++] = (hsize_t)strtoull(ptr, NULL, 0);
 
-            while (isdigit(*ptr))
+            while (isdigit((unsigned char)*ptr))
                 /* scroll to end of integer */
                 ptr++;
         }
@@ -248,6 +248,8 @@ parse_subset_params(const char *dset)
         *brace++ = '\0';
 
         s = (struct subset_t *)calloc(1, sizeof(struct subset_t));
+        if (!s)
+            return NULL;
         parse_hsize_list(brace, &s->start);
 
         while (*brace && *brace != ';')
@@ -540,10 +542,18 @@ init_table(hid_t fid, table_t **tbl)
 {
     table_t *table = (table_t *)malloc(sizeof(table_t));
 
+    *tbl = NULL;
+    if (!table)
+        return;
+
     table->fid   = fid;
     table->size  = 20;
     table->nobjs = 0;
     table->objs  = (obj_t *)malloc(table->size * sizeof(obj_t));
+    if (!table->objs) {
+        free(table);
+        return;
+    }
 
     *tbl = table;
 }
@@ -561,6 +571,9 @@ void
 free_table(table_t *table)
 {
     unsigned u; /* Local index value */
+
+    if (!table)
+        return;
 
     /* Free the names for the objects in the table */
     for (u = 0; u < table->nobjs; u++)
@@ -737,6 +750,8 @@ init_objs(hid_t fid, find_objs_t *info, table_t **group_table, table_t **dset_ta
     init_table(fid, group_table);
     init_table(fid, dset_table);
     init_table(fid, type_table);
+    if (!*group_table || !*dset_table || !*type_table)
+        H5TOOLS_GOTO_ERROR(FAIL, "table allocation failed");
 
     /* Init the find_objs_t */
     info->fid         = fid;

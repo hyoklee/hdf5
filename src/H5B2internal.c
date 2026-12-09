@@ -619,24 +619,27 @@ H5B2__update_internal(H5B2_hdr_t *hdr, uint16_t depth, unsigned *parent_cache_in
 
                     if (idx == 0) { /* Left-most child */
                         /* Check for left-most child and its neighbor being close to full */
-                        if ((internal->node_ptrs[idx].node_nrec + internal->node_ptrs[idx + 1].node_nrec) >=
+                        if ((unsigned)(internal->node_ptrs[idx].node_nrec +
+                                       internal->node_ptrs[idx + 1].node_nrec) >=
                             (unsigned)((hdr->node_info[depth - 1].split_nrec * 2) - 1))
                             could_split = true;
                     }
                     else if (idx == internal->nrec) { /* Right-most child */
                         /* Check for right-most child and its neighbor being close to full */
-                        if ((internal->node_ptrs[idx - 1].node_nrec + internal->node_ptrs[idx].node_nrec) >=
+                        if ((unsigned)(internal->node_ptrs[idx - 1].node_nrec +
+                                       internal->node_ptrs[idx].node_nrec) >=
                             (unsigned)((hdr->node_info[depth - 1].split_nrec * 2) - 1))
                             could_split = true;
                     }
                     else { /* Middle child */
                         /* Check for middle child and its left neighbor being close to full */
-                        if ((internal->node_ptrs[idx - 1].node_nrec + internal->node_ptrs[idx].node_nrec) >=
+                        if ((unsigned)(internal->node_ptrs[idx - 1].node_nrec +
+                                       internal->node_ptrs[idx].node_nrec) >=
                             (unsigned)((hdr->node_info[depth - 1].split_nrec * 2) - 1))
                             could_split = true;
                         /* Check for middle child and its right neighbor being close to full */
-                        else if ((internal->node_ptrs[idx].node_nrec +
-                                  internal->node_ptrs[idx + 1].node_nrec) >=
+                        else if ((unsigned)(internal->node_ptrs[idx].node_nrec +
+                                            internal->node_ptrs[idx + 1].node_nrec) >=
                                  (unsigned)((hdr->node_info[depth - 1].split_nrec * 2) - 1))
                             could_split = true;
                     }
@@ -1113,7 +1116,8 @@ H5B2__remove_internal_by_idx(H5B2_hdr_t *hdr, bool *depth_decreased, void *swap_
             idx = 0;
         else {
             /* Search for record with correct index */
-            for (idx = 0; idx < internal->nrec; idx++) {
+            idx = 0;
+            while (idx < internal->nrec) {
                 /* Check which child node contains indexed record */
                 if (internal->node_ptrs[idx].all_nrec >= n) {
                     /* Check if record is in this node */
@@ -1136,7 +1140,8 @@ H5B2__remove_internal_by_idx(H5B2_hdr_t *hdr, bool *depth_decreased, void *swap_
                  * just advanced past.
                  */
                 n -= (internal->node_ptrs[idx].all_nrec + 1);
-            } /* end for */
+                idx++;
+            } /* end while */
         }     /* end else */
 
         /* Set the number of redistribution retries */
@@ -1207,7 +1212,8 @@ H5B2__remove_internal_by_idx(H5B2_hdr_t *hdr, bool *depth_decreased, void *swap_
                 found = false;
 
                 /* Search for record with correct index */
-                for (idx = 0; idx < internal->nrec; idx++) {
+                idx = 0;
+                while (idx < internal->nrec) {
                     /* Check which child node contains indexed record */
                     if (internal->node_ptrs[idx].all_nrec >= n) {
                         /* Check if record is in this node */
@@ -1230,7 +1236,8 @@ H5B2__remove_internal_by_idx(H5B2_hdr_t *hdr, bool *depth_decreased, void *swap_
                      * just advanced past.
                      */
                     n -= (internal->node_ptrs[idx].all_nrec + 1);
-                } /* end for */
+                    idx++;
+                } /* end while */
             }     /* end else */
 
             /* Decrement the number of redistribution retries left */

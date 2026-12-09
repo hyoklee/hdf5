@@ -1,0 +1,43 @@
+name: mac spack h5py
+
+on:
+  push:
+    branches:
+      - develop-
+
+permissions: read-all
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+
+    - name: Install gfortran
+      uses: awvwgk/setup-fortran@0d5f20c1e84319e4c7da0a09888010d43f6c3f6b # v1.11.2
+
+    - name: Checkout Spack
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: spack/spack
+        path: ./spack
+        persist-credentials: false
+
+    - name: Run a multi-line script
+      run: |
+        sed -i '' 's/hdf5@1.8.4:1.14/hdf5@1.8.4:/g' ./spack/var/spack/repos/builtin/packages/py-h5py/package.py
+        ./spack/bin/spack compiler find
+        ./spack/bin/spack external find perl
+        ./spack/bin/spack install py-h5py@master+mpi ^openblas@develop-
+        ./spack/bin/spack install py-pytest
+        ./spack/bin/spack install py-ipython
+        . ./spack/share/spack/setup-env.sh
+        spack load py-h5py
+        spack load py-pytest
+        spack load py-ipython
+        pip install pytest-mpi
+        python -c "import h5py; h5py.run_tests(); print(h5py.version.info);"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

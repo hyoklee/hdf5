@@ -31,7 +31,7 @@ macro (BASIC_SETTINGS varname)
     set (CMAKE_MFC_FLAG 0)
   endif ()
 
-  set (CMAKE_C_STANDARD 99)
+  set (CMAKE_C_STANDARD 11)
   set (CMAKE_C_STANDARD_REQUIRED TRUE)
 
   if (H5EXAMPLE_BUILD_CXX)

@@ -153,6 +153,37 @@
 
 #endif /*H5_HAVE_WIN32_API*/
 
+/* strlcpy/strlcat are not available on Windows or on glibc before 2.38;
+ * provide portable implementations when the C library lacks them */
+#ifndef H5_HAVE_STRLCPY
+static inline size_t
+strlcpy(char *dst, const char *src, size_t dsize)
+{
+    size_t srclen = strlen(src);
+    if (dsize > 0) {
+        size_t copylen = (srclen < dsize - 1) ? srclen : dsize - 1;
+        memcpy(dst, src, copylen);
+        dst[copylen] = '\0';
+    }
+    return srclen;
+}
+#endif /* H5_HAVE_STRLCPY */
+
+#ifndef H5_HAVE_STRLCAT
+static inline size_t
+strlcat(char *dst, const char *src, size_t dsize)
+{
+    size_t dstlen = strlen(dst);
+    size_t srclen = strlen(src);
+    if (dsize > dstlen + 1) {
+        size_t copylen = srclen < dsize - dstlen - 1 ? srclen : dsize - dstlen - 1;
+        memcpy(dst + dstlen, src, copylen);
+        dst[dstlen + copylen] = '\0';
+    }
+    return dstlen + srclen;
+}
+#endif /* H5_HAVE_STRLCAT */
+
 /* Macros for suppressing warnings */
 #include "H5warnings.h"
 
@@ -591,10 +622,18 @@ typedef struct stat h5_stat_t;
  * types for complex numbers and casts can't be made between structure
  * types and other types.
  */
-#if defined(H5_HAVE_COMPLEX_NUMBERS) && defined(H5_HAVE_C99_COMPLEX_NUMBERS)
-typedef float _Complex H5_float_complex;
-typedef double _Complex H5_double_complex;
-typedef long double _Complex H5_ldouble_complex;
+#if defined(H5_HAVE_COMPLEX_NUMBERS) && defined(H5_HAVE_C99_COMPLEX_NUMBERS) &&                              \
+    (!defined(_MSC_VER) || defined(__INTEL_LLVM_COMPILER))
+/* __extension__ keeps C++ compilers (clang -Wc99-extensions) quiet when
+ * C++ sources include this header */
+#if defined(__GNUC__)
+#define H5_COMPLEX_EXTENSION __extension__
+#else
+#define H5_COMPLEX_EXTENSION
+#endif
+H5_COMPLEX_EXTENSION typedef float _Complex H5_float_complex;
+H5_COMPLEX_EXTENSION typedef double _Complex H5_double_complex;
+H5_COMPLEX_EXTENSION typedef long double _Complex H5_ldouble_complex;
 #endif
 
 /* __int64 is the correct type for the st_size field of the _stati64
@@ -814,23 +853,35 @@ H5_DLL int HDvasprintf(char **bufp, const char *fmt, va_list _ap);
  * can't be used directly on variables of complex number types. These macros
  * abstract away the construction of complex numbers across platforms.
  *
- * Note that the use of _Complex_I means that an imaginary part of -0 may
- * be converted to +0. If the minimum required C standard is moved to C11
- * or later, these can be simplified to the standard CMPLXF/CMPLX/CMPLXL
- * macros, which don't have this problem.
+ * On GCC/Clang, __builtin_complex() constructs complex numbers without using
+ * imaginary constants (avoids -Wgnu-imaginary-constant with -Wpedantic).
+ * On other compilers, fall back to the _Complex_I approach (note that an
+ * imaginary part of -0 may be converted to +0 with _Complex_I).
  */
 #ifdef H5_HAVE_COMPLEX_NUMBERS
 #ifndef H5_CMPLXF
+#if defined(__GNUC__)
+#define H5_CMPLXF(real, imag) __builtin_complex((float)(real), (float)(imag))
+#else
 #define H5_CMPLXF(real, imag)                                                                                \
     ((H5_float_complex)((float)(real) + (float)(imag) * (H5_float_complex)_Complex_I))
 #endif
+#endif
 #ifndef H5_CMPLX
+#if defined(__GNUC__)
+#define H5_CMPLX(real, imag) __builtin_complex((double)(real), (double)(imag))
+#else
 #define H5_CMPLX(real, imag)                                                                                 \
     ((H5_double_complex)((double)(real) + (double)(imag) * (H5_double_complex)_Complex_I))
 #endif
+#endif
 #ifndef H5_CMPLXL
+#if defined(__GNUC__)
+#define H5_CMPLXL(real, imag) __builtin_complex((long double)(real), (long double)(imag))
+#else
 #define H5_CMPLXL(real, imag)                                                                                \
     ((H5_ldouble_complex)((long double)(real) + (long double)(imag) * (H5_ldouble_complex)_Complex_I))
+#endif
 #endif
 #endif
 

@@ -2097,6 +2097,8 @@ H5O__remove_empty_chunks(H5F_t *f, H5O_t *oh)
                 H5O_mesg_t *curr_msg;        /* Pointer to current message to operate on */
                 unsigned    null_msg_no;     /* Message # for null message */
                 unsigned    deleted_chunkno; /* Chunk # to delete */
+                unsigned    chk_u;           /* Inner loop variable for chunk index adjustment */
+                unsigned    msg_u;           /* Inner loop variable for message index adjustment */
 
                 /* Locate continuation message that points to chunk */
                 for (v = 0, cont_msg = &oh->mesg[0]; v < oh->nmesgs; v++, cont_msg++) {
@@ -2150,17 +2152,17 @@ H5O__remove_empty_chunks(H5F_t *f, H5O_t *oh)
                             ((oh->nchunks - 1) - null_msg->chunkno) * sizeof(H5O_chunk_t));
 
                     /* Adjust chunk number for any chunk proxies that are in the cache */
-                    for (u = null_msg->chunkno; u < (oh->nchunks - 1); u++) {
+                    for (chk_u = null_msg->chunkno; chk_u < (oh->nchunks - 1); chk_u++) {
                         unsigned chk_proxy_status = 0; /* Metadata cache status of chunk proxy for chunk */
 
                         /* Check the chunk proxy's status in the metadata cache */
-                        if (H5AC_get_entry_status(f, oh->chunk[u].addr, &chk_proxy_status) < 0)
+                        if (H5AC_get_entry_status(f, oh->chunk[chk_u].addr, &chk_proxy_status) < 0)
                             HGOTO_ERROR(H5E_OHDR, H5E_CANTGET, FAIL,
                                         "unable to check metadata cache status for chunk proxy");
 
                         /* If the entry is in the cache, update its chunk index */
                         if (chk_proxy_status & H5AC_ES__IN_CACHE) {
-                            if (H5O__chunk_update_idx(f, oh, u) < 0)
+                            if (H5O__chunk_update_idx(f, oh, chk_u) < 0)
                                 HGOTO_ERROR(H5E_OHDR, H5E_CANTSET, FAIL,
                                             "unable to update index for chunk proxy");
                         } /* end if */
@@ -2188,7 +2190,7 @@ H5O__remove_empty_chunks(H5F_t *f, H5O_t *oh)
                 oh->nmesgs--;
 
                 /* Adjust chunk # for messages in chunks after deleted chunk */
-                for (u = 0, curr_msg = &oh->mesg[0]; u < oh->nmesgs; u++, curr_msg++) {
+                for (msg_u = 0, curr_msg = &oh->mesg[0]; msg_u < oh->nmesgs; msg_u++, curr_msg++) {
                     /* Sanity check - there should be no messages in deleted chunk */
                     assert(curr_msg->chunkno != deleted_chunkno);
 

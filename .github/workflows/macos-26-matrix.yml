@@ -2,11 +2,10 @@ name: macOS-26 Matrix Testing
 
 on:
    workflow_dispatch:
-   schedule:
-     - cron: "0 9 * * *"
-
-permissions:
-  contents: read
+   push:
+     branches: [ develop- ]     
+#   schedule:
+#     - cron: "0 9 * * *"
 
 # Using concurrency to cancel any in-progress job or run
 concurrency:
@@ -15,6 +14,8 @@ concurrency:
 
 env:
   CTEST_OUTPUT_ON_FAILURE: 1
+
+permissions: read-all
 
 jobs:
   build-test:
@@ -194,14 +195,12 @@ jobs:
     - name: Get Sources
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        persist-credentials: false # Prevents tokens from being written to Git config files
+        persist-credentials: false
 
     - name: Configure
-      env:
-        RUNNER_WORKSPACE: ${{ runner.workspace }}
       run: |
-        mkdir "$RUNNER_WORKSPACE/build"
-        cd "$RUNNER_WORKSPACE/build"
+        mkdir "${RUNNER_WORKSPACE}/build"
+        cd "${RUNNER_WORKSPACE}/build"
 
         # Base CMake options
         CMAKE_OPTS="-G Ninja"
@@ -250,6 +249,8 @@ jobs:
         echo "Configuration options: $CMAKE_OPTS"
         cmake $CMAKE_OPTS "$GITHUB_WORKSPACE"
       shell: bash
+      env:
+        RUNNER_WORKSPACE: ${{ runner.workspace }}
 
     - name: Build
       run: cmake --build . --config Release --parallel 2

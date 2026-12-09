@@ -125,6 +125,9 @@ size_t     n_tests_failed_g  = 0;
 size_t     n_tests_skipped_g = 0;
 uint64_t   vol_cap_flags_g   = H5VL_CAP_FLAG_NONE;
 
+/* Set once the current test's failure has been reported */
+bool h5_failure_reported_g = false;
+
 /* Whether h5_cleanup should clean up temporary testing files */
 static bool do_test_file_cleanup_g = true;
 
@@ -485,10 +488,10 @@ h5_fixname_real(const char *base_name, hid_t fapl, const char *_suffix, char *fu
                          * subdirectory.  Default to PREFIX's original
                          * prefix value.
                          */
-                        strcpy(fullname, prefix);
+                        strlcpy(fullname, prefix, size);
 
-                strcat(fullname, "/");
-                strcat(fullname, base_name);
+                strlcat(fullname, "/", size);
+                strlcat(fullname, base_name, size);
             }
             else {
                 /* Buffer is too small */
@@ -506,7 +509,7 @@ h5_fixname_real(const char *base_name, hid_t fapl, const char *_suffix, char *fu
         return NULL;
     }
     else {
-        strcpy(fullname, base_name);
+        strlcpy(fullname, base_name, size);
     }
 
     /* Append a suffix */
@@ -514,7 +517,7 @@ h5_fixname_real(const char *base_name, hid_t fapl, const char *_suffix, char *fu
         if (strlen(fullname) + strlen(suffix) >= size)
             return NULL;
 
-        strcat(fullname, suffix);
+        strlcat(fullname, suffix, size);
     }
 
     /* Remove any double slashes in the filename */

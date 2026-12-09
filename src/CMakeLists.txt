@@ -822,16 +822,19 @@ set (H5T_SOURCES
     ${HDF5_SRC_DIR}/H5Tarray.c
     ${HDF5_SRC_DIR}/H5Tbit.c
     ${HDF5_SRC_DIR}/H5Tcommit.c
-    ${HDF5_SRC_DIR}/H5Tcomplex.c
     ${HDF5_SRC_DIR}/H5Tcompound.c
     ${HDF5_SRC_DIR}/H5Tconv.c
     ${HDF5_SRC_DIR}/H5Tconv_array.c
     ${HDF5_SRC_DIR}/H5Tconv_bitfield.c
-    ${HDF5_SRC_DIR}/H5Tconv_complex.c
     ${HDF5_SRC_DIR}/H5Tconv_compound.c
     ${HDF5_SRC_DIR}/H5Tconv_enum.c
     ${HDF5_SRC_DIR}/H5Tconv_float.c
-    ${HDF5_SRC_DIR}/H5Tconv_integer.c
+    ${HDF5_SRC_DIR}/H5Tconv_integer_core.c
+    ${HDF5_SRC_DIR}/H5Tconv_integer_schar_uchar.c
+    ${HDF5_SRC_DIR}/H5Tconv_integer_short.c
+    ${HDF5_SRC_DIR}/H5Tconv_integer_ushort_int.c
+    ${HDF5_SRC_DIR}/H5Tconv_integer_uint_long.c
+    ${HDF5_SRC_DIR}/H5Tconv_integer_ulong_llong_ullong.c
     ${HDF5_SRC_DIR}/H5Tconv_reference.c
     ${HDF5_SRC_DIR}/H5Tconv_string.c
     ${HDF5_SRC_DIR}/H5Tconv_vlen.c
@@ -855,6 +858,21 @@ set (H5T_SOURCES
     ${HDF5_SRC_DIR}/H5Tvisit.c
     ${HDF5_SRC_DIR}/H5Tvlen.c
 )
+
+# Add complex number sources if compiler supports them
+if (H5_HAVE_COMPLEX_NUMBERS)
+  list (APPEND H5T_SOURCES
+    ${HDF5_SRC_DIR}/H5Tcomplex.c
+    ${HDF5_SRC_DIR}/H5Tconv_complex.c
+  )
+endif ()
+
+# MSVC 19.51 (VS 2026) hits an internal compiler error when optimizing
+# H5Tinit_float.c for ARM64. This code only runs once at library init.
+if (MSVC AND CMAKE_C_COMPILER_ARCHITECTURE_ID MATCHES "^ARM64")
+  message (STATUS "MSVC ARM64: Disabling optimization for H5Tinit_float.c")
+  set_source_files_properties (${HDF5_SRC_DIR}/H5Tinit_float.c PROPERTIES COMPILE_OPTIONS "/Od")
+endif ()
 
 set (H5T_PUBLIC_HDRS
     ${HDF5_SRC_DIR}/H5Tdevelop.h

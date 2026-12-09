@@ -82,7 +82,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
     hsize_t  count[DATASET_WRITE_DATA_VERIFY_TEST_SPACE_RANK];
     hsize_t  block[DATASET_WRITE_DATA_VERIFY_TEST_SPACE_RANK];
     hsize_t *points = NULL;
-    size_t   i, data_size;
+    size_t   i, data_size, points_size;
     hid_t    file_id         = H5I_INVALID_HID;
     hid_t    fapl_id         = H5I_INVALID_HID;
     hid_t    container_group = H5I_INVALID_HID, group_id = H5I_INVALID_HID;
@@ -595,9 +595,10 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
             for (i = 0; i < data_size / DATASET_WRITE_DATA_VERIFY_TEST_DTYPE_SIZE; i++)
                 ((int *)write_buf)[i] = mpi_size - mpi_rank;
 
-            if (NULL == (points = malloc(DATASET_WRITE_DATA_VERIFY_TEST_SPACE_RANK *
-                                         (data_size / DATASET_WRITE_DATA_VERIFY_TEST_DTYPE_SIZE) *
-                                         sizeof(hsize_t)))) {
+            points_size = DATASET_WRITE_DATA_VERIFY_TEST_SPACE_RANK *
+                          (data_size / DATASET_WRITE_DATA_VERIFY_TEST_DTYPE_SIZE) * sizeof(hsize_t);
+
+            if (0 == points_size || NULL == (points = malloc(points_size))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for point selection\n");
                 PART_ERROR(H5Dwrite_point_sel_read);

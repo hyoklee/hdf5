@@ -948,7 +948,7 @@ H5D__ioinfo_init(size_t count, H5D_io_op_type_t op_type, H5D_dset_io_info_t *dse
 
     /* Set up simple fields */
     io_info->op_type = op_type;
-    io_info->f_sh    = count > 0 ? H5F_SHARED(dset_info[0].dset->oloc.file) : NULL;
+    io_info->f_sh    = H5F_SHARED(dset_info[0].dset->oloc.file);
     io_info->count   = count;
 
     /* Start without multi-dataset I/O ops. If we're not using the collective
@@ -970,8 +970,7 @@ H5D__ioinfo_init(size_t count, H5D_io_op_type_t op_type, H5D_dset_io_info_t *dse
 #ifdef H5_HAVE_PARALLEL
 
     /* Determine if the file was opened with an MPI VFD */
-    if (count > 0)
-        io_info->using_mpi_vfd = H5F_HAS_FEATURE(dset_info[0].dset->oloc.file, H5FD_FEAT_HAS_MPI);
+    io_info->using_mpi_vfd = H5F_HAS_FEATURE(dset_info[0].dset->oloc.file, H5FD_FEAT_HAS_MPI);
 #endif /* H5_HAVE_PARALLEL */
 
     /* Check if we could potentially use in-place type conversion */

@@ -46,6 +46,10 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Added a policy to restrict external raw data files opened from untrusted HDF5 files
+
+   Added `H5Pset_efile_flags()` / `H5Pget_efile_flags()` on the dataset access property list to restrict which external raw data files a dataset is permitted to open. A dataset stored with the External File List (see `H5Pset_external()`) declares that its raw data lives at a local path; when reading an untrusted HDF5 file this lets a malicious file name an arbitrary path such as `/proc/self/environ` and have the library disclose its contents on read. Setting `H5D_EFILE_REJECT_ABSOLUTE` blocks absolute external paths and `H5D_EFILE_REJECT_TRAVERSAL` blocks names containing a `..` component; combined with `H5Pset_efile_prefix()` set to `${ORIGIN}`, external files are confined to the directory of the HDF5 file itself. The policy can also be enabled globally, without changing application code, via the `HDF5_EFILE_FLAGS` environment variable. The default (`H5D_EFILE_ALLOW_ALL`) preserves the historical behavior. C++ (`DSetAccPropList::setEfileFlags()` / `getEfileFlags()`), Fortran (`h5pset_efile_flags_f` / `h5pget_efile_flags_f`), and Java (`H5.H5Pset_efile_flags()` / `H5Pget_efile_flags()`) bindings are provided.
+
 ## Parallel Library
 
 ## Fortran Library
@@ -94,6 +98,54 @@ We would like to thank the many HDF5 community members who contributed to this r
 
    Fixes GitHub issue #6928.
 
+### Fixed assertion failures and undefined behavior when opening malformed files
+
+   Several malformed files triggered assertion failures in debug builds, or undefined behavior, while being opened or closed:
+
+   - `H5O__dtype_encode_helper()` passed a NULL value array to `memcpy()` when encoding an enumeration datatype with no members. The values are now only copied when there are members.
+   - `H5O__cache_deserialize()` freed a partially decoded object header without forcing the free, so messages dirtied during the decode triggered an assertion in `H5O__free()`.
+   - `H5O__shared_decode()` asserted that a shared message stored in the shared object header message heap had message version 3 or later. It now fails with a version error.
+   - A local heap with a zero-length data block was loaded as if it had a separate data block. It is now treated like the empty heap `H5HL_create()` makes.
+   - `H5F_addr_decode_len()` checked the wrong byte when an address was wider than `haddr_t`. Such addresses are now decoded as `HADDR_UNDEF`.
+   - `H5F__dest()` asserted that the metadata cache was clean even when no flush was requested, e.g. after a failed open, or when the flush failed.
+   - `H5HL_protect()` asserted that the local heap address was defined, although `H5G__stab_valid()` calls it to check whether the address in a symbol table message is valid. It now fails with an error.
+
+   Fixes GitHub issues #6621, #6623, #6625, #6626, #6627, #6628 and #6629. #6622 was already fixed, and #6624 is addressed by the removal of `H5C_MAX_ENTRY_SIZE` described below.
+
+### Fixed a hang in other AWS libraries' shutdown after the ROS3 VFD was used
+
+   The ROS3 VFD's AWS event loop group and host resolver were released only in an
+   atexit() handler on non-Windows platforms. Their threads are "managed"
+   aws-c-common threads, so another aws-c-* user in the same process that joins all
+   managed threads during its own shutdown, such as Aws::ShutdownAPI() in the AWS C++
+   SDK, would wait forever for them. OPeNDAP BES hits this when unloading its modules.
+   H5close() now releases the event loop group and host resolver so that their threads
+   exit. aws_s3_library_clean_up() still runs from the atexit() handler, as it also
+   joins threads owned by other aws-c-* users, and the ROS3 VFD can be used again after
+   H5close().
+
+### Fixed independent MPI-IO transfers larger than 2 GiB with pre-MPI-4 libraries
+
+   MPI libraries older than MPI-4 have no large-count I/O routines, so the MPI-IO
+   VFD described a single independent read or write larger than `INT_MAX` bytes
+   with a derived datatype. Some of those libraries mishandle that transfer: with
+   Open MPI 3.x, ROMIO rejects it with `MPI_ERR_COUNT` and ompio performs a short
+   write, so `H5Dwrite()` failed with "file write failed" (seen in `t_bigio`).
+
+   When the MPI library reports a version older than MPI-4, the MPI-IO VFD now
+   splits such independent transfers into chunks of at most 1 GiB. MPI-4
+   libraries continue to use the derived-datatype path.
+
+   Fixes GitHub issue #6862
+
+### Fixed integer conversions that change byte order and precision or signedness
+
+   Integer conversions with equal storage sizes could select a byte-swap converter even
+   when precision or signedness differed. This could turn negative values into positive
+   values or skip a range exception callback. Both byte-swap converters now require
+   matching integer precision and signedness, allowing the general integer converter
+   to handle these cases correctly.
+
 ### Fixed thread-enabled builds on platforms without pthread cancellation support
 
    CMake now checks whether the pthread cancellation APIs can be compiled and
@@ -124,9 +176,57 @@ documented.
 
 Fixes GitHub issue #6757.
 
+### Fixed `H5Fcreate()` emptying a file that another process has locked
+
+When another process had a file open, `H5Fcreate()` with `H5F_ACC_TRUNC` failed
+with a file locking error as expected, but only after it had already discarded
+the file's contents. The library now acquires the file lock before truncating
+the file, so a create that fails because of a conflicting lock leaves the
+existing file intact. This applies to every file driver that supports file
+locking.
+
+Fixes GitHub issue #6919.
+
+### Fixed a buffer overflow when decoding a chunked layout from an encoded property list
+
+   The dataset creation property list decoder read the number of chunk dimensions from an
+   encoded property list as a single byte and only rejected a count of zero, then wrote that
+   many dimensions into a fixed-size array holding `H5S_MAX_RANK + 1` entries. A crafted buffer
+   passed to `H5Pdecode()` with a larger count overran that array and read past the end of the
+   input buffer. `H5P__dcrt_layout_dec()` now rejects a count greater than `H5O_LAYOUT_NDIMS`,
+   the bound the object header layout message decoder already enforces.
+
 ### Fixed a heap buffer overflow when reading a corrupted version 2 B-tree node
 
    The record count for a version 2 B-tree node is read from the file and was not checked against the node's capacity. A corrupted file could declare more records than a node can hold, causing reads past the end of the node image. The library now rejects such a node when it is loaded.
+
+### Fixed a heap buffer overflow when opening a virtual dataset with a corrupted mapping count
+
+   The number of source mappings in a virtual dataset's layout is read from the file and was used to size the mapping list without being checked. A corrupted file could declare a count large enough to overflow the allocation size, so a small buffer was allocated while the library still read and wrote the full number of entries, writing past the end of the buffer when the dataset was opened. The library now rejects a mapping count that would overflow the allocation or that is larger than the global heap block holding the mappings. `H5Pdecode()` likewise rejects an encoded dataset creation property list whose virtual mapping count would overflow, and no longer leaks the partially decoded mappings when decoding fails.
+
+### Fixed conversion of small negative floating-point values to signed integers
+
+   The software floating-point to integer conversion, used for example for big-endian
+   data on a little-endian machine, converted negative values with a magnitude below 0.5,
+   such as -0.25, to the minimum value of a signed integer type instead of 0 and reported
+   `H5T_CONV_EXCEPT_RANGE_LOW` to a conversion exception callback. These values now
+   convert to 0, as they do in the hardware conversion path, and no longer raise a range
+   exception.
+
+   Fixes GitHub issue #6725
+
+### Fixed intermittent "another process has locked a portion of the file" failures with the MPI-IO VFD on Windows
+
+   ROMIO, the MPI-IO layer used by Intel MPI and MS-MPI on Windows, performs
+   non-contiguous writes with data sieving: it reads a region of the file into a
+   buffer, modifies it and writes it back while holding a byte-range lock on the
+   region. On NTFS those locks are mandatory, so a contiguous write from another
+   rank into the same region failed with `ERROR_LOCK_VIOLATION` and the surviving
+   ranks then hung in the collective operation. This was seen intermittently in
+   collective writes to filtered chunked datasets, where ROMIO may fall back to
+   independent strided writes. The MPI-IO VFD now sets the `romio_ds_write` hint to
+   `disable` when it opens a file on Windows, unless the application has set that
+   hint itself.
 
 ## Java Library
 
@@ -147,6 +247,16 @@ Fixes GitHub issue #6757.
 
 ## Configuration
 
+### Fixed Debug builds with the Intel Fortran compiler on Windows producing no PDB files
+
+   When the Fortran compiler was ifx on Windows, the build forced
+   `CMAKE_EXE_LINKER_FLAGS_DEBUG` to a bare `/DEBUG`. The icx and ifx drivers
+   consume that option themselves instead of forwarding it to link.exe, so no
+   executable in a Debug build received a program database (PDB) file and
+   debuggers could not resolve any symbols. The override has been removed so
+   that CMake's own Intel platform defaults apply, which pass `/debug` to the
+   linker through `/Qoption,link,`.
+
 ### Fixed a crash in the R-tree code on iOS, tvOS, watchOS and visionOS
 
    `H5_HAVE_DARWIN` was defined only when `CMAKE_SYSTEM_NAME` is `Darwin`, so builds for
@@ -158,6 +268,18 @@ Fixes GitHub issue #6757.
    `H5_HAVE_DARWIN` is now defined for these platforms too.
 
    Fixes GitHub issue #6917
+
+### Fixed shared library test failures on Cygwin
+
+   Cygwin builds PE DLLs, but the public API was not declared with
+   `__declspec(dllimport)`, so the address of a library function taken by an
+   application, such as `H5Eprint1`, did not compare equal to the address the
+   library itself uses. The API is now decorated the same way as with MSVC, which
+   fixes the `cache_api` and `err_compat` tests. Test helper programs started by
+   `runExecute.cmake` now also find the HDF5 DLLs through `PATH`, which fixes the
+   `accum` test.
+
+   Addresses GitHub issue #5067
 
 ## Tools
 

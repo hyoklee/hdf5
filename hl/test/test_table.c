@@ -485,9 +485,9 @@ test_table(hid_t fid, int do_write)
      *-------------------------------------------------------------------------
      */
     if (do_write)
-        strcpy(tname, "table2");
+        strlcpy(tname, "table2", sizeof(tname));
     else
-        strcpy(tname, "table1");
+        strlcpy(tname, "table1", sizeof(tname));
 
     rstart   = 0;
     rrecords = 8;
@@ -625,7 +625,7 @@ test_table(hid_t fid, int do_write)
             wbufd[i].longi       = wbuf[i].longi;
             wbufd[i].pressure    = wbuf[i].pressure;
             wbufd[i].temperature = wbuf[i].temperature;
-            strcpy(wbufd[i].name, wbuf[i].name);
+            strlcpy(wbufd[i].name, wbuf[i].name, sizeof(wbufd[i].name));
         }
 
         if (H5TBmake_table(TITLE, fid, "table3", FIELDS, RECORDS, type_size_mem, field_names, field_offset,
@@ -1163,7 +1163,7 @@ test_table(hid_t fid, int do_write)
 
     /* reset buffer */
     for (i = 0; i < NRECORDS; i++) {
-        strcpy(namepre_out[i].name, "\0");
+        strlcpy(namepre_out[i].name, "\0", sizeof(namepre_out[i].name));
         namepre_out[i].pressure = -1;
     }
 
@@ -1351,7 +1351,7 @@ test_table(hid_t fid, int do_write)
 
     /* reset buffer */
     for (i = 0; i < NRECORDS; i++) {
-        strcpy(namepre_out[i].name, "\0");
+        strlcpy(namepre_out[i].name, "\0", sizeof(namepre_out[i].name));
         namepre_out[i].pressure = -1;
     }
 

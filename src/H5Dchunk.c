@@ -1113,8 +1113,10 @@ H5D__chunk_construct(H5F_t *f, H5D_t *dset)
     layout->version =
         MAX3(layout->version, version_req, MIN(H5O_layout_ver_bounds[H5F_LOW_BOUND(f)], version_perf));
 
-    /* The logic above should guarantee the calculated layout version is not above the high bound */
-    assert(layout->version <= H5O_layout_ver_bounds[H5F_HIGH_BOUND(f)]);
+    /* The DCPL can require a layout version above the high bound, e.g. version 4 for
+     * H5D_CHUNK_DONT_FILTER_PARTIAL_CHUNKS */
+    if (layout->version > H5O_layout_ver_bounds[H5F_HIGH_BOUND(f)])
+        HGOTO_ERROR(H5E_DATASET, H5E_BADRANGE, FAIL, "layout version out of bounds");
 
     /* Chunked storage is not compatible with external storage (currently) */
     if (dset->shared->dcpl_cache.efl.nused > 0)

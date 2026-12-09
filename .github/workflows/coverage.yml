@@ -1,0 +1,126 @@
+name: coverage
+
+# Code coverage for the hyoklee/hdf5 fork. Builds with gcc --coverage, runs
+# ctest, captures the counters with lcov and uploads them to Codecov, which
+# reports the result on the pull request (status checks + comment).
+#
+# The push trigger on develop is what gives Codecov a base report to compare
+# a pull request against; without it there is no project/patch delta.
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  # Cancel superseded runs on PR branches only; a run on develop must finish
+  # so every merge leaves a base report behind.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  coverage:
+    name: coverage (gcc lcov)
+    if: github.repository == 'hyoklee/hdf5'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install lcov and filter libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov ninja-build zlib1g-dev libaec-dev
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DHDF5_ENABLE_COVERAGE:BOOL=ON \
+            -DBUILD_STATIC_LIBS:BOOL=OFF \
+            -DBUILD_SHARED_LIBS:BOOL=ON \
+            -DBUILD_TESTING:BOOL=ON \
+            -DHDF5_BUILD_CPP_LIB:BOOL=ON \
+            -DHDF5_BUILD_HL_LIB:BOOL=ON \
+            -DHDF5_BUILD_TOOLS:BOOL=ON \
+            -DHDF5_BUILD_EXAMPLES:BOOL=OFF \
+            -DHDF5_BUILD_FORTRAN:BOOL=OFF \
+            -DHDF5_BUILD_JAVA:BOOL=OFF \
+            -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON
+
+      - name: Build
+        run: cmake --build build --parallel "$(nproc)"
+
+      - name: Run ctest
+        run: ctest --test-dir build --output-on-failure --parallel "$(nproc)"
+
+      # The steps below run even when a test failed, so a PR with a failing
+      # test still gets a coverage report; the job itself stays red.
+      - name: Capture coverage with lcov
+        if: ${{ !cancelled() }}
+        run: |
+          # lcov 2.x is strict: tolerate mismatched/negative counters from
+          # tests that fork or abort, and --remove patterns that match nothing.
+          IGNORE=(--ignore-errors source,graph,mismatch,empty,unused,negative,count,inconsistent,gcov)
+          lcov --capture --directory build \
+               --output-file build/coverage_all.info \
+               "${IGNORE[@]}"
+          # Keep library and tool sources; drop system headers, generated
+          # files in the build tree, and the test programs themselves.
+          lcov --remove build/coverage_all.info \
+               '/usr/*' \
+               "$PWD/build/*" \
+               '*/test/*' \
+               '*/testpar/*' \
+               '*/HDF5Examples/*' \
+               '*/tools/libtest/*' \
+               --output-file build/coverage_filtered.info \
+               "${IGNORE[@]}"
+
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '## Code coverage'
+            echo
+            echo '```'
+            lcov --summary build/coverage_filtered.info \
+                 --ignore-errors inconsistent,count,negative,empty 2>&1 \
+              | grep -E 'lines|functions|branches' || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate HTML report
+        if: ${{ !cancelled() }}
+        run: |
+          genhtml build/coverage_filtered.info \
+                  --output-directory build/coverage_html \
+                  --prefix "$PWD" \
+                  --ignore-errors source,inconsistent,count,negative,empty,unused,category
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-html
+          path: build/coverage_html
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload coverage to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+        with:
+          files: build/coverage_filtered.info
+          flags: unit
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: hyoklee/hdf5

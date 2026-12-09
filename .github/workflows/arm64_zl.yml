@@ -3,7 +3,6 @@ name: arm64 zl
 on:
   push:
     branches: [develop-]
-  pull_request:
 
 permissions: read-all
 

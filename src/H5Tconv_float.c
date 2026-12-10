@@ -1528,7 +1528,7 @@ H5T__conv__Float16_ushort(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata,
                           size_t H5_ATTR_UNUSED bkg_stride, void *buf, void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, USHORT, H5__Float16, unsigned short, 0, USHRT_MAX);
+    H5T_CONV_Fx(FLOAT16, USHORT, H5__Float16, unsigned short, 0, USHRT_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 
@@ -1547,7 +1547,7 @@ H5T__conv__Float16_int(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata, con
                        void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, INT, H5__Float16, int, INT_MIN, INT_MAX);
+    H5T_CONV_Fx(FLOAT16, INT, H5__Float16, int, INT_MIN, INT_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 
@@ -1566,7 +1566,7 @@ H5T__conv__Float16_uint(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata, co
                         void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, UINT, H5__Float16, unsigned int, 0, UINT_MAX);
+    H5T_CONV_Fx(FLOAT16, UINT, H5__Float16, unsigned int, 0, UINT_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 
@@ -1585,7 +1585,7 @@ H5T__conv__Float16_long(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata, co
                         void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, LONG, H5__Float16, long, LONG_MIN, LONG_MAX);
+    H5T_CONV_Fx(FLOAT16, LONG, H5__Float16, long, LONG_MIN, LONG_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 
@@ -1604,7 +1604,7 @@ H5T__conv__Float16_ulong(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata, c
                          void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, ULONG, H5__Float16, unsigned long, 0, ULONG_MAX);
+    H5T_CONV_Fx(FLOAT16, ULONG, H5__Float16, unsigned long, 0, ULONG_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 
@@ -1623,7 +1623,8 @@ H5T__conv__Float16_llong(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata, c
                          void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, LLONG, H5__Float16, long long, LLONG_MIN, LLONG_MAX);
+    H5T_CONV_Fx(FLOAT16, LLONG, H5__Float16, long long, LLONG_MIN,
+                LLONG_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 
@@ -1642,7 +1643,8 @@ H5T__conv__Float16_ullong(const H5T_t *st, const H5T_t *dt, H5T_cdata_t *cdata,
                           size_t H5_ATTR_UNUSED bkg_stride, void *buf, void H5_ATTR_UNUSED *bkg)
 {
     H5_WARN_FLOAT_EQUAL_OFF
-    H5T_CONV_Fx(FLOAT16, ULLONG, H5__Float16, unsigned long long, 0, ULLONG_MAX);
+    H5T_CONV_Fx(FLOAT16, ULLONG, H5__Float16, unsigned long long, 0,
+                ULLONG_MAX); // codeql[cpp/equality-on-floats]
     H5_WARN_FLOAT_EQUAL_ON
 }
 

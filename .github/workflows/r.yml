@@ -32,20 +32,23 @@ jobs:
           architecture: ${{ matrix.os.architecture }}
           version: '${{ matrix.os.version }}'
           shell: bash
-          run: |
-            sudo pkg_add cmake libaec
-            mkdir build
-            cd build
-            cmake \
-            -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/sz/zl" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
-            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
-            -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
-            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-            -DSITE:STRING=obsd-8.0 \
-            ..
-            ctest -D Experimental
+
+      - name: Build and test
+        shell: cpa.sh {0}
+        run: |
+          sudo pkg_add cmake libaec
+          mkdir build
+          cd build
+          cmake \
+          -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/sz/zl" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+          -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+          -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
+          -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+          -DSITE:STRING=obsd-8.0 \
+          ..
+          ctest -D Experimental
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true

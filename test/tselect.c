@@ -16229,6 +16229,7 @@ test_select_api_misc(void)
     unsigned char buf[512];                          /* Encoding buffer */
     size_t        buf_size;                          /* Encoding buffer size */
     int           data[100];                         /* Dataset I/O buffer */
+    H5S_sel_type  sel_type;                          /* Selection type */
     htri_t        tri;                               /* Generic boolean return value */
     herr_t        ret;                               /* Generic return value */
 
@@ -16318,7 +16319,8 @@ test_select_api_misc(void)
     CHECK(ret, FAIL, "H5Sencode2");
     sid4 = H5Sdecode(buf);
     CHECK(sid4, FAIL, "H5Sdecode");
-    VERIFY(H5Sget_select_type(sid4), H5S_SEL_NONE, "H5Sdecode");
+    sel_type = H5Sget_select_type(sid4);
+    VERIFY(sel_type, H5S_SEL_NONE, "H5Sdecode");
     ret = H5Sclose(sid4);
     CHECK(ret, FAIL, "H5Sclose");
 

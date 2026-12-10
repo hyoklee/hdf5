@@ -669,10 +669,10 @@ parse_command_line(int argc, const char *const *argv, pack_opt_t *options)
                 break;
 
             case 's': {
-                int   idx       = 0;
-                int   ssize     = 0;
-                char *msgPtr    = strchr(H5_optarg, ':');
-                options->latest = true; /* must use latest format */
+                int         idx    = 0;
+                int         ssize  = 0;
+                const char *msgPtr = strchr(H5_optarg, ':');
+                options->latest    = true; /* must use latest format */
                 if (msgPtr == NULL) {
                     ssize = atoi(H5_optarg);
                     for (idx = 0; idx < 5; idx++)
@@ -682,8 +682,8 @@ parse_command_line(int argc, const char *const *argv, pack_opt_t *options)
                     char msgType[10];
 
                     snprintf(msgType, sizeof(msgType), "%s", msgPtr + 1);
-                    msgPtr[0] = '\0';
-                    ssize     = atoi(H5_optarg);
+                    /* atoi() stops at the ':' separator */
+                    ssize = atoi(H5_optarg);
                     if (!strncmp(msgType, "dspace", 6))
                         options->msg_size[0] = ssize;
                     else if (!strncmp(msgType, "dtype", 5))

@@ -3,7 +3,7 @@ name: cyg ninja -sh ompi
 on:
   push:
     branches: develop
-  pull_request:      
+  pull_request:
 
 permissions: read-all
 

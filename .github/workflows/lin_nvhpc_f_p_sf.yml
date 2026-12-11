@@ -40,6 +40,18 @@ jobs:
       - name: Test HDF5
         env:
           FCFLAGS: -fPIC
+          # GitHub-hosted runners have no real InfiniBand, but the Open MPI
+          # bundled with NVIDIA HPC-X lets UCX pick the Azure verbs device
+          # (ud_verbs/mana_0), so MPI_Init fails with "Failed to create UCP
+          # worker" / unreachable (-12). Use ob1 with tcp/shared memory instead.
+          OMPI_MCA_pml: ob1
+          OMPI_MCA_btl: self,tcp,sm
+          OMPI_MCA_mtl: ^ucx
+          UCX_TLS: tcp,self,sm
+          # UCX "unused environment variable: UCX_CUDA_IPC_ENABLE_MNNVL" warnings
+          # end up in the ph5diff output and break its comparisons.
+          UCX_WARN_UNUSED_ENV_VARS: n
+          OMPI_MCA_btl_tcp_if_exclude: lo,docker0
         run: |
           export CC=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/comm_libs/mpi/bin/mpicc
           export FC=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/comm_libs/mpi/bin/mpifort

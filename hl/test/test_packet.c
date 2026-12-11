@@ -739,7 +739,6 @@ test_rw_nonnative_dt(hid_t fid)
 {
     hid_t ptable; /* Packet table identifier */
 
-    herr_t  err;   /* Function return status */
     hsize_t count; /* Number of records in the table */
 
     int x; /* Loop variable */
@@ -768,14 +767,14 @@ test_rw_nonnative_dt(hid_t fid)
         goto error;
 
     /* Write one packet to the packet table */
-    if ((err = H5PTappend(ptable, (size_t)1, &(writeBuffer[0]))) < 0)
+    if (H5PTappend(ptable, (size_t)1, &(writeBuffer[0])) < 0)
         goto error;
 
     /* Write several packets to the packet table */
-    if ((err = H5PTappend(ptable, (size_t)4, &(writeBuffer[1]))) < 0)
+    if (H5PTappend(ptable, (size_t)4, &(writeBuffer[1])) < 0)
         goto error;
 
-    if ((err = H5PTclose(ptable)) < 0)
+    if (H5PTclose(ptable) < 0)
         goto error;
 
     /* Open the Packet table */
@@ -783,26 +782,26 @@ test_rw_nonnative_dt(hid_t fid)
         goto error;
 
     /* Get the number of packets in the packet table.  This should be five. */
-    if ((err = H5PTget_num_packets(ptable, &count)) < 0)
+    if (H5PTget_num_packets(ptable, &count) < 0)
         goto error;
 
     if ((int)count != 5)
         goto error;
 
     /* Initialize packet table's "current record" */
-    if ((err = H5PTcreate_index(ptable)) < 0)
+    if (H5PTcreate_index(ptable) < 0)
         goto error;
 
     /* Iterate through packets, read each one back */
     for (x = 0; x < 5; x++) {
-        if ((err = H5PTget_next(ptable, (size_t)1, &(readBuffer[x]))) < 0)
+        if (H5PTget_next(ptable, (size_t)1, &(readBuffer[x])) < 0)
             goto error;
         if (x != readBuffer[x])
             goto error;
     }
 
     /* Close the packet table */
-    if ((err = H5PTclose(ptable)) < 0)
+    if (H5PTclose(ptable) < 0)
         goto error;
 
     PASSED();

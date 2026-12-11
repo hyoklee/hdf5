@@ -26,7 +26,7 @@ static struct h5_long_options l_opts[] = {
     {"help", no_arg, 'h'},          {"latest", no_arg, 'l'},        {"parents", no_arg, 'p'},
     {"verbose", no_arg, 'v'},       {"version", no_arg, 'V'},       {"vol-value", require_arg, '1'},
     {"vol-name", require_arg, '2'}, {"vol-info", require_arg, '3'}, {"vfd-value", require_arg, '4'},
-    {"vfd-name", require_arg, '5'}, {"vfd-info", require_arg, '6'}, {NULL, 0, '\0'}};
+    {"vfd-name", require_arg, '5'}, {"vfd-info", require_arg, '6'}, {NULL, no_arg, '\0'}};
 
 /* Command line parameter settings */
 typedef struct mkgrp_opt_t {

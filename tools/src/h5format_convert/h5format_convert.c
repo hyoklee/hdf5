@@ -37,7 +37,7 @@ static const char            *s_opts   = "hVvd:n";
 static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},    {"version", no_arg, 'V'},
                                           {"verbose", no_arg, 'v'}, {"dname", require_arg, 'd'},
                                           {"noop", no_arg, 'n'},    {"enable-error-stack", no_arg, 'E'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function: usage
@@ -142,7 +142,6 @@ parse_command_line(int argc, const char *const *argv)
                 h5tools_setstatus(EXIT_FAILURE);
                 usage(h5tools_getprogname());
                 goto error;
-                break;
         } /* switch */
     }     /* while */
 

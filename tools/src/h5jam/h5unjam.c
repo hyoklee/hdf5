@@ -37,7 +37,7 @@ char *ub_file     = NULL;
 static const char            *s_opts   = "hu:i:o:d:V";
 static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},   {"i", require_arg, 'i'},
                                           {"u", require_arg, 'u'}, {"o", require_arg, 'o'},
-                                          {"delete", no_arg, 'd'}, {NULL, 0, '\0'}};
+                                          {"delete", no_arg, 'd'}, {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function:    usage

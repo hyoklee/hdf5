@@ -24,7 +24,7 @@
  * adding more, make sure that they don't clash with each other.
  */
 static const char            *s_opts   = "h";
-static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'}, {"hel", no_arg, 'h'}, {NULL, 0, '\0'}};
+static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'}, {"hel", no_arg, 'h'}, {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function:    usage

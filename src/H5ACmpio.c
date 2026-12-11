@@ -498,7 +498,6 @@ H5AC__construct_candidate_list(H5AC_t *cache_ptr, H5AC_aux_t H5_ATTR_NDEBUG_UNUS
 
         default:
             HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "unknown sync point operation.");
-            break;
     } /* end switch */
 
 done:
@@ -2056,7 +2055,6 @@ H5AC__run_sync_point(H5F_t *f, int sync_point_op)
 
                 default:
                     HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "unknown flush op");
-                    break;
             } /* end switch */
             break;
 
@@ -2076,13 +2074,11 @@ H5AC__run_sync_point(H5F_t *f, int sync_point_op)
 
                 default:
                     HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "unknown flush op");
-                    break;
             } /* end switch */
             break;
 
         default:
             HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown metadata write strategy.");
-            break;
     } /* end switch */
 
     /* reset the dirty bytes count */

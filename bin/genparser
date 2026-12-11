@@ -222,8 +222,14 @@ perl -0777 -pi -e 's/int H5LTyyparse/hid_t H5LTyyparse/igs' ${path_to_hl_src}/H5
 #
 # Note also that although clang defines __GNUC__, it doesn't support every
 # warning that GCC does.
+#
+# NVHPC (nvc) also defines __GNUC__ but ignores the GCC pragmas; flex/bison
+# emit `break` after `return`, which nvc reports as unreachable code.
 for f in ${path_to_hl_src}/H5LTparse.c ${path_to_hl_src}/H5LTanalyze.c
 do
+    echo '#if defined (__NVCOMPILER)                                        ' >> tmp.out
+    echo '#pragma diag_suppress code_is_unreachable                         ' >> tmp.out
+    echo '#endif                                                            ' >> tmp.out
     echo '#if defined (__GNUC__)                                            ' >> tmp.out
     echo '#if ((__GNUC__ * 100) + __GNUC_MINOR__) >= 402                    ' >> tmp.out
     echo '#pragma GCC diagnostic ignored "-Wconversion"                     ' >> tmp.out

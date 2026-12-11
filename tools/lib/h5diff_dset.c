@@ -77,14 +77,14 @@ diff_dataset(hid_t file1_id, hid_t file2_id, const char *obj1_name, const char *
         H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "h5tools_canreadf failed");
     }
     else {
-        ret_value         = 1;
+        ret_value         = H5DIFF_ERR_DIFF;
         diff_opts.not_cmp = 1;
     }
 
 done:
     opts->print_header = diff_opts.print_header;
     opts->not_cmp      = diff_opts.not_cmp;
-    opts->err_stat     = diff_opts.err_stat | ret_value;
+    opts->err_stat     = (diff_err_t)(diff_opts.err_stat | ret_value);
 
     /* disable error reporting */
     H5E_BEGIN_TRY
@@ -163,8 +163,8 @@ diff_datasetid(hid_t did1, hid_t did2, const char *obj1_name, const char *obj2_n
     hid_t        m_tid2 = H5I_INVALID_HID;
     hid_t        dcpl1  = H5I_INVALID_HID;
     hid_t        dcpl2  = H5I_INVALID_HID;
-    H5D_layout_t stl1   = -1;
-    H5D_layout_t stl2   = -1;
+    H5D_layout_t stl1   = H5D_LAYOUT_ERROR;
+    H5D_layout_t stl2   = H5D_LAYOUT_ERROR;
     size_t       m_size1;
     size_t       m_size2;
     H5T_sign_t   sign1;
@@ -873,7 +873,7 @@ diff_datasetid(hid_t did1, hid_t did2, const char *obj1_name, const char *obj2_n
      */
 
 done:
-    opts->err_stat = opts->err_stat | ret_value;
+    opts->err_stat = (diff_err_t)(opts->err_stat | ret_value);
 
     H5TOOLS_DEBUG("free names - errstat:%d", opts->err_stat);
     /* free */
@@ -1000,7 +1000,6 @@ diff_can_type(hid_t f_tid1, hid_t f_tid2, int rank1, int rank2, hsize_t *dims1, 
 
             opts->not_cmp = 1;
             H5TOOLS_GOTO_DONE(0);
-            break;
 
         case H5T_INTEGER:
         case H5T_FLOAT:

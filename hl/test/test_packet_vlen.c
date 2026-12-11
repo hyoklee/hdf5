@@ -973,12 +973,11 @@ error: /* An error has occurred.  Clean up and exit. */
 static herr_t
 verify_accessors(hid_t fid, const char *table_name, bool uses_vlen_type)
 {
-    hid_t   ptable   = H5I_INVALID_HID; /* Packet table identifier */
-    hid_t   dset_id  = H5I_INVALID_HID; /* Dataset associated with the pt */
-    hid_t   dtype_id = H5I_INVALID_HID; /* Dataset identifier */
-    char    buf[NAME_BUF_SIZE];
-    ssize_t name_size;
-    htri_t  vlen_check_result = -1;
+    hid_t  ptable   = H5I_INVALID_HID; /* Packet table identifier */
+    hid_t  dset_id  = H5I_INVALID_HID; /* Dataset associated with the pt */
+    hid_t  dtype_id = H5I_INVALID_HID; /* Dataset identifier */
+    char   buf[NAME_BUF_SIZE];
+    htri_t vlen_check_result = -1;
 
     /* Open the named packet table. */
     if ((ptable = H5PTopen(fid, table_name)) < 0)
@@ -990,7 +989,7 @@ verify_accessors(hid_t fid, const char *table_name, bool uses_vlen_type)
 
     /* Check if the packet table's name matches its associated dataset's. */
     *buf = '\0';
-    if ((name_size = H5Iget_name(dset_id, (char *)buf, NAME_BUF_SIZE)) < 0)
+    if (H5Iget_name(dset_id, (char *)buf, NAME_BUF_SIZE) < 0)
         goto error;
     VERIFY(strcmp(buf, table_name), "Names of dataset and packet table don't match");
 

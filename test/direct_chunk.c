@@ -143,7 +143,6 @@ test_direct_chunk_write(hid_t file)
     hsize_t dims[2]       = {NX, NY};
     hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status;
     int     ret;
     int     data[NX][NY];
     int     i, j, n;
@@ -183,10 +182,10 @@ test_direct_chunk_write(hid_t file)
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
 
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
 
-    if ((status = H5Pset_deflate(cparms, (unsigned)aggression)) < 0)
+    if (H5Pset_deflate(cparms, (unsigned)aggression) < 0)
         goto error;
 
     /*
@@ -209,7 +208,7 @@ test_direct_chunk_write(hid_t file)
      * Write the data for the dataset.  It should stay in the chunk cache.
      * It will be evicted from the cache by the H5Dwrite_chunk calls.
      */
-    if ((status = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data)) < 0)
+    if (H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data) < 0)
         goto error;
 
     /* Initialize data for one chunk */
@@ -250,7 +249,8 @@ test_direct_chunk_write(hid_t file)
      * dataset, using the direct writing function.     */
     for (i = 0; i < NX / CHUNK_NX; i++) {
         for (j = 0; j < NY / CHUNK_NY; j++) {
-            status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, z_dst_nbytes, outbuf);
+            if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, z_dst_nbytes, outbuf) < 0)
+                goto error;
             offset[1] += CHUNK_NY;
         }
         offset[0] += CHUNK_NX;
@@ -280,11 +280,11 @@ test_direct_chunk_write(hid_t file)
     count[1]  = 1;
     block[0]  = CHUNK_NX;
     block[1]  = CHUNK_NY;
-    if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+    if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
         goto error;
 
     /* Read the chunk back */
-    if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) < 0)
+    if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
         goto error;
 
     /* Check that the values read are the same as the values written */
@@ -338,7 +338,8 @@ test_direct_chunk_write(hid_t file)
     offset[0] = offset[1] = 0;
     for (i = 0; i < NX / CHUNK_NX; i++) {
         for (j = 0; j < NY / CHUNK_NY; j++) {
-            status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, z_dst_nbytes, outbuf);
+            if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, z_dst_nbytes, outbuf) < 0)
+                goto error;
             offset[1] += CHUNK_NY;
         }
         offset[0] += CHUNK_NX;
@@ -358,7 +359,7 @@ test_direct_chunk_write(hid_t file)
         goto error;
 
     /* Read the chunk back */
-    if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) < 0)
+    if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
         goto error;
 
     /* Check that the values read are the same as the values written */
@@ -529,7 +530,6 @@ test_skip_compress_write1(hid_t file)
     hsize_t dims[2]       = {NX, NY};
     hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status;
     int     i, j, n;
 
     uint32_t filter_mask = 0;
@@ -565,10 +565,10 @@ test_skip_compress_write1(hid_t file)
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
 
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
 
-    if ((status = H5Pset_deflate(cparms, (unsigned)aggression)) < 0)
+    if (H5Pset_deflate(cparms, (unsigned)aggression) < 0)
         goto error;
 
     /*
@@ -595,7 +595,7 @@ test_skip_compress_write1(hid_t file)
 
     filter_mask = 0x00000001;
 
-    if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) < 0)
+    if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) < 0)
         goto error;
 
     if (H5Fflush(dataset, H5F_SCOPE_LOCAL) < 0)
@@ -618,11 +618,11 @@ test_skip_compress_write1(hid_t file)
     count[1]  = 1;
     block[0]  = CHUNK_NX;
     block[1]  = CHUNK_NY;
-    if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+    if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
         goto error;
 
     /* Read the chunk back */
-    if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) < 0)
+    if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
         goto error;
 
     /* Check that the values read are the same as the values written */
@@ -638,15 +638,14 @@ test_skip_compress_write1(hid_t file)
     }
 
     /* Query chunk storage size */
-    if ((status = H5Dget_chunk_storage_size(dataset, offset, &read_buf_size)) < 0)
+    if (H5Dget_chunk_storage_size(dataset, offset, &read_buf_size) < 0)
         goto error;
     if (read_buf_size != buf_size)
         goto error;
 
     /* Read the raw chunk back */
     memset(&read_direct_buf, 0, sizeof(read_direct_buf));
-    if ((status =
-             H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size)) < 0)
+    if (H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size) < 0)
         goto error;
     if (buf_size > read_buf_size) {
         fprintf(stderr, "insufficient buffer size\n");
@@ -784,7 +783,6 @@ test_skip_compress_write2(hid_t file)
     hsize_t dims[2]       = {NX, NY};
     hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status;
     int     i, j, n;
 
     uint32_t filter_mask = 0; /* orig filter mask */
@@ -822,7 +820,7 @@ test_skip_compress_write2(hid_t file)
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
 
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
 
     /* Register and enable first bogus filter */
@@ -833,7 +831,7 @@ test_skip_compress_write2(hid_t file)
         goto error;
 
     /* Enable compression filter */
-    if ((status = H5Pset_deflate(cparms, (unsigned)aggression)) < 0)
+    if (H5Pset_deflate(cparms, (unsigned)aggression) < 0)
         goto error;
 
     /* Register and enable second bogus filter */
@@ -869,7 +867,7 @@ test_skip_compress_write2(hid_t file)
     /* compression filter is the middle one to be skipped */
     filter_mask = 0x00000002;
 
-    if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) < 0)
+    if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) < 0)
         goto error;
 
     if (H5Fflush(dataset, H5F_SCOPE_LOCAL) < 0)
@@ -892,11 +890,11 @@ test_skip_compress_write2(hid_t file)
     count[1]  = 1;
     block[0]  = CHUNK_NX;
     block[1]  = CHUNK_NY;
-    if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+    if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
         goto error;
 
     /* Read the chunk back */
-    if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) < 0)
+    if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
         goto error;
 
     /* Check that the values read are the same as the values written */
@@ -913,7 +911,7 @@ test_skip_compress_write2(hid_t file)
     }
 
     /* Query chunk storage size */
-    if ((status = H5Dget_chunk_storage_size(dataset, offset, &read_buf_size)) < 0)
+    if (H5Dget_chunk_storage_size(dataset, offset, &read_buf_size) < 0)
         goto error;
     if (read_buf_size != buf_size)
         goto error;
@@ -924,7 +922,7 @@ test_skip_compress_write2(hid_t file)
 
     /* Try reading with no buffer */
     buf_size = 0;
-    if ((status = H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, NULL, &buf_size)) < 0)
+    if (H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, NULL, &buf_size) < 0)
         goto error;
     if (buf_size != read_buf_size) {
         fprintf(stderr, "insufficient buffer size\n");
@@ -950,8 +948,7 @@ test_skip_compress_write2(hid_t file)
     /* Try reading with buffer but 0 buf_size */
     buf_size         = 0;
     read_filter_mask = 0;
-    if ((status =
-             H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size)) < 0)
+    if (H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size) < 0)
         goto error;
     if (buf_size != read_buf_size) {
         fprintf(stderr, "insufficient buffer size\n");
@@ -977,8 +974,7 @@ test_skip_compress_write2(hid_t file)
     /* Try reading with buffer but insufficient buf_size */
     buf_size         = read_buf_size - 1;
     read_filter_mask = 0;
-    if ((status =
-             H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size)) < 0)
+    if (H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size) < 0)
         goto error;
     if (buf_size != read_buf_size) {
         fprintf(stderr, "insufficient buffer size\n");
@@ -1002,8 +998,7 @@ test_skip_compress_write2(hid_t file)
     }
 
     /* Read the raw chunk back */
-    if ((status =
-             H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size)) < 0)
+    if (H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size) < 0)
         goto error;
     if (buf_size > read_buf_size) {
         fprintf(stderr, "insufficient buffer size\n");
@@ -1079,8 +1074,7 @@ test_data_conv(hid_t file)
     hsize_t       dims[2]       = {NX, NY};
     hsize_t       maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t       chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t        status;
-    int           i, j, n;
+    int           i, j;
     const hsize_t four = 4;
     hid_t         st = H5I_INVALID_HID, dt = H5I_INVALID_HID;
     hid_t         array_dt;
@@ -1115,7 +1109,7 @@ test_data_conv(hid_t file)
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
 
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
 
     /* Build hdf5 datatypes */
@@ -1152,7 +1146,7 @@ test_data_conv(hid_t file)
         goto error;
 
     /* Initialize data for one chunk */
-    for (i = n = 0; i < CHUNK_NX; i++) {
+    for (i = 0; i < CHUNK_NX; i++) {
         for (j = 0; j < CHUNK_NY; j++) {
             (direct_buf[i][j]).a    = i * j + 0;
             (direct_buf[i][j]).b    = i * j + 1;
@@ -1170,7 +1164,7 @@ test_data_conv(hid_t file)
     offset[0] = CHUNK_NX;
     offset[1] = CHUNK_NY;
 
-    if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) < 0)
+    if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) < 0)
         goto error;
 
     if (H5Fflush(dataset, H5F_SCOPE_LOCAL) < 0)
@@ -1186,7 +1180,7 @@ test_data_conv(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, read_chunk, &tmp_buf_size)) < 0)
+        if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, read_chunk, &tmp_buf_size) < 0)
             goto error;
         if (tmp_buf_size > buf_size) {
             fprintf(stderr, "insufficient buffer size\n");
@@ -1232,11 +1226,11 @@ test_data_conv(hid_t file)
     count[1]  = 1;
     block[0]  = CHUNK_NX;
     block[1]  = CHUNK_NY;
-    if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+    if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
         goto error;
 
     /* Read the chunk back. Data should be converted */
-    if ((status = H5Dread(dataset, dt, mem_space, dataspace, H5P_DEFAULT, check_chunk)) < 0)
+    if (H5Dread(dataset, dt, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
         goto error;
 
     /* Check that the values read are the same as the values written */
@@ -1312,7 +1306,6 @@ test_invalid_parameters(hid_t file)
     hid_t   cparms = H5I_INVALID_HID, dxpl = H5I_INVALID_HID;
     hsize_t dims[2]       = {NX, NY};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status;
     int     i, j, n;
 
     uint32_t filter_mask = 0;
@@ -1365,7 +1358,7 @@ test_invalid_parameters(hid_t file)
 
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) != FAIL)
+        if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1373,7 +1366,7 @@ test_invalid_parameters(hid_t file)
     /* Try to get chunk size for a contiguous dataset.  It should fail */
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dget_chunk_storage_size(dataset, offset, &chunk_nbytes)) != FAIL)
+        if (H5Dget_chunk_storage_size(dataset, offset, &chunk_nbytes) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1383,7 +1376,7 @@ test_invalid_parameters(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size)) != FAIL)
+        if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1392,13 +1385,13 @@ test_invalid_parameters(hid_t file)
         goto error;
 
     /* Create a chunked dataset with compression filter (if available) */
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
 
 #ifdef H5_HAVE_FILTER_DEFLATE
     {
         unsigned aggression = 9; /* Compression aggression setting */
-        if ((status = H5Pset_deflate(cparms, aggression)) < 0)
+        if (H5Pset_deflate(cparms, aggression) < 0)
             goto error;
     }
 #endif /* H5_HAVE_FILTER_DEFLATE */
@@ -1414,8 +1407,7 @@ test_invalid_parameters(hid_t file)
     /* Check invalid dataset ID for H5Dwrite_chunk and H5Dread_chunk2 */
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk((hid_t)H5I_INVALID_HID, dxpl, filter_mask, offset, buf_size,
-                                     direct_buf)) != FAIL)
+        if (H5Dwrite_chunk((hid_t)H5I_INVALID_HID, dxpl, filter_mask, offset, buf_size, direct_buf) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1424,8 +1416,8 @@ test_invalid_parameters(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2((hid_t)H5I_INVALID_HID, dxpl, offset, &filter_mask, direct_buf,
-                                     &tmp_buf_size)) != FAIL)
+        if (H5Dread_chunk2((hid_t)H5I_INVALID_HID, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size) !=
+            FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1433,8 +1425,8 @@ test_invalid_parameters(hid_t file)
     /* Check invalid DXPL ID for H5Dwrite_chunk and H5Dread_chunk2 */
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, (hid_t)H5I_INVALID_HID, filter_mask, offset, buf_size,
-                                     direct_buf)) != FAIL)
+        if (H5Dwrite_chunk(dataset, (hid_t)H5I_INVALID_HID, filter_mask, offset, buf_size, direct_buf) !=
+            FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1443,8 +1435,8 @@ test_invalid_parameters(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2(dataset, (hid_t)H5I_INVALID_HID, offset, &filter_mask, direct_buf,
-                                     &tmp_buf_size)) != FAIL)
+        if (H5Dread_chunk2(dataset, (hid_t)H5I_INVALID_HID, offset, &filter_mask, direct_buf,
+                           &tmp_buf_size) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1452,7 +1444,7 @@ test_invalid_parameters(hid_t file)
     /* Check invalid OFFSET for H5Dwrite_chunk and H5Dread_chunk2 */
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, NULL, buf_size, direct_buf)) != FAIL)
+        if (H5Dwrite_chunk(dataset, dxpl, filter_mask, NULL, buf_size, direct_buf) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1461,7 +1453,7 @@ test_invalid_parameters(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2(dataset, dxpl, NULL, &filter_mask, direct_buf, &tmp_buf_size)) != FAIL)
+        if (H5Dread_chunk2(dataset, dxpl, NULL, &filter_mask, direct_buf, &tmp_buf_size) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1471,7 +1463,7 @@ test_invalid_parameters(hid_t file)
     offset[1] = NY;
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) != FAIL)
+        if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1480,7 +1472,7 @@ test_invalid_parameters(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size)) != FAIL)
+        if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1490,7 +1482,7 @@ test_invalid_parameters(hid_t file)
     offset[1] = CHUNK_NY + 1;
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) != FAIL)
+        if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1499,7 +1491,7 @@ test_invalid_parameters(hid_t file)
     {
         size_t tmp_buf_size = buf_size;
 
-        if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size)) != FAIL)
+        if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1510,7 +1502,7 @@ test_invalid_parameters(hid_t file)
     buf_size  = 0;
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf)) != FAIL)
+        if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, direct_buf) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1519,7 +1511,7 @@ test_invalid_parameters(hid_t file)
     buf_size = CHUNK_NX * CHUNK_NY * sizeof(int);
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, NULL)) != FAIL)
+        if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, buf_size, NULL) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1527,14 +1519,14 @@ test_invalid_parameters(hid_t file)
     /* Check invalid buffer size pointer for H5Dread_chunk2, with and without data buffer */
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, NULL)) != FAIL)
+        if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, NULL) != FAIL)
             goto error;
     }
     H5E_END_TRY
 
     H5E_BEGIN_TRY
     {
-        if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, NULL, NULL)) != FAIL)
+        if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, NULL, NULL) != FAIL)
             goto error;
     }
     H5E_END_TRY
@@ -1593,8 +1585,7 @@ test_direct_chunk_read_no_cache(hid_t file)
     hsize_t dims[2]       = {NX, NY};
     hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status; /* status from H5 function calls */
-    int     ret;    /* deflate return status */
+    int     ret; /* deflate return status */
     int     data[NX][NY];
     int     i, j, k, l, n; /* local index variables */
 
@@ -1627,16 +1618,15 @@ test_direct_chunk_read_no_cache(hid_t file)
     /* Modify dataset creation properties, i.e. enable chunking and compression */
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
-    if ((status = H5Pset_deflate(cparms, (unsigned)aggression)) < 0)
+    if (H5Pset_deflate(cparms, (unsigned)aggression) < 0)
         goto error;
     if ((dapl = H5Pcreate(H5P_DATASET_ACCESS)) < 0)
         goto error;
 
     /* Disable chunk cache by setting number of slots to 0 */
-    if ((status = H5Pset_chunk_cache(dapl, 0, H5D_CHUNK_CACHE_NBYTES_DEFAULT, H5D_CHUNK_CACHE_W0_DEFAULT)) <
-        0)
+    if (H5Pset_chunk_cache(dapl, 0, H5D_CHUNK_CACHE_NBYTES_DEFAULT, H5D_CHUNK_CACHE_W0_DEFAULT) < 0)
         goto error;
 
     /* Create a new dataset within the file using cparms creation properties. */
@@ -1653,7 +1643,7 @@ test_direct_chunk_read_no_cache(hid_t file)
 
     /* Write the data for the dataset.
      * Data will skip chunk cache and go directly to disk. */
-    if ((status = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data)) < 0)
+    if (H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data) < 0)
         goto error;
 
     /* Allocate output (compressed) buffer */
@@ -1676,19 +1666,18 @@ test_direct_chunk_read_no_cache(hid_t file)
             block[1]  = CHUNK_NY;
 
             /* Hyperslab selection equals single chunk */
-            if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+            if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
                 goto error;
 
             /* Read the chunk back */
-            if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) <
-                0)
+            if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
                 goto error;
 
             offset[0] = (hsize_t)i * CHUNK_NX;
             offset[1] = (hsize_t)j * CHUNK_NY;
             /* Read the compressed chunk back using the direct read function. */
             tmp_buf_size = buf_size;
-            if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, outbuf, &tmp_buf_size)) < 0)
+            if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, outbuf, &tmp_buf_size) < 0)
                 goto error;
 
             /* Check if buffer wasn't big enough */
@@ -1789,8 +1778,7 @@ test_direct_chunk_read_cache(hid_t file, bool flush)
     hsize_t dims[2]       = {NX, NY};
     hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status; /* status from H5 function calls */
-    int     ret;    /* deflate return status */
+    int     ret; /* deflate return status */
     int     data[NX][NY];
     int     i, j, k, l, n; /* local index variables */
 
@@ -1829,9 +1817,9 @@ test_direct_chunk_read_cache(hid_t file, bool flush)
     /* Modify dataset creation properties, i.e. enable chunking and compression */
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
-    if ((status = H5Pset_deflate(cparms, (unsigned)aggression)) < 0)
+    if (H5Pset_deflate(cparms, (unsigned)aggression) < 0)
         goto error;
 
     /* Create a new dataset within the file using cparms creation properties. */
@@ -1849,7 +1837,7 @@ test_direct_chunk_read_cache(hid_t file, bool flush)
 
     /* Write the data for the dataset.
      * It should stay in the chunk cache. */
-    if ((status = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data)) < 0)
+    if (H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data) < 0)
         goto error;
 
     if (flush) {
@@ -1878,26 +1866,25 @@ test_direct_chunk_read_cache(hid_t file, bool flush)
             block[1]  = CHUNK_NY;
 
             /* Hyperslab selection equals single chunk */
-            if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+            if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
                 goto error;
 
             /* Read the chunk back */
-            if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) <
-                0)
+            if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
                 goto error;
 
             offset[0] = (hsize_t)i * CHUNK_NX;
             offset[1] = (hsize_t)j * CHUNK_NY;
 
             /* Query chunk storage size */
-            if ((status = H5Dget_chunk_storage_size(dataset, offset, &read_buf_size)) < 0)
+            if (H5Dget_chunk_storage_size(dataset, offset, &read_buf_size) < 0)
                 goto error;
             if (read_buf_size == 0)
                 goto error;
 
             /* Read the compressed chunk back using the direct read function. */
             tmp_buf_size = buf_size;
-            if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, outbuf, &tmp_buf_size)) < 0)
+            if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, outbuf, &tmp_buf_size) < 0)
                 goto error;
 
             /* Check if buffer wasn't big enough */
@@ -2006,7 +1993,6 @@ test_read_unfiltered_dset(hid_t file)
     hsize_t dims[2]       = {NX, NY};
     hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {CHUNK_NX, CHUNK_NY};
-    herr_t  status;
     int     data[NX][NY];
     int     i, j, k, l, n;
 
@@ -2033,7 +2019,7 @@ test_read_unfiltered_dset(hid_t file)
     /* Modify dataset creation properties, i.e. enable chunking, no compression */
     if ((cparms = H5Pcreate(H5P_DATASET_CREATE)) < 0)
         goto error;
-    if ((status = H5Pset_chunk(cparms, RANK, chunk_dims)) < 0)
+    if (H5Pset_chunk(cparms, RANK, chunk_dims) < 0)
         goto error;
 
     /* Create a new dataset within the file using cparms creation properties. */
@@ -2052,7 +2038,7 @@ test_read_unfiltered_dset(hid_t file)
     /* Write the data for the dataset.
      * It should stay in the chunk cache and will be evicted/flushed by
      * the H5Dread_chunk2 function call. */
-    if ((status = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data)) < 0)
+    if (H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, dxpl, data) < 0)
         goto error;
 
     if (H5Fflush(dataset, H5F_SCOPE_LOCAL) < 0)
@@ -2074,16 +2060,15 @@ test_read_unfiltered_dset(hid_t file)
             block[1]  = CHUNK_NY;
 
             /* Hyperslab selection equals single chunk */
-            if ((status = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block)) < 0)
+            if (H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, start, stride, count, block) < 0)
                 goto error;
 
             /* Read the chunk back */
-            if ((status = H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk)) <
-                0)
+            if (H5Dread(dataset, H5T_NATIVE_INT, mem_space, dataspace, H5P_DEFAULT, check_chunk) < 0)
                 goto error;
 
             /* Query chunk storage size */
-            if ((status = H5Dget_chunk_storage_size(dataset, offset, &read_buf_size)) < 0)
+            if (H5Dget_chunk_storage_size(dataset, offset, &read_buf_size) < 0)
                 goto error;
 
             if (read_buf_size != buf_size)
@@ -2095,7 +2080,7 @@ test_read_unfiltered_dset(hid_t file)
             memset(&direct_buf, 0, sizeof(direct_buf));
             filter_mask  = UINT_MAX;
             tmp_buf_size = buf_size;
-            if ((status = H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size)) < 0)
+            if (H5Dread_chunk2(dataset, dxpl, offset, &filter_mask, direct_buf, &tmp_buf_size) < 0)
                 goto error;
 
             /* Check if buffer wasn't big enough */

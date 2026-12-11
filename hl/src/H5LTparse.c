@@ -1,3 +1,6 @@
+#if defined (__NVCOMPILER)                                        
+#pragma diag_suppress code_is_unreachable                         
+#endif                                                            
 #if defined (__GNUC__)                                            
 #if ((__GNUC__ * 100) + __GNUC_MINOR__) >= 402                    
 #pragma GCC diagnostic ignored "-Wconversion"                     

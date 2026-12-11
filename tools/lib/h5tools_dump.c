@@ -2725,7 +2725,7 @@ h5tools_print_dataspace(h5tools_str_t *buffer, hid_t space)
     hsize_t     size[H5TOOLS_DUMP_MAX_RANK];
     hsize_t     maxsize[H5TOOLS_DUMP_MAX_RANK];
     int         ndims      = -1;
-    H5S_class_t space_type = -1;
+    H5S_class_t space_type = H5S_NO_CLASS;
     bool        past_catch = false;
     int         i;
     int         ret_value = 0;
@@ -4169,8 +4169,8 @@ h5tools_dump_reference(FILE *stream, const h5tool_format_t *info, h5tools_contex
 
     memset(&buffer, 0, sizeof(h5tools_str_t));
     for (i = 0; i < ndims; i++, datactx.cur_elmt++, elmt_counter++) {
-        H5O_type_t obj_type = -1; /* Object type */
-        H5R_type_t ref_type;      /* Reference type */
+        H5O_type_t obj_type = H5O_TYPE_UNKNOWN; /* Object type */
+        H5R_type_t ref_type;                    /* Reference type */
 
         H5TOOLS_DEBUG("reference loop:%d with curr_pos=%ld", i, curr_pos);
 

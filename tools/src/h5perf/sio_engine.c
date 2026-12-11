@@ -486,7 +486,6 @@ do_write(results *res, file_descr *fd, parameters *parms, void *buffer)
         default:
             fprintf(stderr, "Unknown IO type request (%d)\n", (int)parms->io_type);
             GOTOERROR(FAIL);
-            break;
     } /* end switch */
 
     /* create dataset */
@@ -532,7 +531,6 @@ do_write(results *res, file_descr *fd, parameters *parms, void *buffer)
             /* unknown request */
             fprintf(stderr, "Unknown IO type request (%d)\n", (int)parms->io_type);
             GOTOERROR(FAIL);
-            break;
     }
 
     /* Start "raw data" write timer */
@@ -825,7 +823,6 @@ do_read(results *res, file_descr *fd, parameters *parms, void *buffer)
             /* unknown request */
             fprintf(stderr, "Unknown IO type request (%d)\n", (int)parms->io_type);
             GOTOERROR(FAIL);
-            break;
     } /* end switch */
 
     /* create dataset */
@@ -846,7 +843,6 @@ do_read(results *res, file_descr *fd, parameters *parms, void *buffer)
             /* unknown request */
             fprintf(stderr, "Unknown IO type request (%d)\n", (int)parms->io_type);
             GOTOERROR(FAIL);
-            break;
     } /* end switch */
 
     /* Start "raw data" read timer */
@@ -1091,7 +1087,6 @@ do_fopen(parameters *param, char *fname, file_descr *fd /*out*/, int flags)
             /* unknown request */
             fprintf(stderr, "Unknown IO type request (%d)\n", (int)param->io_type);
             GOTOERROR(FAIL);
-            break;
     }
 
 done:
@@ -1233,7 +1228,6 @@ do_fclose(iotype iot, file_descr *fd /*out*/)
             /* unknown request */
             fprintf(stderr, "Unknown IO type request (%d)\n", (int)iot);
             GOTOERROR(FAIL);
-            break;
     }
 
 done:

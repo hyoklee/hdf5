@@ -549,7 +549,6 @@ trav_grp_symlinks(const char *path, const H5L_info2_t *linfo, void *udata)
             parallel_print("Error: Invalid link type\n");
             opts->err_stat = H5DIFF_ERR;
             H5TOOLS_GOTO_ERROR(FAIL, "Error: Invalid link type");
-            break;
     } /* end of switch */
 
 done:
@@ -616,7 +615,7 @@ h5diff(const char *fname1, const char *fname2, const char *objname1, const char 
      * check invalid combination of options
      *-----------------------------------------------------------------------*/
     if (!is_valid_options(opts))
-        H5TOOLS_GOTO_DONE(0);
+        H5TOOLS_GOTO_DONE(H5DIFF_NO_ERR);
 
     opts->cmn_objs = 1;             /* eliminate warning */
     opts->err_stat = H5DIFF_NO_ERR; /* initialize error status */
@@ -1058,7 +1057,7 @@ h5diff(const char *fname1, const char *fname2, const char *objname1, const char 
     H5TOOLS_DEBUG("diff_match nfound: %d - errstat:%d", nfound, opts->err_stat);
 
 done:
-    opts->err_stat = opts->err_stat | ret_value;
+    opts->err_stat = (diff_err_t)(opts->err_stat | ret_value);
 
 #ifdef H5_HAVE_PARALLEL
     if (g_Parallel)
@@ -1299,7 +1298,7 @@ done:
     free(workerTasks);
 #endif
 
-    opts->err_stat = opts->err_stat | ret_value;
+    opts->err_stat = (diff_err_t)(opts->err_stat | ret_value);
 
     free_exclude_attr_list(opts);
 
@@ -1683,7 +1682,7 @@ diff(hid_t file1_id, const char *path1, hid_t file2_id, const char *path2, diff_
     }
 
 done:
-    opts->err_stat = opts->err_stat | ret_value;
+    opts->err_stat = (diff_err_t)(opts->err_stat | ret_value);
 
     /*-----------------------------------
      * handle dangling link(s)

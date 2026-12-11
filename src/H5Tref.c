@@ -165,7 +165,7 @@ H5T__ref_set_loc(H5T_t *dt, H5VL_object_t *file, H5T_loc_t loc)
 
     assert(dt);
     /* f is NULL when loc == H5T_LOC_MEMORY */
-    assert(loc >= H5T_LOC_BADLOC && loc < H5T_LOC_MAXLOC);
+    assert((int)loc >= (int)H5T_LOC_BADLOC && loc < H5T_LOC_MAXLOC);
 
     /* Only change the location if it's different */
     if (loc == dt->shared->u.atomic.u.r.loc && file == dt->shared->u.atomic.u.r.file)

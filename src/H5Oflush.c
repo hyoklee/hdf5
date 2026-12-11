@@ -413,7 +413,6 @@ H5O_refresh_metadata_reopen(hid_t oid, hid_t apl_id, H5G_loc_t *obj_loc, H5VL_co
         default:
             HGOTO_ERROR(H5E_OHDR, H5E_BADTYPE, FAIL,
                         "not a valid file object ID (dataset, group, or datatype)");
-            break;
     } /* end switch */
 
     /* Re-register ID for the object */

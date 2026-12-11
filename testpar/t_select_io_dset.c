@@ -1328,8 +1328,9 @@ test_type_conv_sel_empty(hid_t fid, unsigned chunked, unsigned dtrans, unsigned 
 
     /* If not using selection I/O there will be no collective I/O, since type conversion is unsupported by
      * legacy collective I/O */
-    testing_check_io_mode(
-        dxpl, select ? (chunked ? H5D_MPIO_CHUNK_COLLECTIVE : H5D_MPIO_CONTIGUOUS_COLLECTIVE) : 0);
+    testing_check_io_mode(dxpl, select
+                                    ? (chunked ? H5D_MPIO_CHUNK_COLLECTIVE : H5D_MPIO_CONTIGUOUS_COLLECTIVE)
+                                    : H5D_MPIO_NO_COLLECTIVE);
 
     /* If not using selection I/O then the main process will do scalar I/O and others will do none */
     check_actual_selection_io_mode(dxpl, select ? H5D_SELECTION_IO : (MAINPROCESS ? H5D_SCALAR_IO : 0));
@@ -1673,7 +1674,7 @@ test_multi_dsets_no_bkg(hid_t fid, unsigned chunked, unsigned dtrans, unsigned s
     /* If doing type conversion or transform and not using selection I/O there will be no collective I/O,
      * since type conversion is unsupported by legacy collective I/O */
     testing_check_io_mode(dxpl, ((any_tconv || dtrans) && !select)
-                                    ? 0
+                                    ? H5D_MPIO_NO_COLLECTIVE
                                     : (chunked ? H5D_MPIO_CHUNK_COLLECTIVE : H5D_MPIO_CONTIGUOUS_COLLECTIVE));
     check_actual_selection_io_mode(dxpl, select ? H5D_SELECTION_IO : H5D_SCALAR_IO);
 
@@ -2897,8 +2898,9 @@ test_multi_dsets_conv_sel_empty(hid_t fid, unsigned chunked, unsigned dtrans, un
 
     /* If not using selection I/O there will be no collective I/O, since type conversion is unsupported by
      * legacy collective I/O */
-    testing_check_io_mode(
-        dxpl, select ? (chunked ? H5D_MPIO_CHUNK_COLLECTIVE : H5D_MPIO_CONTIGUOUS_COLLECTIVE) : 0);
+    testing_check_io_mode(dxpl, select
+                                    ? (chunked ? H5D_MPIO_CHUNK_COLLECTIVE : H5D_MPIO_CONTIGUOUS_COLLECTIVE)
+                                    : H5D_MPIO_NO_COLLECTIVE);
     check_actual_selection_io_mode(dxpl, select ? H5D_SELECTION_IO : H5D_SCALAR_IO);
 
     /* Initialize buffer indices */
@@ -3392,7 +3394,7 @@ test_multi_dsets_all(int niter, hid_t fid, unsigned chunked, unsigned select, un
 
             /* If doing type conversion and not using selection I/O there will be no collective I/O, since
              * type conversion is unsupported by legacy collective I/O */
-            testing_check_io_mode(dxpl, (any_tconv && !select) ? 0
+            testing_check_io_mode(dxpl, (any_tconv && !select) ? H5D_MPIO_NO_COLLECTIVE
                                                                : (chunked ? H5D_MPIO_CHUNK_COLLECTIVE
                                                                           : H5D_MPIO_CONTIGUOUS_COLLECTIVE));
             check_actual_selection_io_mode(dxpl, select ? H5D_SELECTION_IO : H5D_SCALAR_IO);

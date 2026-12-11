@@ -13871,7 +13871,6 @@ verify_version(hid_t dtype, H5F_libver_t low, H5F_libver_t high, unsigned *highe
         case H5T_REFERENCE:
         default:
             PUTS_ERROR("invalid datatype class for test");
-            TEST_ERROR;
     } /* end switch */
 
     return ret;
@@ -14177,7 +14176,7 @@ test_versionbounds(void)
             if (file < 0)
                 TEST_ERROR;
 
-            if (test_versionbounds_create_datatype(low, high, &dset_dtype) < 0)
+            if (test_versionbounds_create_datatype(versions[low], versions[high], &dset_dtype) < 0)
                 TEST_ERROR;
 
             /* Create dataset using the array type */

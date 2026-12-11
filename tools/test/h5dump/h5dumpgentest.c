@@ -12557,8 +12557,7 @@ gent_onion_create_delete_objects(void)
     hsize_t chunk[2]    = {4, 4};
     int     wdata[4][4];
 
-    int  fillval;
-    char onion_revfile_path[1024];
+    int fillval;
 
     /* Set up */
     if ((onion_info.backing_fapl_id = H5Pcreate(H5P_FILE_ACCESS)) < 0)
@@ -13711,7 +13710,6 @@ gent_bfloat16(void)
 
     H5Awrite(attr, H5T_NATIVE_FLOAT, aset16);
 
-error:
     free(aset16);
     free(dset16);
 
@@ -13787,7 +13785,6 @@ gent_bfloat16_be(void)
 
     H5Awrite(attr, H5T_NATIVE_FLOAT, aset16);
 
-error:
     free(aset16);
     free(dset16);
 
@@ -14805,7 +14802,6 @@ gent_float8(void)
     H5Aclose(attr);
     H5Dclose(dataset);
 
-error:
     free(aset8);
     free(dset8);
 
@@ -15037,7 +15033,6 @@ gent_float6(void)
     H5Aclose(attr);
     H5Dclose(dataset);
 
-error:
     free(aset6);
     free(dset6);
 
@@ -15202,7 +15197,6 @@ gent_float4(void)
     H5Aclose(attr);
     H5Dclose(dataset);
 
-error:
     free(aset4);
     free(dset4);
 

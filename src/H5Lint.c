@@ -1572,11 +1572,10 @@ herr_t
 H5L__move(const H5G_loc_t *src_loc, const char *src_name, const H5G_loc_t *dst_loc, const char *dst_name,
           bool copy_flag, hid_t lcpl_id)
 {
-    unsigned        dst_target_flags = H5G_TARGET_NORMAL;
-    H5T_cset_t      char_encoding    = H5F_DEFAULT_CSET; /* Character encoding for link */
-    H5P_genplist_t *lc_plist;                            /* Link creation property list */
-    H5L_trav_mv_t   udata;                               /* User data for traversal */
-    herr_t          ret_value = SUCCEED;                 /* Return value */
+    unsigned      dst_target_flags = H5G_TARGET_NORMAL;
+    H5T_cset_t    char_encoding    = H5F_DEFAULT_CSET; /* Character encoding for link */
+    H5L_trav_mv_t udata;                               /* User data for traversal */
+    herr_t        ret_value = SUCCEED;                 /* Return value */
 
     FUNC_ENTER_PACKAGE
 
@@ -1590,7 +1589,7 @@ H5L__move(const H5G_loc_t *src_loc, const char *src_name, const H5G_loc_t *dst_l
     if (lcpl_id != H5P_DEFAULT) {
         unsigned crt_intmd_group;
 
-        if (NULL == (lc_plist = (H5P_genplist_t *)H5I_object(lcpl_id)))
+        if (NULL == H5I_object(lcpl_id))
             HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a property list");
 
         /* Get intermediate group creation property */

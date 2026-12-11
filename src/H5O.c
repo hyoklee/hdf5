@@ -1885,7 +1885,6 @@ H5O__close_check_type(hid_t object_id)
         case H5I_NTYPES:
         default:
             HGOTO_DONE(false);
-            break;
     } /* end switch */
 
 done:

@@ -306,11 +306,9 @@ H5FD__ioc_thread_main(void *arg)
            (0 < H5TS_atomic_load_int(&ioc_data->sf_work_pending))) {
         MPI_Status status;
         int        flag = 0;
-        int        mpi_code;
 
         /* Probe for incoming work requests */
-        if (MPI_SUCCESS !=
-            (mpi_code = (MPI_Iprobe(MPI_ANY_SOURCE, MPI_ANY_TAG, context->sf_msg_comm, &flag, &status))))
+        if (MPI_SUCCESS != MPI_Iprobe(MPI_ANY_SOURCE, MPI_ANY_TAG, context->sf_msg_comm, &flag, &status))
             HGOTO_DONE((H5TS_thread_ret_t)FAIL);
 
         if (flag) {
@@ -321,7 +319,7 @@ H5FD__ioc_thread_main(void *arg)
             if (tag != READ_INDEP && tag != WRITE_INDEP && tag != TRUNC_OP && tag != GET_EOF_OP)
                 HGOTO_DONE((H5TS_thread_ret_t)FAIL);
 
-            if (MPI_SUCCESS != (mpi_code = MPI_Get_count(&status, MPI_BYTE, &count)))
+            if (MPI_SUCCESS != MPI_Get_count(&status, MPI_BYTE, &count))
                 HGOTO_DONE((H5TS_thread_ret_t)FAIL);
 
             if (count < 0)
@@ -334,8 +332,8 @@ H5FD__ioc_thread_main(void *arg)
              * be smaller than sizeof(sf_work_request_t)
              */
             memset(&wk_req, 0, sizeof(sf_work_request_t));
-            if (MPI_SUCCESS != (mpi_code = MPI_Recv(&wk_req, count, MPI_BYTE, source, tag,
-                                                    context->sf_msg_comm, MPI_STATUS_IGNORE)))
+            if (MPI_SUCCESS !=
+                MPI_Recv(&wk_req, count, MPI_BYTE, source, tag, context->sf_msg_comm, MPI_STATUS_IGNORE))
                 HGOTO_DONE((H5TS_thread_ret_t)FAIL);
 
             /* Dispatch work request to worker threads in thread pool */
@@ -576,7 +574,6 @@ H5FD__ioc_file_queue_write_indep(sf_work_request_t *msg, int ioc_idx, int source
     int   rcv_tag;
     int   sf_fid;
     int   data_bytes_received;
-    int   mpi_code;
     int   ret_value = 0;
 
     assert(msg);
@@ -643,11 +640,10 @@ H5FD__ioc_file_queue_write_indep(sf_work_request_t *msg, int ioc_idx, int source
 
     /* Receive data from client */
     H5_CHECK_OVERFLOW(data_size, int64_t, int);
-    if (MPI_SUCCESS !=
-        (mpi_code = MPI_Recv(recv_buf, (int)data_size, MPI_BYTE, source, rcv_tag, comm, &msg_status)))
+    if (MPI_SUCCESS != MPI_Recv(recv_buf, (int)data_size, MPI_BYTE, source, rcv_tag, comm, &msg_status))
         HGOTO_DONE(FAIL);
 
-    if (MPI_SUCCESS != (mpi_code = MPI_Get_count(&msg_status, MPI_BYTE, &data_bytes_received)))
+    if (MPI_SUCCESS != MPI_Get_count(&msg_status, MPI_BYTE, &data_bytes_received))
         HGOTO_DONE(FAIL);
 
     if (data_bytes_received != data_size)
@@ -662,7 +658,7 @@ H5FD__ioc_file_queue_write_indep(sf_work_request_t *msg, int ioc_idx, int source
 
 #ifdef H5_SUBFILING_DEBUG
     H5FD__subfiling_log(file_context_id, "[ioc(%d) %s] MPI_Recv(%ld bytes, from = %d) status = %d\n", ioc_idx,
-                        __func__, data_size, source, mpi_code);
+                        __func__, data_size, source, MPI_SUCCESS);
 #endif
 
 #endif
@@ -704,7 +700,7 @@ H5FD__ioc_file_queue_write_indep(sf_work_request_t *msg, int ioc_idx, int source
      * Send a message back to the client that the I/O call has
      * completed and it is safe to return from the write call
      */
-    if (MPI_SUCCESS != (mpi_code = MPI_Send(&rcv_tag, 1, MPI_INT, source, WRITE_DATA_DONE, comm)))
+    if (MPI_SUCCESS != MPI_Send(&rcv_tag, 1, MPI_INT, source, WRITE_DATA_DONE, comm))
         HGOTO_DONE(FAIL);
 
 done:

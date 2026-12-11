@@ -32,9 +32,6 @@
  */
 #define MICROSECOND 1000000.0F
 
-/* global variables */
-static io_time_t *timer_g; /* timer: global for stub functions     */
-
 /*
  * Function:  sub_time
  * Purpose:   Struct two time values, and return the difference, in microseconds
@@ -61,9 +58,6 @@ io_time_new(clock_type type)
 {
     io_time_t *pt = (io_time_t *)calloc(1, sizeof(struct io_time_t));
 
-    /* set global timer variable */
-    timer_g = pt;
-
     if (pt)
         pt->type = type;
     return pt;
@@ -80,8 +74,6 @@ void
 io_time_destroy(io_time_t *pt)
 {
     free(pt);
-    /* reset the global timer pointer too. */
-    timer_g = NULL;
 }
 
 #if 0

@@ -1100,11 +1100,10 @@ done:
 herr_t
 H5F__is_hdf5(const char *name, hid_t fapl_id, bool *is_hdf5)
 {
-    H5FD_t       *lf         = NULL;        /* Low-level file struct            */
-    H5F_shared_t *shared     = NULL;        /* Shared part of file              */
-    haddr_t       sig_addr   = HADDR_UNDEF; /* Address of hdf5 file signature    */
-    bool          found_hdf5 = false;       /* Found an HDF5 file */
-    herr_t        ret_value  = SUCCEED;     /* Return value                     */
+    H5FD_t *lf         = NULL;        /* Low-level file struct            */
+    haddr_t sig_addr   = HADDR_UNDEF; /* Address of hdf5 file signature    */
+    bool    found_hdf5 = false;       /* Found an HDF5 file */
+    herr_t  ret_value  = SUCCEED;     /* Return value                     */
 
     FUNC_ENTER_PACKAGE
 
@@ -1125,7 +1124,7 @@ H5F__is_hdf5(const char *name, hid_t fapl_id, bool *is_hdf5)
      * mandatory file locks (like Windows), creating a new file handle and attempting
      * to read through it will fail so we have to try this first.
      */
-    if (NULL != (shared = H5F__sfile_search(lf)))
+    if (NULL != H5F__sfile_search(lf))
         found_hdf5 = true;
     else {
         /* The file is an HDF5 file if the HDF5 file signature can be found */
@@ -4068,7 +4067,6 @@ H5F__start_swmr_write(H5F_t *f)
                 default:
                     HGOTO_ERROR(H5E_FILE, H5E_BADTYPE, FAIL,
                                 "not a valid file object ID (dataset, group, or datatype)");
-                    break;
             } /* end switch */
 
             /* Set up the id's group location */

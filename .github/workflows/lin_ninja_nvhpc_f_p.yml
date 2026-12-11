@@ -3,7 +3,10 @@ name: lin ninja nvhpc f p
 on:
   push:
     branches:
-      - develop-
+      - develop
+  pull_request:
+    branches:
+      - develop
 
 permissions: read-all
 
@@ -20,7 +23,7 @@ jobs:
           curl https://developer.download.nvidia.com/hpc-sdk/ubuntu/DEB-GPG-KEY-NVIDIA-HPC-SDK | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-hpcsdk-archive-keyring.gpg
           echo 'deb [signed-by=/usr/share/keyrings/nvidia-hpcsdk-archive-keyring.gpg] https://developer.download.nvidia.com/hpc-sdk/ubuntu/amd64 /' | sudo tee /etc/apt/sources.list.d/nvhpc.list
           sudo apt-get update -y
-          sudo apt-get install -y nvhpc-24-3
+          sudo apt-get install -y nvhpc-26-11
       - name: Get Sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,13 +33,25 @@ jobs:
           FC: nvfortran
           CC: nvc
           FCFLAGS: -fPIC
+          # GitHub-hosted runners have no real InfiniBand, but the Open MPI
+          # bundled with NVIDIA HPC-X lets UCX pick the Azure verbs device
+          # (ud_verbs/mana_0), so MPI_Init fails with "Failed to create UCP
+          # worker" / unreachable (-12). Use ob1 with tcp/shared memory instead.
+          OMPI_MCA_pml: ob1
+          OMPI_MCA_btl: self,tcp,sm
+          OMPI_MCA_mtl: ^ucx
+          UCX_TLS: tcp,self,sm
+          # UCX "unused environment variable: UCX_CUDA_IPC_ENABLE_MNNVL" warnings
+          # end up in the ph5diff output and break its comparisons.
+          UCX_WARN_UNUSED_ENV_VARS: n
+          OMPI_MCA_btl_tcp_if_exclude: lo,docker0
         run: |
           export NVHPCSDK=/opt/nvidia/hpc_sdk
-          export OMPI_CXX=/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/compilers/bin/nvc++
-          export OMPI_CC=/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/compilers/bin/nvc
-          export OMPI_FC=/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/compilers/bin/nvfortran
-          export LD_LIBRARY_PATH=/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/cuda/12.3/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/compilers/lib
-          export PATH=/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/comm_libs/openmpi4/bin:/opt/nvidia/hpc_sdk/Linux_x86_64/24.3/compilers/bin:$PATH        
+          export OMPI_CXX=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/compilers/bin/nvc++
+          export OMPI_CC=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/compilers/bin/nvc
+          export OMPI_FC=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/compilers/bin/nvfortran
+          export LD_LIBRARY_PATH=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/cuda/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/compilers/lib
+          export PATH=/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/comm_libs/mpi/bin:/opt/nvidia/hpc_sdk/Linux_x86_64/26.11/compilers/bin:$PATH        
           cmake -B build -G Ninja \
             -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=OFF \
             -DHDF5_ENABLE_PARALLEL:BOOL=ON \

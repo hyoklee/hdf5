@@ -1018,7 +1018,6 @@ H5MF__alloc_pagefs(H5F_t *f, H5FD_mem_t alloc_type, hsize_t size)
         default:
             HGOTO_ERROR(H5E_RESOURCE, H5E_CANTALLOC, HADDR_UNDEF,
                         "can't allocate file space: unrecognized type");
-            break;
     } /* end switch */
 
 done:
@@ -2220,8 +2219,7 @@ H5MF_get_freespace(H5F_t *f, hsize_t *tot_space, hsize_t *meta_size)
     H5F_mem_page_t type;                        /* Memory type for iteration */
     H5F_mem_page_t start_type;                  /* Memory type for iteration */
     H5F_mem_page_t end_type;                    /* Memory type for iteration */
-    htri_t  fs_started[H5F_MEM_PAGE_NTYPES];    /* Indicate whether the free-space manager has been started */
-    haddr_t fs_eoa[H5FD_MEM_NTYPES];            /* EAO for each free-space manager */
+    htri_t fs_started[H5F_MEM_PAGE_NTYPES];     /* Indicate whether the free-space manager has been started */
     H5AC_ring_t orig_ring   = H5AC_RING_INV;    /* Original ring value */
     H5AC_ring_t curr_ring   = H5AC_RING_INV;    /* Current ring value */
     H5AC_ring_t needed_ring = H5AC_RING_INV;    /* Ring value needed for this iteration.  */
@@ -2252,7 +2250,7 @@ H5MF_get_freespace(H5F_t *f, hsize_t *tot_space, hsize_t *meta_size)
     } /* end else */
 
     for (tt = H5FD_MEM_SUPER; tt < H5FD_MEM_NTYPES; tt++)
-        if (HADDR_UNDEF == (fs_eoa[tt] = H5F_get_eoa(f, tt)))
+        if (HADDR_UNDEF == H5F_get_eoa(f, tt))
             HGOTO_ERROR(H5E_RESOURCE, H5E_CANTGET, FAIL, "driver get_eoa request failed");
 
     if (!H5F_PAGED_AGGR(f)) {
@@ -2388,7 +2386,7 @@ H5MF_get_free_sections(H5F_t *f, H5FD_mem_t type, size_t nsects, H5F_sect_info_t
     else {
         start_type = end_type = (H5F_mem_page_t)type;
         if (H5F_PAGED_AGGR(f)) /* set to the corresponding LARGE free-space manager */
-            end_type = end_type + (H5F_mem_page_t)H5FD_MEM_NTYPES;
+            end_type = (H5F_mem_page_t)(end_type + H5FD_MEM_NTYPES);
         else
             end_type++;
     } /* end else */
@@ -2443,7 +2441,7 @@ H5MF_get_free_sections(H5F_t *f, H5FD_mem_t type, size_t nsects, H5F_sect_info_t
             if (H5MF__close_fstype(f, ty) < 0)
                 HGOTO_ERROR(H5E_RESOURCE, H5E_CANTCLOSEOBJ, FAIL, "can't close file free space");
         if ((H5F_PAGED_AGGR(f)) && (type != H5FD_MEM_DEFAULT))
-            ty = ty + (H5F_mem_page_t)H5FD_MEM_NTYPES - 2;
+            ty = (H5F_mem_page_t)(ty + H5FD_MEM_NTYPES - 2);
         ty++;
     } /* end while */
 
@@ -3404,7 +3402,7 @@ H5MF__fsm_type_is_self_referential(H5F_shared_t *f_sh, H5F_mem_page_t fsm_type)
 
     /* Sanity check */
     assert(f_sh);
-    assert(fsm_type >= H5F_MEM_PAGE_DEFAULT);
+    assert((int)fsm_type >= (int)H5F_MEM_PAGE_DEFAULT);
     assert(fsm_type < H5F_MEM_PAGE_NTYPES);
 
     H5MF__alloc_to_fs_type(f_sh, H5FD_MEM_FSPACE_HDR, (size_t)1, &sm_fshdr_fsm);

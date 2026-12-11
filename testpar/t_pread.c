@@ -46,8 +46,6 @@ fools.\n";
 static int generate_test_file(MPI_Comm comm, int mpi_rank, int group);
 static int test_parallel_read(MPI_Comm comm, int mpi_rank, int mpi_size, int group);
 
-static char *test_argv0 = NULL;
-
 /*-------------------------------------------------------------------------
  * Function:    generate_test_file
  *
@@ -1053,17 +1051,6 @@ main(int argc, char **argv)
     int      mpi_size;
     int      split_size;
     MPI_Comm group_comm = MPI_COMM_NULL;
-
-    /* I don't believe that argv[0] can ever be NULL.
-     * It should thus be safe to duplicate and save as a check
-     * for CMake testing. Note that in our CMake builds,
-     * all executables are located in the same directory.
-     * We assume (but we'll check) that the h5jam utility
-     * is in the directory as this executable.  If that
-     * isn't true, then we can use a relative path that
-     * should be valid for the environment.
-     */
-    test_argv0 = strdup(argv[0]);
 
     if ((MPI_Init(&argc, &argv)) != MPI_SUCCESS) {
         fprintf(stderr, "FATAL: Unable to initialize MPI\n");

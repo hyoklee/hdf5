@@ -285,7 +285,6 @@ smoke_check_1(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -480,7 +479,6 @@ smoke_check_2(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -674,7 +672,6 @@ smoke_check_3(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -869,7 +866,6 @@ smoke_check_4(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -1104,7 +1100,6 @@ smoke_check_5(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -1330,7 +1325,6 @@ smoke_check_6(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     if (show_progress) /* 1 */
@@ -1553,7 +1547,6 @@ smoke_check_7(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -1778,7 +1771,6 @@ smoke_check_8(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -1968,7 +1960,6 @@ smoke_check_9(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -2272,7 +2263,6 @@ smoke_check_10(int express_test, unsigned paged)
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;
@@ -2570,7 +2560,6 @@ write_permitted_check(int
             SKIPPED();
             fprintf(stdout, "    Long tests disabled.\n");
             return 0; /* <========== note return */
-            break;
     }
 
     pass = true;

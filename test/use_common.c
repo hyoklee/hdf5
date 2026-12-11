@@ -90,7 +90,6 @@ parse_option(int argc, char *const argv[], options_t *opts)
                         fprintf(stderr, "launch value(%c) should be w or r only.\n", *optarg);
                         usage(opts->progname);
                         Hgoto_error(-1);
-                        break;
                 } /* end switch (reader/writer-only mode toggle) */
                 break;
             case 'n': /* number of planes to write/read */

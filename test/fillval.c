@@ -2425,7 +2425,6 @@ static int
 test_partalloc_cases(hid_t file, hid_t dcpl, const char *dname, H5D_fill_time_t fill_time)
 {
     hid_t   fspace = H5I_INVALID_HID, dset1 = H5I_INVALID_HID, rspace = H5I_INVALID_HID;
-    herr_t  ret;
     hsize_t ds_size[2]    = {4, 4};
     hsize_t max_size[2]   = {H5S_UNLIMITED, 4};
     hsize_t chunk_size[2] = {1, 4};
@@ -2455,7 +2454,7 @@ test_partalloc_cases(hid_t file, hid_t dcpl, const char *dname, H5D_fill_time_t 
     /*
      * Write single data point to the dataset.
      */
-    if ((ret = H5Dwrite(dset1, H5T_NATIVE_INT, H5S_ALL, fspace, H5P_DEFAULT, w_values)) < 0) {
+    if (H5Dwrite(dset1, H5T_NATIVE_INT, H5S_ALL, fspace, H5P_DEFAULT, w_values) < 0) {
         goto error;
     }
 
@@ -2467,9 +2466,9 @@ test_partalloc_cases(hid_t file, hid_t dcpl, const char *dname, H5D_fill_time_t 
     start[1] = 0;
     count[0] = 1;
     count[1] = 4;
-    if ((ret = H5Sselect_hyperslab(fspace, H5S_SELECT_SET, start, NULL, count, NULL)) < 0)
+    if (H5Sselect_hyperslab(fspace, H5S_SELECT_SET, start, NULL, count, NULL) < 0)
         goto error;
-    if ((ret = H5Sselect_all(rspace)) < 0)
+    if (H5Sselect_all(rspace) < 0)
         goto error;
     if (H5Dread(dset1, H5T_NATIVE_INT, rspace, fspace, H5P_DEFAULT, &r_values) < 0)
         goto error;
@@ -2479,7 +2478,7 @@ test_partalloc_cases(hid_t file, hid_t dcpl, const char *dname, H5D_fill_time_t 
     start[1] = 0;
     count[0] = 1;
     count[1] = 4;
-    if ((ret = H5Sselect_hyperslab(fspace, H5S_SELECT_SET, start, NULL, count, NULL)) < 0)
+    if (H5Sselect_hyperslab(fspace, H5S_SELECT_SET, start, NULL, count, NULL) < 0)
         goto error;
     if (H5Dread(dset1, H5T_NATIVE_INT, rspace, fspace, H5P_DEFAULT, &f_values) < 0)
         goto error;

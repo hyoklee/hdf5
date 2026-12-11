@@ -1158,7 +1158,7 @@ done:
 htri_t
 h5tools_detect_vlen_str(hid_t tid)
 {
-    H5T_class_t tclass = -1;
+    H5T_class_t tclass = H5T_NO_CLASS;
     htri_t      ret    = false;
 
     ret = H5Tis_variable_str(tid);

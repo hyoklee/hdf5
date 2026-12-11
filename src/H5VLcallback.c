@@ -6424,7 +6424,7 @@ H5VL__introspect_get_conn_cls(void *obj, const H5VL_class_t *cls, H5VL_get_conn_
     /* Sanity check */
     assert(obj);
     assert(cls);
-    assert(lvl >= H5VL_GET_CONN_LVL_CURR && lvl <= H5VL_GET_CONN_LVL_TERM);
+    assert((int)lvl >= (int)H5VL_GET_CONN_LVL_CURR && lvl <= H5VL_GET_CONN_LVL_TERM);
     assert(conn_cls);
 
     /* Check if the corresponding VOL callback exists */

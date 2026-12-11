@@ -253,7 +253,7 @@ test_flush(void)
      **************************************************************************/
 
     /* Variables */
-    hid_t   fid, gid, gid2, gid3, sid, tid1, tid2, tid3, did, did2, did3, rid, fapl, status = 0;
+    hid_t   fid, gid, gid2, gid3, sid, tid1, tid2, tid3, did, did2, did3, rid, fapl;
     hsize_t dims[2] = {3, 5};
 
     /* Testing Message */
@@ -311,15 +311,15 @@ test_flush(void)
         TEST_ERROR;
 
     /* Create CommittedDatatype1 */
-    if ((status = H5Tcommit2(fid, "CommittedDatatype1", tid1, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Tcommit2(fid, "CommittedDatatype1", tid1, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Create CommittedDatatype2 */
-    if ((status = H5Tcommit2(gid2, "CommittedDatatype2", tid2, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Tcommit2(gid2, "CommittedDatatype2", tid2, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Create CommittedDatatype3 */
-    if ((status = H5Tcommit2(gid3, "CommittedDatatype3", tid3, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Tcommit2(gid3, "CommittedDatatype3", tid3, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* ============ */
@@ -352,7 +352,7 @@ test_flush(void)
         TEST_ERROR;
 
     /* Then, flush the root group and verify it's the only thing on disk */
-    if ((status = H5Gflush(rid)) < 0)
+    if (H5Gflush(rid) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -377,7 +377,7 @@ test_flush(void)
 
     /* Flush Group1 and Verify it is recently flushed, and nothing
      * else has changed. */
-    if ((status = H5Gflush(gid)) < 0)
+    if (H5Gflush(gid) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -402,7 +402,7 @@ test_flush(void)
 
     /* Flush Group2 and Verify it is recently flushed, and nothing
      * else has changed. */
-    if ((status = H5Gflush(gid2)) < 0)
+    if (H5Gflush(gid2) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -435,7 +435,7 @@ test_flush(void)
     TESTING("to ensure H5Dflush correctly flushes single datasets");
 
     /* Flush Dataset1 and verify it's the only thing that hits disk. */
-    if ((status = H5Dflush(did)) < 0)
+    if (H5Dflush(did) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -459,7 +459,7 @@ test_flush(void)
         TEST_ERROR;
 
     /* Flush Dataset2 and verify it's the only thing that hits disk. */
-    if ((status = H5Dflush(did2)) < 0)
+    if (H5Dflush(did2) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -492,7 +492,7 @@ test_flush(void)
     TESTING("to ensure H5Tflush correctly flushes single datatypes");
 
     /* Flush Datatype 1 and verify it's the only thing that hits disk. */
-    if ((status = H5Tflush(tid1)) < 0)
+    if (H5Tflush(tid1) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -516,7 +516,7 @@ test_flush(void)
         TEST_ERROR;
 
     /* Flush Datatype 2 and verify it's the only thing that hits disk. */
-    if ((status = H5Tflush(tid2)) < 0)
+    if (H5Tflush(tid2) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -549,7 +549,7 @@ test_flush(void)
     TESTING("to ensure H5Oflush correctly flushes single objects");
 
     /* Flush Group3 and verify it's the only thing that hits disk. */
-    if ((status = H5Oflush(gid3)) < 0)
+    if (H5Oflush(gid3) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -573,7 +573,7 @@ test_flush(void)
         TEST_ERROR;
 
     /* Flush Dataset3 and verify it's the only thing that hits disk. */
-    if ((status = H5Oflush(did3)) < 0)
+    if (H5Oflush(did3) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -597,7 +597,7 @@ test_flush(void)
         TEST_ERROR;
 
     /* Flush CommittedDatatype3 and verify it's the only thing that hits disk. */
-    if ((status = H5Oflush(tid3)) < 0)
+    if (H5Oflush(tid3) < 0)
         TEST_ERROR;
     if (run_flush_verification_process(RG, FLUSHED) != 0)
         TEST_ERROR;
@@ -720,7 +720,6 @@ test_refresh(void)
     /* Variables */
     hid_t   aid, fid, sid, tid1, did, dcpl, fapl = 0;
     hid_t   gid, gid2, gid3, tid2, tid3, did2, did3;
-    herr_t  status   = 0;
     hsize_t dims[2]  = {50, 50};
     hsize_t cdims[2] = {1, 1};
     int     fillval  = 2;
@@ -784,15 +783,15 @@ test_refresh(void)
         TEST_ERROR;
 
     /* Create CommittedDatatype1 */
-    if ((status = H5Tcommit2(fid, "CommittedDatatype1", tid1, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Tcommit2(fid, "CommittedDatatype1", tid1, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Create CommittedDatatype2 */
-    if ((status = H5Tcommit2(gid2, "CommittedDatatype2", tid2, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Tcommit2(gid2, "CommittedDatatype2", tid2, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Create CommittedDatatype3 */
-    if ((status = H5Tcommit2(gid3, "CommittedDatatype3", tid3, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Tcommit2(gid3, "CommittedDatatype3", tid3, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Flush File to Disk */
@@ -1192,7 +1191,7 @@ herr_t
 refresh_verification(const char *obj_pathname)
 {
     /* Variables */
-    hid_t             oid, fid, status = 0;
+    hid_t             oid, fid;
     H5O_info2_t       flushed_oinfo;
     H5O_info2_t       refreshed_oinfo;
     H5O_native_info_t flushed_ninfo;
@@ -1210,9 +1209,9 @@ refresh_verification(const char *obj_pathname)
         PROCESS_ERROR;
 
     /* Get Object info */
-    if ((status = H5Oget_info3(oid, &flushed_oinfo, H5O_INFO_BASIC | H5O_INFO_NUM_ATTRS)) < 0)
+    if (H5Oget_info3(oid, &flushed_oinfo, H5O_INFO_BASIC | H5O_INFO_NUM_ATTRS) < 0)
         PROCESS_ERROR;
-    if ((status = H5Oget_native_info(oid, &flushed_ninfo, H5O_NATIVE_INFO_HDR)) < 0)
+    if (H5Oget_native_info(oid, &flushed_ninfo, H5O_NATIVE_INFO_HDR) < 0)
         PROCESS_ERROR;
 
     /* Make sure there are no attributes on the object. This is just a sanity
@@ -1233,9 +1232,9 @@ refresh_verification(const char *obj_pathname)
     /* Get object info again. This will NOT reflect what's on disk, only what's
        in the cache. Thus, all values will be unchanged from above, despite
        newer information being on disk. */
-    if ((status = H5Oget_info3(oid, &refreshed_oinfo, H5O_INFO_BASIC | H5O_INFO_NUM_ATTRS)) < 0)
+    if (H5Oget_info3(oid, &refreshed_oinfo, H5O_INFO_BASIC | H5O_INFO_NUM_ATTRS) < 0)
         PROCESS_ERROR;
-    if ((status = H5Oget_native_info(oid, &refreshed_ninfo, H5O_NATIVE_INFO_HDR)) < 0)
+    if (H5Oget_native_info(oid, &refreshed_ninfo, H5O_NATIVE_INFO_HDR) < 0)
         PROCESS_ERROR;
 
     /* Verify that before doing a refresh, getting the object info returns stale
@@ -1288,9 +1287,9 @@ refresh_verification(const char *obj_pathname)
         } /* end else */
 
         /* Get object info. This should now accurately reflect the refreshed object on disk. */
-        if ((status = H5Oget_info3(oid, &refreshed_oinfo, H5O_INFO_BASIC | H5O_INFO_NUM_ATTRS)) < 0)
+        if (H5Oget_info3(oid, &refreshed_oinfo, H5O_INFO_BASIC | H5O_INFO_NUM_ATTRS) < 0)
             PROCESS_ERROR;
-        if ((status = H5Oget_native_info(oid, &refreshed_ninfo, H5O_NATIVE_INFO_HDR)) < 0)
+        if (H5Oget_native_info(oid, &refreshed_ninfo, H5O_NATIVE_INFO_HDR) < 0)
             PROCESS_ERROR;
         if (H5Otoken_cmp(oid, &flushed_oinfo.token, &refreshed_oinfo.token, &token_cmp) < 0)
             PROCESS_ERROR;

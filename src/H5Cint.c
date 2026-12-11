@@ -285,7 +285,6 @@ H5C__auto_adjust_cache_size(H5F_t *f, bool write_permitted)
                 case H5C_flash_incr__off:
                     HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL,
                                 "flash_size_increase_possible but H5C_flash_incr__off?!");
-                    break;
 
                 case H5C_flash_incr__add_space:
                     cache_ptr->flash_size_increase_threshold =
@@ -295,7 +294,6 @@ H5C__auto_adjust_cache_size(H5F_t *f, bool write_permitted)
 
                 default: /* should be unreachable */
                     HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown flash_incr_mode?!?!?");
-                    break;
             }
         }
     }
@@ -883,7 +881,6 @@ H5C__flash_increase_cache_size(H5C_t *cache_ptr, size_t old_entry_size, size_t n
             case H5C_flash_incr__off:
                 HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL,
                             "flash_size_increase_possible but H5C_flash_incr__off?!");
-                break;
 
             case H5C_flash_incr__add_space:
                 if (cache_ptr->index_size < cache_ptr->max_cache_size) {
@@ -896,7 +893,6 @@ H5C__flash_increase_cache_size(H5C_t *cache_ptr, size_t old_entry_size, size_t n
 
             default: /* should be unreachable */
                 HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown flash_incr_mode?!?!?");
-                break;
         }
 
         if (new_max_cache_size > cache_ptr->resize_ctl.max_size)
@@ -919,7 +915,6 @@ H5C__flash_increase_cache_size(H5C_t *cache_ptr, size_t old_entry_size, size_t n
             case H5C_flash_incr__off:
                 HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL,
                             "flash_size_increase_possible but H5C_flash_incr__off?!");
-                break;
 
             case H5C_flash_incr__add_space:
                 cache_ptr->flash_size_increase_threshold =
@@ -928,7 +923,6 @@ H5C__flash_increase_cache_size(H5C_t *cache_ptr, size_t old_entry_size, size_t n
 
             default: /* should be unreachable */
                 HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown flash_incr_mode?!?!?");
-                break;
         }
 
         /* note that we don't cycle the epoch markers.  We can
@@ -2215,7 +2209,6 @@ H5C__serialize_cache(H5F_t *f)
 
             default:
                 HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown ring?!?!");
-                break;
         } /* end switch */
 
         if (H5C__serialize_ring(f, ring) < 0)

@@ -878,7 +878,8 @@ typedef struct H5T_conv_hw_t {
                 HGOTO_ERROR(H5E_DATATYPE, H5E_CANTCONVERT, FAIL, "can't handle conversion exception");       \
             /* if(except_ret==H5T_CONV_HANDLED): Fall through, user handled it */                            \
         }                                                                                                    \
-        else if (*(S) < (ST)(D_MIN)) {                                                                       \
+        /* Compare as double: casting a negative D_MIN to an unsigned ST is undefined */                     \
+        else if ((double)(*(S)) < (double)(D_MIN)) {                                                         \
             /* Prepare & restore library for user callback */                                                \
             H5_BEFORE_USER_CB(FAIL)                                                                          \
                 {                                                                                            \

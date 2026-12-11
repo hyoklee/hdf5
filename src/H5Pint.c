@@ -5727,7 +5727,7 @@ H5P__new_plist_of_type(H5P_plist_type_t type)
 
     /* Sanity checks */
     HDcompile_assert(H5P_TYPE_REFERENCE_ACCESS == (H5P_TYPE_MAX_TYPE - 1));
-    assert(type >= H5P_TYPE_USER && type <= H5P_TYPE_REFERENCE_ACCESS);
+    assert((int)type >= (int)H5P_TYPE_USER && type <= H5P_TYPE_REFERENCE_ACCESS);
 
     /* Check arguments */
     if (type == H5P_TYPE_USER)

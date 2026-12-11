@@ -105,7 +105,7 @@ int
 main(int argc, char *argv[])
 {
     pid_t childpid = 0;
-    pid_t mypid, tmppid;
+    pid_t mypid;
     int   child_status;
     int   child_wait_option = 0;
     int   ret_value         = 0;
@@ -235,7 +235,7 @@ main(int argc, char *argv[])
     /* If readwrite, collect exit code of child process */
     /* ================================================ */
     if (UC_opts.launch == UC_READWRITE) {
-        if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0) {
+        if (waitpid(childpid, &child_status, child_wait_option) < 0) {
             perror("waitpid");
             Hgoto_error(1);
         }

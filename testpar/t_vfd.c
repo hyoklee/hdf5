@@ -6041,7 +6041,7 @@ test_selection_io_real(int mpi_rank, int mpi_size, H5FD_t *lf, hid_t dxpl)
         }
 
     /* Loop over memory types */
-    for (type = 1; type < H5FD_MEM_NTYPES; type++) {
+    for (type = H5FD_MEM_SUPER; type < H5FD_MEM_NTYPES; type++) {
 
         addrs[0] = H5FDalloc(lf, type, H5P_DEFAULT, (sizeof(int) * (hsize_t)sel_dim0 * (hsize_t)sel_dim1));
         addrs[1] = H5FDalloc(lf, type, H5P_DEFAULT, (sizeof(int) * (hsize_t)sel_dim0 * (hsize_t)sel_dim1));

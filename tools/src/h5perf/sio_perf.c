@@ -125,7 +125,7 @@ static struct h5_long_options l_opts[] = {{"align", require_arg, 'a'},
                                           {"extendable", no_arg, 't'},
                                           {"threshold", require_arg, 'T'},
                                           {"write-only", require_arg, 'w'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 struct options {
     long        io_types;            /* bitmask of which I/O types to test   */

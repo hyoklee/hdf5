@@ -2023,9 +2023,7 @@ test_create_dataset_creation_properties(void H5_ATTR_UNUSED *params)
     unsigned int filter_params[DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NUM_PARAMS] = {1, 2, 3};
     unsigned int filter_params_out[DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NUM_PARAMS];
     char         ud_filter_name[sizeof(DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NAME)];
-    int          nfilters            = 0;
-    H5Z_filter_t retrieved_filter_id = H5I_INVALID_HID;
-    size_t       num_filter_params   = DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NUM_PARAMS;
+    size_t       num_filter_params = DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NUM_PARAMS;
 
     TESTING_MULTIPART("dataset creation properties");
 
@@ -2811,15 +2809,15 @@ test_create_dataset_creation_properties(void H5_ATTR_UNUSED *params)
                 PART_ERROR(DCPL_user_defined_filter_test);
             }
 
-            if ((nfilters = H5Pget_nfilters(dcpl_id)) != 1) {
+            if (H5Pget_nfilters(dcpl_id) != 1) {
                 H5_FAILED();
                 printf("    retrieved incorrect number of filters from DCPL\n");
                 PART_ERROR(DCPL_user_defined_filter_test);
             }
 
-            if ((retrieved_filter_id = H5Pget_filter2(
-                     dcpl_id, 0, H5Z_FLAG_MANDATORY, &num_filter_params, filter_params_out,
-                     strlen(DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NAME), ud_filter_name, NULL)) < 0) {
+            if (H5Pget_filter2(dcpl_id, 0, H5Z_FLAG_MANDATORY, &num_filter_params, filter_params_out,
+                               strlen(DATASET_CREATION_PROPERTIES_TEST_UD_FILTER_NAME), ud_filter_name,
+                               NULL) < 0) {
                 H5_FAILED();
                 printf("    retrieved incorrect user-defined filter ID\n");
                 PART_ERROR(DCPL_user_defined_filter_test);

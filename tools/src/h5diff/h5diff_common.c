@@ -55,7 +55,7 @@ static struct h5_long_options l_opts[] = {{"compare", no_arg, 'c'},
                                           {"vfd-value-2", require_arg, '0'},
                                           {"vfd-name-2", require_arg, 'Y'},
                                           {"vfd-info-2", require_arg, 'Z'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 static H5FD_onion_fapl_info_t onion_fa_g_1 = {
     H5FD_ONION_FAPL_INFO_VERSION_CURR,

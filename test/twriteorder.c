@@ -170,7 +170,6 @@ parse_option(int argc, char *const argv[])
                         fprintf(stderr, "launch value(%c) should be w or r only.\n", *optarg);
                         usage(progname_g);
                         Hgoto_error(-1);
-                        break;
                 } /* end inner switch */
                 printf("launch = %d\n", launch_g);
                 break;
@@ -231,8 +230,7 @@ setup_parameters(int argc, char *const argv[])
 int
 create_wo_file(void)
 {
-    int               blkaddr     = 0;  /* blkaddress of next linked block */
-    h5_posix_io_ret_t bytes_wrote = -1; /* # of bytes written   */
+    int blkaddr = 0; /* blkaddress of next linked block */
 
     /* Create the data file */
     if ((write_fd_g = HDopen(DATAFILE, O_RDWR | O_TRUNC | O_CREAT, H5_POSIX_CREATE_MODE_RW)) < 0) {
@@ -241,7 +239,7 @@ create_wo_file(void)
     }
     blkaddr = 0;
     /* write it to partition 0 */
-    if ((bytes_wrote = HDwrite(write_fd_g, &blkaddr, (size_t)SIZE_BLKADDR)) != SIZE_BLKADDR) {
+    if (HDwrite(write_fd_g, &blkaddr, (size_t)SIZE_BLKADDR) != SIZE_BLKADDR) {
         printf("blkaddr write failed\n");
         return -1;
     }
@@ -253,11 +251,10 @@ create_wo_file(void)
 int
 write_wo_file(void)
 {
-    int               blkaddr;
-    int               blkaddr_old = 0;
-    int               i;
-    char              buffer[BLOCKSIZE_DFT];
-    h5_posix_io_ret_t bytes_wrote = -1; /* # of bytes written   */
+    int  blkaddr;
+    int  blkaddr_old = 0;
+    int  i;
+    char buffer[BLOCKSIZE_DFT];
 
     /* write block 1, 2, ... */
     for (i = 1; i < nlinkedblock_g; i++) {
@@ -273,7 +270,7 @@ write_wo_file(void)
 
         /* write the block */
         HDlseek(write_fd_g, (HDoff_t)blkaddr, SEEK_SET);
-        if ((bytes_wrote = HDwrite(write_fd_g, buffer, (size_t)blocksize_g)) != blocksize_g) {
+        if (HDwrite(write_fd_g, buffer, (size_t)blocksize_g) != blocksize_g) {
             printf("blkaddr write failed in partition %d\n", i);
             return -1;
         }
@@ -284,8 +281,7 @@ write_wo_file(void)
 
     /* write the last blkaddr in partition 0 */
     HDlseek(write_fd_g, 0, SEEK_SET);
-    if ((bytes_wrote = HDwrite(write_fd_g, &blkaddr_old, (size_t)sizeof(blkaddr_old))) !=
-        sizeof(blkaddr_old)) {
+    if (HDwrite(write_fd_g, &blkaddr_old, (size_t)sizeof(blkaddr_old)) != sizeof(blkaddr_old)) {
         printf("blkaddr write failed in partition %d\n", 0);
         return -1;
     }
@@ -297,10 +293,9 @@ write_wo_file(void)
 int
 read_wo_file(void)
 {
-    int               read_fd;
-    int               blkaddr    = 0;
-    h5_posix_io_ret_t bytes_read = -1; /* # of bytes actually read */
-    char              buffer[BLOCKSIZE_DFT];
+    int  read_fd;
+    int  blkaddr = 0;
+    char buffer[BLOCKSIZE_DFT];
 
     /* Open the data file */
     if ((read_fd = HDopen(DATAFILE, O_RDONLY)) < 0) {
@@ -311,7 +306,7 @@ read_wo_file(void)
     /* keep reading the initial block address until it is non-zero before proceeding. */
     while (blkaddr == 0) {
         HDlseek(read_fd, 0, SEEK_SET);
-        if ((bytes_read = HDread(read_fd, &blkaddr, (size_t)sizeof(blkaddr))) != sizeof(blkaddr)) {
+        if (HDread(read_fd, &blkaddr, (size_t)sizeof(blkaddr)) != sizeof(blkaddr)) {
             printf("blkaddr read failed in partition %d\n", 0);
             return -1;
         }
@@ -320,7 +315,7 @@ read_wo_file(void)
     /* got a non-zero blkaddr. Proceed down the linked blocks. */
     while (blkaddr != 0) {
         HDlseek(read_fd, (HDoff_t)blkaddr, SEEK_SET);
-        if ((bytes_read = HDread(read_fd, buffer, (size_t)blocksize_g)) != blocksize_g) {
+        if (HDread(read_fd, buffer, (size_t)blocksize_g) != blocksize_g) {
             printf("blkaddr read failed in partition %d\n", 0);
             return -1;
         }
@@ -346,7 +341,7 @@ main(int argc, char *argv[])
     int child_ret_value[READERS_MAX];*/
     pid_t childpid = 0;
     int   child_ret_value;
-    pid_t mypid, tmppid;
+    pid_t mypid;
     int   child_status;
     int   child_wait_option = 0;
     int   ret_value         = 0;
@@ -416,7 +411,7 @@ main(int argc, char *argv[])
     /* If readwrite, collect exit code of child process */
     /* ================================================ */
     if (launch_g == UC_READWRITE) {
-        if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0) {
+        if (waitpid(childpid, &child_status, child_wait_option) < 0) {
             perror("waitpid");
             Hgoto_error(1);
         }

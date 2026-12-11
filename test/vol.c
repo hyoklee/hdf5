@@ -868,7 +868,6 @@ test_basic_file_operation(const char *driver_name)
     htri_t      use_locking_env     = FAIL;
     htri_t      ignore_disabled_env = FAIL;
     char        filename[1024];
-    ssize_t     obj_count;
     hid_t       obj_id_list[1];
     hsize_t     file_size;
     unsigned    intent;
@@ -917,16 +916,16 @@ test_basic_file_operation(const char *driver_name)
     if ((fid = H5Fcreate(filename, H5F_ACC_TRUNC, H5P_DEFAULT, fapl_id)) < 0)
         TEST_ERROR;
 
-    if ((obj_count = H5Fget_obj_count(fid, H5F_OBJ_FILE)) < 0)
+    if (H5Fget_obj_count(fid, H5F_OBJ_FILE) < 0)
         TEST_ERROR;
-    if ((obj_count = H5Fget_obj_count(fid, H5F_OBJ_ALL)) < 0)
+    if (H5Fget_obj_count(fid, H5F_OBJ_ALL) < 0)
         TEST_ERROR;
-    if ((obj_count = H5Fget_obj_count((hid_t)H5F_OBJ_ALL, H5F_OBJ_DATASET)) < 0)
+    if (H5Fget_obj_count((hid_t)H5F_OBJ_ALL, H5F_OBJ_DATASET) < 0)
         TEST_ERROR;
 
-    if ((obj_count = H5Fget_obj_ids(fid, H5F_OBJ_ALL, 2, obj_id_list)) < 0)
+    if (H5Fget_obj_ids(fid, H5F_OBJ_ALL, 2, obj_id_list) < 0)
         TEST_ERROR;
-    if ((obj_count = H5Fget_obj_ids((hid_t)H5F_OBJ_ALL, H5F_OBJ_DATASET, 2, obj_id_list)) < 0)
+    if (H5Fget_obj_ids((hid_t)H5F_OBJ_ALL, H5F_OBJ_DATASET, 2, obj_id_list) < 0)
         TEST_ERROR;
 
     /* Can't compare VFD properties for several VFDs */
@@ -1161,8 +1160,6 @@ test_basic_dataset_operation(void)
     hsize_t curr_dims = 0;
     hsize_t max_dims  = H5S_UNLIMITED;
 
-    hsize_t            storage_size;
-    haddr_t            offset;
     H5D_space_status_t status;
 
     bool driver_is_parallel;
@@ -1261,14 +1258,14 @@ test_basic_dataset_operation(void)
 
     /* H5Dget_storage_size */
     /* XXX: This is a terrible API call that can't truly indicate failure */
-    if (0 == (storage_size = H5Dget_storage_size(did)))
+    if (0 == H5Dget_storage_size(did))
         TEST_ERROR;
 
     /* H5Dget_offset */
     /* XXX: Another bad API call that can't flag error values. Also, this
      *      returns HADDR_UNDEF for chunked datasets, which is bizarre.
      */
-    if (HADDR_UNDEF != (offset = H5Dget_offset(did)))
+    if (HADDR_UNDEF != H5Dget_offset(did))
         TEST_ERROR;
 
     if (H5Dread(did, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, out_buf) < 0)

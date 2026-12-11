@@ -1041,7 +1041,6 @@ H5FD__subfiling_init_app_topology(int64_t sf_context_id, H5FD_subfiling_params_t
         case ioc_selection_options:
         default:
             HGOTO_ERROR(H5E_VFL, H5E_BADVALUE, FAIL, "invalid IOC selection strategy");
-            break;
     }
 
     /*
@@ -1683,7 +1682,6 @@ H5FD__subfiling_identify_ioc_ranks(int64_t sf_context_id, sf_topology_t *app_top
         case ioc_selection_options:
         default:
             HGOTO_ERROR(H5E_VFL, H5E_BADVALUE, FAIL, "invalid IOC selection strategy");
-            break;
     }
 
 done:

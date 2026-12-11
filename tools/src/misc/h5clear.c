@@ -44,10 +44,10 @@ static hsize_t increment          = DEFAULT_INCREMENT;
  * Command-line options: only publicize long options
  */
 static const char            *s_opts   = "hVsmzi*";
-static struct h5_long_options l_opts[] = {
-    {"help", no_arg, 'h'},  {"version", no_arg, 'V'},  {"status", no_arg, 's'},
-    {"image", no_arg, 'm'}, {"filesize", no_arg, 'z'}, {"increment", optional_arg, 'i'},
-    {NULL, 0, '\0'}};
+static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},     {"version", no_arg, 'V'},
+                                          {"status", no_arg, 's'},   {"image", no_arg, 'm'},
+                                          {"filesize", no_arg, 'z'}, {"increment", optional_arg, 'i'},
+                                          {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function:    usage

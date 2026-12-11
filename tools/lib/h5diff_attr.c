@@ -558,7 +558,7 @@ diff_attr_data(hid_t attr1_id, hid_t attr2_id, const char *name1, const char *na
         H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "H5Tclose second attribute mtype failed");
 
 done:
-    opts->err_stat = opts->err_stat | ret_value;
+    opts->err_stat = (diff_err_t)(opts->err_stat | ret_value);
 
     H5E_BEGIN_TRY
     {
@@ -664,7 +664,7 @@ done:
     opts->print_header = attr_opts.print_header;
     opts->contents     = attr_opts.contents;
     opts->not_cmp      = attr_opts.not_cmp;
-    opts->err_stat     = attr_opts.err_stat | ret_value;
+    opts->err_stat     = (diff_err_t)(attr_opts.err_stat | ret_value);
 
     H5E_BEGIN_TRY
     {

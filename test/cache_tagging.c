@@ -3166,8 +3166,7 @@ check_dataset_size_retrieval(void)
     hsize_t dims1[2]   = {DIMS, DIMS};                   /* dimensions */
     hsize_t maxdims[2] = {H5S_UNLIMITED, H5S_UNLIMITED}; /* dimensions */
     int     i, j, k = 0;                                 /* iterators */
-    int    *data  = NULL;                                /* data buffer */
-    hsize_t dsize = 0;
+    int    *data = NULL;                                 /* data buffer */
 
     /* Testing Macro */
     TESTING("tag application during dataset storage size retrieval");
@@ -3247,7 +3246,7 @@ check_dataset_size_retrieval(void)
     /* Get storage size of dataset in Root Group */
     /* ========================================= */
 
-    if ((dsize = H5Dget_storage_size(did)) == 0)
+    if (H5Dget_storage_size(did) == 0)
         TEST_ERROR;
 
         /* =================================== */

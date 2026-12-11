@@ -152,7 +152,6 @@ H5T_debug(const H5T_t *dt, FILE *stream)
     switch (dt->shared->type) {
         case H5T_NO_CLASS:
             HGOTO_ERROR(H5E_DATATYPE, H5E_BADTYPE, FAIL, "no class");
-            break;
 
         case H5T_INTEGER:
             s1 = "int";
@@ -264,7 +263,6 @@ H5T_debug(const H5T_t *dt, FILE *stream)
         switch (dt->shared->u.atomic.order) {
             case H5T_ORDER_ERROR:
                 HGOTO_ERROR(H5E_DATATYPE, H5E_BADTYPE, FAIL, "order error");
-                break;
 
             case H5T_ORDER_BE:
                 s1 = "BE";
@@ -298,13 +296,11 @@ H5T_debug(const H5T_t *dt, FILE *stream)
         switch (dt->shared->type) {
             case H5T_NO_CLASS:
                 HGOTO_ERROR(H5E_DATATYPE, H5E_BADTYPE, FAIL, "no class");
-                break;
 
             case H5T_INTEGER:
                 switch (dt->shared->u.atomic.u.i.sign) {
                     case H5T_SGN_ERROR:
                         HGOTO_ERROR(H5E_DATATYPE, H5E_BADTYPE, FAIL, "sign error");
-                        break;
 
                     case H5T_SGN_NONE:
                         s1 = "unsigned";
@@ -328,7 +324,6 @@ H5T_debug(const H5T_t *dt, FILE *stream)
                 switch (dt->shared->u.atomic.u.f.norm) {
                     case H5T_NORM_ERROR:
                         HGOTO_ERROR(H5E_DATATYPE, H5E_BADTYPE, FAIL, "norm error");
-                        break;
 
                     case H5T_NORM_IMPLIED:
                         s1 = "implied";
@@ -394,7 +389,6 @@ H5T_debug(const H5T_t *dt, FILE *stream)
         switch (dt->shared->u.vlen.loc) {
             case H5T_LOC_BADLOC:
                 HGOTO_ERROR(H5E_DATATYPE, H5E_BADTYPE, FAIL, "invalid datatype location");
-                break;
 
             case H5T_LOC_MEMORY:
                 fprintf(stream, ", loc=memory");

@@ -469,7 +469,6 @@ H5O_copy_expand_ref(H5F_t *file_src, const H5T_t *dt_src, void *buf_src, size_t 
         case H5R_MAXTYPE:
         default:
             HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "invalid reference type");
-            break;
     } /* end switch */
 
 done:

@@ -75,7 +75,7 @@ static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},
                                           {"min-buffer-size", require_arg, 'b'},
                                           {"prefix", require_arg, 'p'},
                                           {"random-test", no_arg, 'r'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 /*
  * Function:    error

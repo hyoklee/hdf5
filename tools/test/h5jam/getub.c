@@ -22,7 +22,7 @@ static char *nbytes = NULL;
 
 static const char            *s_opts   = "c:";                     /* add more later ? */
 static struct h5_long_options l_opts[] = {{"c", require_arg, 'c'}, /* input file */
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function:    usage

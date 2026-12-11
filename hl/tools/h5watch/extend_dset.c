@@ -79,7 +79,6 @@ extend_dset_two(const char *file, char *dname, int action1, int action2)
     unsigned i;           /* local index variable                             */
     hsize_t  ext_dims[2]; /* new dimension sizes after extension              */
     hsize_t  cur_dims[2]; /* current dimension sizes                          */
-    size_t   dtype_size;  /* size of the dataset's datatype                   */
     unsigned num_elmts;   /* number of elements in the dataset                */
     int     *ibuf = NULL; /* buffer for storing retrieved elements (integer)  */
     set_t   *cbuf = NULL; /* buffer for storing retrieved elements (compound) */
@@ -115,7 +114,7 @@ extend_dset_two(const char *file, char *dname, int action1, int action2)
         goto error;
 
     /* Get the size of the dataset's datatype */
-    if ((dtype_size = H5LDget_dset_type_size(did, NULL)) == 0)
+    if (H5LDget_dset_type_size(did, NULL) == 0)
         goto error;
 
     /* Get the dataset's data type */
@@ -234,7 +233,6 @@ extend_dset_one(const char *file, char *dname, int action)
     hsize_t ext_dims[1]; /* new dimension sizes after extension              */
     hsize_t offset[1];   /* starting offsets of appended data                */
     hsize_t count[1];    /* dimension sizes of appended data                 */
-    size_t  dtype_size;  /* size of the dataset's datatype                   */
     int    *ibuf = NULL; /* buffer for storing retrieved elements (integer)  */
     set_t  *cbuf = NULL; /* buffer for storing retrieved elements (compound) */
 
@@ -263,7 +261,7 @@ extend_dset_one(const char *file, char *dname, int action)
         goto error;
 
     /* Get size of the dataset's datatype */
-    if ((dtype_size = H5LDget_dset_type_size(did, NULL)) == 0)
+    if (H5LDget_dset_type_size(did, NULL) == 0)
         goto error;
 
     /* Get dataset's datatype */

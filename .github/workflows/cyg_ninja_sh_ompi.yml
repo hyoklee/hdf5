@@ -2,7 +2,7 @@ name: cyg ninja -sh sz zl ompi pl
 
 on:
   push:
-    branches: develop-
+    branches: develop
   pull_request:
 
 permissions: read-all

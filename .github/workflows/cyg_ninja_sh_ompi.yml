@@ -20,7 +20,7 @@ jobs:
       - name: set
         uses: cygwin/cygwin-install-action@cbd7f4df4203f563b16dee7511c809e08742504a # master
         with:
-          packages: cmake gcc-fortran libaec-devel libevent-devel libhwloc-devel libopenmpi-devel ninja openmpi  perl zlib-devel
+          packages: cmake gcc-fortran gcc-g++ libaec-devel libevent-devel libhwloc-devel libopenmpi-devel ninja openmpi  perl zlib-devel
       - name: test
         run: |
           export PATH=/usr/bin:$PATH

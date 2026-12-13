@@ -616,6 +616,21 @@ endif ()
 set (H5_ENABLE_STATIC_LIB NO)
 set (H5_ENABLE_SHARED_LIB NO)
 
+# Filter plugins are loaded at run time and link to the shared HDF5 library.
+# A static tool that loads one ends up with two copies of the library in one
+# process, and the IDs it passes to the plugin are not valid in the plugin's
+# copy. So plugin support needs the shared library and shared tools.
+if (HDF5_ENABLE_PLUGIN_SUPPORT)
+  if (NOT BUILD_SHARED_LIBS)
+    message (WARNING "Filter plugin support requires shared libraries. Building shared libraries.")
+    set (BUILD_SHARED_LIBS ON CACHE BOOL "Build Shared Libraries" FORCE)
+  endif ()
+  if (HDF5_BUILD_STATIC_TOOLS)
+    message (WARNING "Filter plugin support requires shared tools. Building shared tools.")
+    set (HDF5_BUILD_STATIC_TOOLS OFF CACHE BOOL "Build Static Tools NOT Shared Tools" FORCE)
+  endif ()
+endif ()
+
 # only shared libraries/tools is true if user forces static OFF
 if (NOT BUILD_STATIC_LIBS)
   set (HDF5_ONLY_SHARED_LIBS ON CACHE BOOL "Only Build Shared Libraries" FORCE)

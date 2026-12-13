@@ -3718,7 +3718,6 @@ H5S__hyper_get_version_enc_size(H5S_t *space, hsize_t block_count, uint32_t *ver
 
         default:
             HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown hyperslab selection version");
-            break;
     }
 
 done:
@@ -4094,7 +4093,6 @@ H5S__hyper_serialize(H5S_t *space, uint8_t **p)
                 default:
                     HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL,
                                 "unknown offset info size for hyperslab");
-                    break;
             } /* end switch */
         }     /* end if */
         else {
@@ -4197,7 +4195,6 @@ H5S__hyper_serialize(H5S_t *space, uint8_t **p)
 
             default:
                 HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown offset info size for hyperslab");
-                break;
         } /* end switch */
 
         if (version == H5S_HYPER_VERSION_1) {
@@ -4423,7 +4420,6 @@ H5S__hyper_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
 
             default:
                 HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown offset info size for hyperslab");
-                break;
         } /* end switch */
 
         /* Select the hyperslab to the current selection */
@@ -4465,7 +4461,6 @@ H5S__hyper_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
 
             default:
                 HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown offset info size for hyperslab");
-                break;
         } /* end switch */
 
         /* Set the count & stride for all blocks */
@@ -4511,7 +4506,6 @@ H5S__hyper_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
                 default:
                     HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL,
                                 "unknown offset info size for hyperslab");
-                    break;
             } /* end switch */
 
             /* Change the ending points into blocks */

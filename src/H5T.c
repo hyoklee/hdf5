@@ -1128,6 +1128,8 @@ H5T__init_package(void)
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a datatype object");
     if (NULL == (native_ldouble = (H5T_t *)H5I_object(H5T_NATIVE_LDOUBLE_g)))
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a datatype object");
+    /* Not used in configurations where no long double conversions are registered (e.g., NVHPC) */
+    (void)native_ldouble;
 #ifdef H5_HAVE_COMPLEX_NUMBERS
     if (NULL == (native_float_complex = (H5T_t *)H5I_object(H5T_NATIVE_FLOAT_COMPLEX_g)))
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a datatype object");
@@ -3022,10 +3024,8 @@ H5T_detect_class(const H5T_t *dt, H5T_class_t cls, bool from_api)
         case H5T_VLEN:
         case H5T_ENUM:
             HGOTO_DONE(H5T_detect_class(dt->shared->parent, cls, from_api));
-            break;
         case H5T_COMPLEX:
             HGOTO_DONE(H5T_detect_class(dt->shared->parent, cls, from_api));
-            break;
         case H5T_NO_CLASS:
         case H5T_INTEGER:
         case H5T_FLOAT:
@@ -5447,8 +5447,10 @@ H5T_cmp(const H5T_t *dt1, const H5T_t *dt2, bool superset)
                    dt1->shared->u.vlen.type < H5T_VLEN_MAXTYPE);
             assert(dt2->shared->u.vlen.type > H5T_VLEN_BADTYPE &&
                    dt2->shared->u.vlen.type < H5T_VLEN_MAXTYPE);
-            assert(dt1->shared->u.vlen.loc >= H5T_LOC_BADLOC && dt1->shared->u.vlen.loc < H5T_LOC_MAXLOC);
-            assert(dt2->shared->u.vlen.loc >= H5T_LOC_BADLOC && dt2->shared->u.vlen.loc < H5T_LOC_MAXLOC);
+            assert((int)dt1->shared->u.vlen.loc >= (int)H5T_LOC_BADLOC &&
+                   dt1->shared->u.vlen.loc < H5T_LOC_MAXLOC);
+            assert((int)dt2->shared->u.vlen.loc >= (int)H5T_LOC_BADLOC &&
+                   dt2->shared->u.vlen.loc < H5T_LOC_MAXLOC);
 
             /* Arbitrarily sort sequence VL datatypes before string VL datatypes */
             if (dt1->shared->u.vlen.type == H5T_VLEN_SEQUENCE &&
@@ -6969,7 +6971,7 @@ H5T_set_loc(H5T_t *dt, H5VL_object_t *file, H5T_loc_t loc)
     FUNC_ENTER_NOAPI(FAIL)
 
     assert(dt);
-    assert(loc >= H5T_LOC_BADLOC && loc < H5T_LOC_MAXLOC);
+    assert((int)loc >= (int)H5T_LOC_BADLOC && loc < H5T_LOC_MAXLOC);
 
     /* Datatypes can't change in size if the force_conv flag is not set */
     if (dt->shared->force_conv) {
@@ -7183,7 +7185,6 @@ H5T__detect_vlen_ref(const H5T_t *dt)
         case H5T_VLEN:
         case H5T_ENUM:
             HGOTO_DONE(H5T__detect_vlen_ref(dt->shared->parent));
-            break;
 
         case H5T_NO_CLASS:
         case H5T_INTEGER:

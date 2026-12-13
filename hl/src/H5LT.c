@@ -3402,13 +3402,12 @@ out:
 htri_t
 H5LTpath_valid(hid_t loc_id, const char *path, bool check_object_valid)
 {
-    char      *tmp_path = NULL; /* Temporary copy of the path */
-    char      *curr_name;       /* Pointer to current component of path name */
-    char      *delimit;         /* Pointer to path delimiter during traversal */
-    H5I_type_t obj_type;
-    htri_t     link_exists, obj_exists;
-    size_t     path_length;
-    htri_t     ret_value;
+    char  *tmp_path = NULL; /* Temporary copy of the path */
+    char  *curr_name;       /* Pointer to current component of path name */
+    char  *delimit;         /* Pointer to path delimiter during traversal */
+    htri_t link_exists, obj_exists;
+    size_t path_length;
+    htri_t ret_value;
 
     /* Initialize */
     ret_value = false;
@@ -3420,7 +3419,7 @@ H5LTpath_valid(hid_t loc_id, const char *path, bool check_object_valid)
     }
 
     /* Find the type of loc_id */
-    if ((obj_type = H5Iget_type(loc_id)) == H5I_BADID) {
+    if (H5Iget_type(loc_id) == H5I_BADID) {
         ret_value = FAIL;
         goto done;
     }

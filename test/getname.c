@@ -99,7 +99,6 @@ test_main(hid_t file_id, hid_t fapl)
     H5O_info2_t oinfo;      /* Object info structs */
     hid_t       dtype;      /* Object identifier for testing */
     hid_t       dtype_anon; /* Object identifier for testing anonymous */
-    ssize_t     size;       /* Size returned by H5Iget_name */
 
     /* Initialize the file names */
     h5_fixname(FILENAME[1], fapl, filename1, sizeof filename1);
@@ -3074,7 +3073,7 @@ test_main(hid_t file_id, hid_t fapl)
     /* Test H5Iget_name with created datatype, should fail because not committed */
     H5E_BEGIN_TRY
     {
-        if ((size = H5Iget_name(dtype, NULL, 0)) >= 0)
+        if (H5Iget_name(dtype, NULL, 0) >= 0)
             TEST_ERROR;
     }
     H5E_END_TRY
@@ -3083,7 +3082,7 @@ test_main(hid_t file_id, hid_t fapl)
         TEST_ERROR;
 
     /* Test H5Iget_name with anonymously created datatype, should pass because committed */
-    if ((size = H5Iget_name(dtype, NULL, 0)) != 0)
+    if (H5Iget_name(dtype, NULL, 0) != 0)
         TEST_ERROR;
 
     /* Create a link to the object */
@@ -3097,7 +3096,7 @@ test_main(hid_t file_id, hid_t fapl)
         TEST_ERROR;
 
     /* Test H5Iget_name with anonymously created datatype, should pass because committed */
-    if ((size = H5Iget_name(dtype_anon, NULL, 0)) != 0)
+    if (H5Iget_name(dtype_anon, NULL, 0) != 0)
         TEST_ERROR;
 
     /* Store the address of the datatype for later use */
@@ -3123,7 +3122,7 @@ test_main(hid_t file_id, hid_t fapl)
     if ((dtype_anon = H5Oopen_by_token(file2_id, oinfo.token)) < 0)
         TEST_ERROR;
 
-    if ((size = H5Iget_name(dtype_anon, NULL, 0)) != 0)
+    if (H5Iget_name(dtype_anon, NULL, 0) != 0)
         TEST_ERROR;
 
     if (H5Tclose(dtype_anon) < 0)

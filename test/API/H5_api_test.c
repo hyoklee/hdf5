@@ -93,7 +93,7 @@ static int H5_api_test_enabled[] = {H5_API_TESTS};
 static enum H5_api_test_type
 H5_api_test_name_to_type(const char *test_name)
 {
-    enum H5_api_test_type i = 0;
+    enum H5_api_test_type i = H5_API_TEST_NULL;
 
     while (strcmp(H5_api_test_name[i], test_name) && i != H5_API_TEST_MAX)
         i++;

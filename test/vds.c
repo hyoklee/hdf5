@@ -370,7 +370,7 @@ test_api_get_ex_dcpl(test_api_config_t config, hid_t fapl, hid_t dcpl, hid_t *ex
     H5O_native_info_t  ninfo;                  /* Object info struct */
     htri_t             tri_ret;
 
-    assert((config >= TEST_API_BASIC) && (config < TEST_API_NTESTS));
+    assert(config < TEST_API_NTESTS);
     assert(fapl >= 0);
     assert(dcpl >= 0);
     assert(ex_dcpl);

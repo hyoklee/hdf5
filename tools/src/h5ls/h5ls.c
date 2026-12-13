@@ -2797,8 +2797,8 @@ main(int argc, char *argv[])
     hid_t              fapl_id         = H5P_DEFAULT;
     bool               custom_vol_fapl = false;
     bool               custom_vfd_fapl = false;
-    h5tools_vol_info_t vol_info        = {0};
-    h5tools_vfd_info_t vfd_info        = {0};
+    h5tools_vol_info_t vol_info;
+    h5tools_vfd_info_t vfd_info;
 #ifdef H5_HAVE_ROS3_VFD
     H5FD_ros3_fapl_ext_t *ros3_fa = NULL;
 #endif

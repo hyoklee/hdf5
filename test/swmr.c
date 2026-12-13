@@ -2481,10 +2481,8 @@ test_start_swmr_write_concur(hid_t in_fapl, bool new_format)
     hid_t fid = H5I_INVALID_HID, fid1 = H5I_INVALID_HID, fid2 = H5I_INVALID_HID; /* File IDs */
     hid_t fapl;                    /* File access property list */
     pid_t childpid = 0;            /* Child process ID */
-    pid_t tmppid;                  /* Child process ID returned by waitpid */
     int   child_status;            /* Status passed to waitpid */
     int   child_wait_option = 0;   /* Options passed to waitpid */
-    int   child_exit_val;          /* Exit status of the child */
     char  filename[NAME_BUF_SIZE]; /* File name */
 
     hid_t   did = H5I_INVALID_HID, did1 = H5I_INVALID_HID, did2 = H5I_INVALID_HID, did3 = H5I_INVALID_HID;
@@ -2615,12 +2613,12 @@ test_start_swmr_write_concur(hid_t in_fapl, bool new_format)
         TEST_ERROR;
 
     /* Wait for child process to complete */
-    if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0)
+    if (waitpid(childpid, &child_status, child_wait_option) < 0)
         TEST_ERROR;
 
     /* Check exit status of child process */
     if (WIFEXITED(child_status)) {
-        if ((child_exit_val = WEXITSTATUS(child_status)) != 0)
+        if (WEXITSTATUS(child_status) != 0)
             TEST_ERROR;
     }
     else /* child process terminated abnormally */
@@ -2808,12 +2806,12 @@ test_start_swmr_write_concur(hid_t in_fapl, bool new_format)
         TEST_ERROR;
 
     /* Wait for child process to complete */
-    if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0)
+    if (waitpid(childpid, &child_status, child_wait_option) < 0)
         TEST_ERROR;
 
     /* Check exit status of child process */
     if (WIFEXITED(child_status)) {
-        if ((child_exit_val = WEXITSTATUS(child_status)) != 0)
+        if (WEXITSTATUS(child_status) != 0)
             TEST_ERROR;
     }
     else /* Child process terminated abnormally */
@@ -2885,12 +2883,12 @@ test_start_swmr_write_concur(hid_t in_fapl, bool new_format)
         TEST_ERROR;
 
     /* Wait for child process to complete */
-    if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0)
+    if (waitpid(childpid, &child_status, child_wait_option) < 0)
         TEST_ERROR;
 
     /* Check exit status of child process */
     if (WIFEXITED(child_status)) {
-        if ((child_exit_val = WEXITSTATUS(child_status)) != 0)
+        if (WEXITSTATUS(child_status) != 0)
             TEST_ERROR;
     }
     else /* Child process terminated abnormally */
@@ -2965,12 +2963,12 @@ test_start_swmr_write_concur(hid_t in_fapl, bool new_format)
         TEST_ERROR;
 
     /* Wait for child process to complete */
-    if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0)
+    if (waitpid(childpid, &child_status, child_wait_option) < 0)
         TEST_ERROR;
 
     /* Check exit status of child process */
     if (WIFEXITED(child_status)) {
-        if ((child_exit_val = WEXITSTATUS(child_status)) != 0)
+        if (WEXITSTATUS(child_status) != 0)
             TEST_ERROR;
     }
     else /* Child process terminated abnormally */
@@ -3045,12 +3043,12 @@ test_start_swmr_write_concur(hid_t in_fapl, bool new_format)
         TEST_ERROR;
 
     /* Wait for child process to complete */
-    if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0)
+    if (waitpid(childpid, &child_status, child_wait_option) < 0)
         TEST_ERROR;
 
     /* Check exit status of child process */
     if (WIFEXITED(child_status)) {
-        if ((child_exit_val = WEXITSTATUS(child_status)) != 0)
+        if (WEXITSTATUS(child_status) != 0)
             TEST_ERROR;
     }
     else /* Child process terminated abnormally */
@@ -7697,10 +7695,8 @@ test_refresh_concur(hid_t in_fapl, bool new_format)
     hid_t fid = H5I_INVALID_HID;   /* File ID */
     hid_t fapl;                    /* File access property list */
     pid_t childpid = 0;            /* Child process ID */
-    pid_t tmppid;                  /* Child process ID returned by waitpid */
     int   child_status;            /* Status passed to waitpid */
     int   child_wait_option = 0;   /* Options passed to waitpid */
-    int   child_exit_val;          /* Exit status of the child */
     char  filename[NAME_BUF_SIZE]; /* File name */
 
     hid_t   did           = H5I_INVALID_HID;
@@ -7949,12 +7945,12 @@ test_refresh_concur(hid_t in_fapl, bool new_format)
         TEST_ERROR;
 
     /* Wait for child process to complete */
-    if ((tmppid = waitpid(childpid, &child_status, child_wait_option)) < 0)
+    if (waitpid(childpid, &child_status, child_wait_option) < 0)
         TEST_ERROR;
 
     /* Check exit status of child process */
     if (WIFEXITED(child_status)) {
-        if ((child_exit_val = WEXITSTATUS(child_status)) != 0)
+        if (WEXITSTATUS(child_status) != 0)
             TEST_ERROR;
     }
     else /* Child process terminated abnormally */

@@ -120,8 +120,8 @@ size_t page_cache = 0;
 static bool use_custom_vol_g = false;
 static bool use_custom_vfd_g = false;
 
-static h5tools_vol_info_t vol_info_g = {0};
-static h5tools_vfd_info_t vfd_info_g = {0};
+static h5tools_vol_info_t vol_info_g;
+static h5tools_vfd_info_t vfd_info_g;
 
 #ifdef H5_HAVE_ROS3_VFD
 static H5FD_ros3_fapl_ext_t *ros3_fa_g = NULL;
@@ -184,7 +184,7 @@ static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},
                                           {"vfd-value", require_arg, '4'},
                                           {"vfd-name", require_arg, '5'},
                                           {"vfd-info", require_arg, '6'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function:    leave
@@ -868,13 +868,11 @@ parse_command_line(int argc, const char *const *argv, struct handler_t **hand_re
                 usage(h5tools_getprogname());
                 h5tools_setstatus(EXIT_SUCCESS);
                 goto done;
-                break;
 
             case 'V':
                 print_version(h5tools_getprogname());
                 h5tools_setstatus(EXIT_SUCCESS);
                 goto done;
-                break;
 
             case 'E':
                 if (H5_optarg != NULL)
@@ -1000,12 +998,12 @@ parse_command_line(int argc, const char *const *argv, struct handler_t **hand_re
             case 'y':
 #ifdef H5_HAVE_ROS3_VFD
                 snprintf(ros3_fa_g->ep_url, H5FD_ROS3_MAX_ENDPOINT_URL_LEN + 1, "%s", H5_optarg);
+                break;
 #else
                 error_msg(
                     "Read-Only S3 VFD is not available unless enabled when HDF5 is configured and built.\n");
                 goto error;
 #endif
-                break;
 
             case 'w':
 #ifdef H5_HAVE_ROS3_VFD
@@ -1016,12 +1014,12 @@ parse_command_line(int argc, const char *const *argv, struct handler_t **hand_re
                 }
 
                 vfd_info_g.info = ros3_fa_g;
+                break;
 #else
                 error_msg(
                     "Read-Only S3 VFD is not available unless enabled when HDF5 is configured and built.\n");
                 goto error;
 #endif
-                break;
 
             case 'H':
 #ifdef H5_HAVE_LIBHDFS
@@ -1032,11 +1030,11 @@ parse_command_line(int argc, const char *const *argv, struct handler_t **hand_re
                 }
 
                 vfd_info_g.info = hdfs_fa_g;
+                break;
 #else
                 error_msg("HDFS VFD is not available unless enabled when HDF5 is configured and built.\n");
                 goto error;
 #endif
-                break;
 
             case 'K':
                 page_cache = strtoul(H5_optarg, NULL, 0);
@@ -1871,7 +1869,7 @@ main(int argc, char *argv[])
 
         if (H5Pget_file_space_strategy(fcpl, &iter.fs_strategy, &iter.fs_persist, &iter.fs_threshold) < 0)
             warn_msg("Unable to retrieve file space information\n");
-        assert(iter.fs_strategy >= 0 && iter.fs_strategy < H5F_FSPACE_STRATEGY_NTYPES);
+        assert((int)iter.fs_strategy >= 0 && iter.fs_strategy < H5F_FSPACE_STRATEGY_NTYPES);
 
         if (H5Pget_file_space_page_size(fcpl, &iter.fsp_size) < 0)
             warn_msg("Unable to retrieve file space page size\n");

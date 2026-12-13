@@ -384,7 +384,6 @@ H5O__layout_decode(H5F_t *f, H5O_t H5_ATTR_UNUSED *open_oh, unsigned H5_ATTR_UNU
                         case H5D_CHUNK_IDX_BTREE:
                             HGOTO_ERROR(H5E_OHDR, H5E_BADVALUE, NULL,
                                         "v1 B-tree index type should never be in a v4 layout message");
-                            break;
 
                         case H5D_CHUNK_IDX_NONE: /* Implicit Index */
                             mesg->storage.u.chunk.ops = H5D_COPS_NONE;
@@ -702,7 +701,6 @@ H5O__layout_encode(H5F_t *f, bool H5_ATTR_UNUSED disable_shared, size_t H5_ATTR_
                     case H5D_CHUNK_IDX_BTREE:
                         HGOTO_ERROR(H5E_OHDR, H5E_BADVALUE, FAIL,
                                     "v1 B-tree index type should never be in a v4 layout message");
-                        break;
 
                     case H5D_CHUNK_IDX_NONE: /* Implicit */
                         break;

@@ -515,8 +515,7 @@ main(int argc, char *argv[])
         {"help", no_arg, 'h'},     {"all", no_arg, 'a'},      {"h5copy", no_arg, 'c'},
         {"h5diff", no_arg, 'd'},   {"h5dump", no_arg, 'u'},   {"h5fc", no_arg, 'f'},
         {"h5jam", no_arg, 'j'},    {"h5repack", no_arg, 'r'}, {"h5stat", no_arg, 's'},
-        {"h5repart", no_arg, 'p'}, {"h5ls", no_arg, 'l'},     {NULL, 0, 0}};
-    int  i;
+        {"h5repart", no_arg, 'p'}, {"h5ls", no_arg, 'l'},     {NULL, no_arg, 0}};
     int  opt;
     bool run_all      = false;
     bool run_h5copy   = false;

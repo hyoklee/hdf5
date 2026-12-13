@@ -1094,8 +1094,8 @@ h5tools_str_sprint(h5tools_str_t *str, const h5tool_format_t *info, hid_t contai
                     h5tools_str_append(str, "NULL");
                 else {
                     if (H5Tequal(type, H5T_STD_REF)) {
-                        H5O_type_t obj_type = -1; /* Object type */
-                        H5R_type_t ref_type;      /* Reference type */
+                        H5O_type_t obj_type = H5O_TYPE_UNKNOWN; /* Object type */
+                        H5R_type_t ref_type;                    /* Reference type */
                         H5R_ref_t *ref_vp = (H5R_ref_t *)vp;
 
                         H5TOOLS_DEBUG("H5T_REFERENCE:H5T_STD_REF");

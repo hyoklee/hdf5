@@ -86,7 +86,9 @@ static hid_t generate_random_datatype_integer(H5T_class_t parent_class, bool is_
 static hid_t generate_random_datatype_float(H5T_class_t parent_class, bool is_compact);
 static hid_t generate_random_datatype_string(H5T_class_t parent_class, bool is_compact);
 static hid_t generate_random_datatype_compound(H5T_class_t parent_class, bool is_compact);
+#if 0 /* Reference datatypes are temporarily disabled */
 static hid_t generate_random_datatype_reference(H5T_class_t parent_class, bool is_compact);
+#endif
 static hid_t generate_random_datatype_enum(H5T_class_t parent_class, bool is_compact);
 static hid_t generate_random_datatype_array(H5T_class_t parent_class, bool is_compact);
 static hid_t generate_random_datatype_complex(H5T_class_t parent_class, bool is_compact);
@@ -119,18 +121,15 @@ roll_datatype:
         case H5T_TIME:
             /* Time datatype is unsupported, try again */
             goto roll_datatype;
-            break;
         case H5T_STRING:
             gen_func = generate_random_datatype_string;
             break;
         case H5T_BITFIELD:
             /* Bitfield datatype is unsupported, try again */
             goto roll_datatype;
-            break;
         case H5T_OPAQUE:
             /* Opaque datatype is unsupported, try again */
             goto roll_datatype;
-            break;
         case H5T_COMPOUND:
             /* Currently only allows arrays of integer, float or string. Pick another type if we
              * are creating an array of something other than these. Also don't allow recursion
@@ -144,6 +143,7 @@ roll_datatype:
             /* Temporarily disable generation of reference datatypes */
             goto roll_datatype;
 
+#if 0 /* Reference datatypes are temporarily disabled */
             /* Currently only allows arrays of integer, float or string. Pick another type if we
              * are creating an array of something other than these. */
             if (H5T_ARRAY == parent_class)
@@ -151,6 +151,7 @@ roll_datatype:
 
             gen_func = generate_random_datatype_reference;
             break;
+#endif
         case H5T_ENUM:
             /* Currently doesn't currently support ARRAY of ENUM, so try another type
              * if this happens. */
@@ -162,7 +163,6 @@ roll_datatype:
         case H5T_VLEN:
             /* Variable-length datatypes are unsupported, try again */
             goto roll_datatype;
-            break;
         case H5T_ARRAY:
             /* Currently doesn't currently support ARRAY of ARRAY, so try another type
              * if this happens. Also check for too much recursion. */
@@ -177,7 +177,6 @@ roll_datatype:
         default:
             printf("    invalid datatype class\n");
             goto done;
-            break;
     }
 
     if ((datatype = (gen_func)(parent_class, is_compact)) < 0) {
@@ -489,6 +488,7 @@ done:
     return ret_value;
 }
 
+#if 0 /* Reference datatypes are temporarily disabled */
 static hid_t
 generate_random_datatype_reference(H5T_class_t H5_ATTR_UNUSED parent_class, bool H5_ATTR_UNUSED is_compact)
 {
@@ -523,6 +523,7 @@ done:
 
     return ret_value;
 }
+#endif
 
 static hid_t
 generate_random_datatype_enum(H5T_class_t H5_ATTR_UNUSED parent_class, bool H5_ATTR_UNUSED is_compact)

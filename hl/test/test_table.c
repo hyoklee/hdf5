@@ -1560,15 +1560,17 @@ test_table(hid_t fid, int do_write)
     HL_TESTING2("field name length boundaries");
 
     {
-        hid_t   fid_boundary = H5I_INVALID_HID;
-        hid_t   boundary_field_types[BOUNDARY_NFIELDS];
-        size_t  boundary_field_offsets[BOUNDARY_NFIELDS];
-        char  **boundary_names_out = NULL;
-        size_t  boundary_sizes_out[BOUNDARY_NFIELDS];
-        size_t  boundary_offset_out[BOUNDARY_NFIELDS];
-        size_t  boundary_size_out;
-        hsize_t boundary_nfields;
-        hsize_t boundary_nrecords;
+        hid_t       fid_boundary = H5I_INVALID_HID;
+        hid_t       boundary_field_types[BOUNDARY_NFIELDS];
+        size_t      boundary_field_offsets[BOUNDARY_NFIELDS];
+        char      **boundary_names_out = NULL;
+        size_t      boundary_sizes_out[BOUNDARY_NFIELDS];
+        size_t      boundary_offset_out[BOUNDARY_NFIELDS];
+        size_t      boundary_size_out;
+        hsize_t     boundary_nfields;
+        hsize_t     boundary_nrecords;
+        const char *boundary_field_names[BOUNDARY_NFIELDS];
+        int         boundary_data[BOUNDARY_NRECORDS][BOUNDARY_NFIELDS] = {{1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}};
         /* one below max name length: no truncation */
         char *field_below_max = (char *)malloc(HLTB_MAX_FIELD_LEN - 1);
         /* exactly max name length: fits at boundary, no truncation */
@@ -1590,8 +1592,11 @@ test_table(hid_t fid, int do_write)
         memset(field_far_over, 'D', BOUNDARY_OVERLONG_LEN);
         field_far_over[BOUNDARY_OVERLONG_LEN] = '\0';
 
-        const char *boundary_field_names[BOUNDARY_NFIELDS] = {field_below_max, field_at_max, field_over_max,
-                                                              field_far_over, BOUNDARY_SHORT_NAME};
+        boundary_field_names[0] = field_below_max;
+        boundary_field_names[1] = field_at_max;
+        boundary_field_names[2] = field_over_max;
+        boundary_field_names[3] = field_far_over;
+        boundary_field_names[4] = BOUNDARY_SHORT_NAME;
 
         if ((fid_boundary = H5Fcreate(BOUNDARY_FILE, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT)) < 0)
             goto boundary_out;
@@ -1600,8 +1605,6 @@ test_table(hid_t fid, int do_write)
             boundary_field_types[i]   = H5T_NATIVE_INT;
             boundary_field_offsets[i] = i * sizeof(int);
         }
-
-        int boundary_data[BOUNDARY_NRECORDS][BOUNDARY_NFIELDS] = {{1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}};
 
         if (H5TBmake_table("Boundary Test", fid_boundary, "boundary_table", BOUNDARY_NFIELDS,
                            BOUNDARY_NRECORDS, BOUNDARY_NFIELDS * sizeof(int), boundary_field_names,

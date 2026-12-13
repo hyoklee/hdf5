@@ -291,7 +291,6 @@ H5Z__calc_parms_array(const H5T_t *type, size_t *cd_values_actual_nparms)
         default:
             /* Badness */
             HGOTO_ERROR(H5E_PLINE, H5E_BADTYPE, FAIL, "nbit received bad datatype");
-            break;
     } /* end switch */
 
 done:
@@ -386,7 +385,6 @@ H5Z__calc_parms_compound(const H5T_t *type, size_t *cd_values_actual_nparms)
             default:
                 /* Badness */
                 HGOTO_ERROR(H5E_PLINE, H5E_BADTYPE, FAIL, "nbit received bad datatype");
-                break;
         } /* end switch */
 
         /* Close member datatype */
@@ -617,7 +615,6 @@ H5Z__set_parms_array(const H5T_t *type, unsigned *cd_values_index, unsigned cd_v
         default:
             /* Badness */
             HGOTO_ERROR(H5E_PLINE, H5E_BADTYPE, FAIL, "nbit received bad datatype");
-            break;
     } /* end switch */
 
 done:
@@ -756,7 +753,6 @@ H5Z__set_parms_compound(const H5T_t *type, unsigned *cd_values_index, unsigned c
             default:
                 /* Badness */
                 HGOTO_ERROR(H5E_PLINE, H5E_BADTYPE, FAIL, "nbit was passed bad datatype");
-                break;
         } /* end switch */
 
         /* Close member datatype */
@@ -848,7 +844,6 @@ H5Z__set_local_nbit(hid_t dcpl_id, hid_t type_id, hid_t space_id)
         default:
             /* Badness */
             HGOTO_ERROR(H5E_PLINE, H5E_BADTYPE, FAIL, "nbit received bad datatype");
-            break;
     } /* end switch */
 
     /* Check if the number of parameters exceed what cd_values[] can store */
@@ -921,7 +916,6 @@ H5Z__set_local_nbit(hid_t dcpl_id, hid_t type_id, hid_t space_id)
         default:
             /* Badness */
             HGOTO_ERROR(H5E_PLINE, H5E_BADTYPE, FAIL, "nbit received bad datatype");
-            break;
     } /* end switch */
 
     /* Check if calculation of parameters matches with setting of parameters */

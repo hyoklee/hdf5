@@ -703,7 +703,6 @@ H5C_flush_cache(H5F_t *f, unsigned flags)
 
                     default:
                         HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown ring?!?!");
-                        break;
                 } /* end switch */
             }     /* end if */
 
@@ -982,7 +981,6 @@ H5C_set_cache_auto_resize_config(H5C_t *cache_ptr, H5C_auto_size_ctl_t *config_p
 
             default: /* should be unreachable */
                 HGOTO_ERROR(H5E_CACHE, H5E_SYSTEM, FAIL, "Unknown flash_incr_mode?!?!?");
-                break;
         } /* end switch */
     }     /* end if */
 
@@ -1267,7 +1265,6 @@ H5C_validate_resize_config(H5C_auto_size_ctl_t *config_ptr, unsigned int tests)
 
             default:
                 HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "Invalid flash_incr_mode");
-                break;
         } /* end switch */
     }     /* H5C_RESIZE_CFG__VALIDATE_INCREMENT */
 

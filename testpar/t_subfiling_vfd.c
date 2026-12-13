@@ -128,6 +128,8 @@ static test_func tests[] = {
     test_subfiling_vector_io_extension,
     test_subfiling_h5fuse,
     test_subfiling_file_mapping_api,
+    test_zlib,
+    test_zlib_r,
 };
 
 /* ---------------------------------------------------------------------------
@@ -301,6 +303,8 @@ validate_file_with_h5fuse(const char *config_filename, char **subfile_names, siz
     char  *h5fuse_cmd = NULL;
     char   subfile_list[2048];
     int    system_ret;
+    int    skip_validation = 0;
+    FILE  *h5fuse_script;
     hid_t  fused_file_id = H5I_INVALID_HID;
     herr_t ret_value     = SUCCEED;
 
@@ -316,8 +320,6 @@ validate_file_with_h5fuse(const char *config_filename, char **subfile_names, siz
     }
 
     /* Check if h5fuse script exists - similar to test_subfiling_h5fuse() */
-    int   skip_validation = 0;
-    FILE *h5fuse_script;
     h5fuse_script = fopen("./h5fuse", "r");
     if (h5fuse_script)
         fclose(h5fuse_script);
@@ -2263,7 +2265,8 @@ test_selection_strategies(void)
     tmp_filename = malloc(PATH_MAX);
     VRFY(tmp_filename, "malloc succeeded");
 
-    for (H5FD_subfiling_ioc_select_t strategy = 0; strategy < ioc_selection_options; strategy++) {
+    for (H5FD_subfiling_ioc_select_t strategy = SELECT_IOC_ONE_PER_NODE; strategy < ioc_selection_options;
+         strategy++) {
         /* Skip 1 IOC per node strategy since we assume it's
          * the default strategy tested in this file. Skip
          * "with config" strategy since it isn't supported.

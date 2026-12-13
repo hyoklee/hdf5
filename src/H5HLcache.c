@@ -868,7 +868,6 @@ H5HL__cache_datablock_notify(H5C_notify_action_t action, void *_thing)
 
         default:
             HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "unknown action from metadata cache");
-            break;
     }
 
 done:

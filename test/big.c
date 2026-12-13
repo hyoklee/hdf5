@@ -347,12 +347,10 @@ writer(char *filename, hid_t fapl, fsizes_t testsize, int wrt_n, dset_layout_t l
             /* what to do?? */
             fprintf(stdout, "Unexpected file size of NO_FILE\n");
             goto error;
-            break;
 
         default:
             fprintf(stdout, "Unexpected file size(%d)\n", testsize);
             goto error;
-            break;
     }
 
     /* Initialize other arrays */

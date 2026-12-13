@@ -221,7 +221,6 @@ test(fill_t fill_style, const double splits[], bool verbose, bool use_rdcc)
                 /* unknown request */
                 fprintf(stderr, "Unknown fill style\n");
                 goto error;
-                break;
         }
 
         /* Write the chunk */
@@ -278,7 +277,6 @@ test(fill_t fill_style, const double splits[], bool verbose, bool use_rdcc)
                 /* unknown request */
                 fprintf(stderr, "Unknown fill style\n");
                 goto error;
-                break;
         }
 
         memset(&sb, 0, sizeof(h5_stat_t));

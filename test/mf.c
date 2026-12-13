@@ -6933,16 +6933,16 @@ error:
 static unsigned
 test_mf_fs_persist(const char *driver_name, hid_t fapl, bool new_format)
 {
-    hid_t       file  = H5I_INVALID_HID;                  /* File ID */
-    hid_t       fcpl  = H5I_INVALID_HID;                  /* File creation property list ID */
-    hid_t       fapl2 = H5I_INVALID_HID;                  /* File access property list ID */
-    char        filename[FILENAME_LEN];                   /* Filename to use */
-    H5F_t      *f = NULL;                                 /* Internal file object pointer */
-    H5FD_mem_t  type;                                     /* File allocation type */
-    H5FD_mem_t  tt;                                       /* File allocation type */
-    H5FS_stat_t fs_stat;                                  /* Information for free-space manager */
-    haddr_t     addr1, addr2, addr3, addr4, addr5, addr6; /* File address for H5FD_MEM_SUPER */
-    haddr_t     tmp_addr;                                 /* Temporary variable for address */
+    hid_t       file  = H5I_INVALID_HID; /* File ID */
+    hid_t       fcpl  = H5I_INVALID_HID; /* File creation property list ID */
+    hid_t       fapl2 = H5I_INVALID_HID; /* File access property list ID */
+    char        filename[FILENAME_LEN];  /* Filename to use */
+    H5F_t      *f = NULL;                /* Internal file object pointer */
+    H5FD_mem_t  type;                    /* File allocation type */
+    H5FD_mem_t  tt;                      /* File allocation type */
+    H5FS_stat_t fs_stat;                 /* Information for free-space manager */
+    haddr_t     addr1, addr3, addr5;     /* File address for H5FD_MEM_SUPER */
+    haddr_t     tmp_addr;                /* Temporary variable for address */
 
     if (new_format)
         TESTING("File's free-space is persistent with new library format");
@@ -6988,15 +6988,15 @@ test_mf_fs_persist(const char *driver_name, hid_t fapl, bool new_format)
         type = H5FD_MEM_SUPER;
         if (HADDR_UNDEF == (addr1 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE1)))
             FAIL_STACK_ERROR;
-        if (HADDR_UNDEF == (addr2 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE2)))
+        if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE2))
             FAIL_STACK_ERROR;
         if (HADDR_UNDEF == (addr3 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE3)))
             FAIL_STACK_ERROR;
-        if (HADDR_UNDEF == (addr4 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE4)))
+        if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE4))
             FAIL_STACK_ERROR;
         if (HADDR_UNDEF == (addr5 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE5)))
             FAIL_STACK_ERROR;
-        if (HADDR_UNDEF == (addr6 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE6)))
+        if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE6))
             FAIL_STACK_ERROR;
 
         /* Put block #1, #3, #5 to H5FD_MEM_SUPER free-space manager */
@@ -7108,15 +7108,14 @@ error:
 static unsigned
 test_mf_fs_gone(const char *driver_name, hid_t fapl, bool new_format)
 {
-    hid_t       file  = H5I_INVALID_HID;    /* File ID */
-    hid_t       fcpl  = H5I_INVALID_HID;    /* File creation property list */
-    hid_t       fapl2 = H5I_INVALID_HID;    /* File access property list */
-    char        filename[FILENAME_LEN];     /* Filename to use */
-    H5F_t      *f = NULL;                   /* Internal file object pointer */
-    H5FD_mem_t  type;                       /* File allocation type */
-    H5FS_stat_t fs_stat;                    /* Information for free-space manager */
-    haddr_t     addr1, addr2, addr3, addr4; /* File address for H5FD_MEM_SUPER */
-    haddr_t     addrx;
+    hid_t       file  = H5I_INVALID_HID; /* File ID */
+    hid_t       fcpl  = H5I_INVALID_HID; /* File creation property list */
+    hid_t       fapl2 = H5I_INVALID_HID; /* File access property list */
+    char        filename[FILENAME_LEN];  /* Filename to use */
+    H5F_t      *f = NULL;                /* Internal file object pointer */
+    H5FD_mem_t  type;                    /* File allocation type */
+    H5FS_stat_t fs_stat;                 /* Information for free-space manager */
+    haddr_t     addr1, addr3, addr4;     /* File address for H5FD_MEM_SUPER */
     H5FD_mem_t  fs_type;
     bool        contig_addr_vfd;
 
@@ -7166,7 +7165,7 @@ test_mf_fs_gone(const char *driver_name, hid_t fapl, bool new_format)
         type = H5FD_MEM_SUPER;
         if (HADDR_UNDEF == (addr1 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE1)))
             FAIL_STACK_ERROR;
-        if (HADDR_UNDEF == (addr2 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE2)))
+        if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE2))
             FAIL_STACK_ERROR;
         if (HADDR_UNDEF == (addr3 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE3)))
             FAIL_STACK_ERROR;
@@ -7242,7 +7241,7 @@ test_mf_fs_gone(const char *driver_name, hid_t fapl, bool new_format)
                 FAIL_STACK_ERROR;
         }
         else {
-            if (HADDR_UNDEF == (addrx = H5MF_alloc(f, type, (hsize_t)3)))
+            if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)3))
                 FAIL_STACK_ERROR;
         }
 
@@ -7298,17 +7297,17 @@ error:
 static unsigned
 test_mf_strat_thres_persist(const char *driver_name, hid_t fapl, bool new_format)
 {
-    hid_t                 file  = H5I_INVALID_HID;                  /* File ID */
-    hid_t                 fcpl  = H5I_INVALID_HID;                  /* File creation property list template */
-    hid_t                 fapl2 = H5I_INVALID_HID;                  /* File access property list template */
-    char                  filename[FILENAME_LEN];                   /* Filename to use */
-    H5F_t                *f = NULL;                                 /* Internal file object pointer */
-    H5FD_mem_t            type;                                     /* File allocation type */
-    H5FD_mem_t            tt;                                       /* File allocation type */
-    haddr_t               addr1, addr2, addr3, addr4, addr5, addr6; /* File address for H5FD_MEM_SUPER */
-    H5F_fspace_strategy_t fs_type;                                  /* File space handling strategy */
-    hsize_t               fs_threshold;                             /* Free-space section threshold */
-    unsigned              fs_persist;                               /* To persist free-space or not */
+    hid_t                 file  = H5I_INVALID_HID; /* File ID */
+    hid_t                 fcpl  = H5I_INVALID_HID; /* File creation property list template */
+    hid_t                 fapl2 = H5I_INVALID_HID; /* File access property list template */
+    char                  filename[FILENAME_LEN];  /* Filename to use */
+    H5F_t                *f = NULL;                /* Internal file object pointer */
+    H5FD_mem_t            type;                    /* File allocation type */
+    H5FD_mem_t            tt;                      /* File allocation type */
+    haddr_t               addr1, addr3, addr5;     /* File address for H5FD_MEM_SUPER */
+    H5F_fspace_strategy_t fs_type;                 /* File space handling strategy */
+    hsize_t               fs_threshold;            /* Free-space section threshold */
+    unsigned              fs_persist;              /* To persist free-space or not */
     bool                  contig_addr_vfd;
 
     if (new_format)
@@ -7361,15 +7360,15 @@ test_mf_strat_thres_persist(const char *driver_name, hid_t fapl, bool new_format
                 type = H5FD_MEM_SUPER;
                 if (HADDR_UNDEF == (addr1 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE1)))
                     FAIL_STACK_ERROR;
-                if (HADDR_UNDEF == (addr2 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE2)))
+                if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE2))
                     FAIL_STACK_ERROR;
                 if (HADDR_UNDEF == (addr3 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE3)))
                     FAIL_STACK_ERROR;
-                if (HADDR_UNDEF == (addr4 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE4)))
+                if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE4))
                     FAIL_STACK_ERROR;
                 if (HADDR_UNDEF == (addr5 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE5)))
                     FAIL_STACK_ERROR;
-                if (HADDR_UNDEF == (addr6 = H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE6)))
+                if (HADDR_UNDEF == H5MF_alloc(f, type, (hsize_t)TBLOCK_SIZE6))
                     FAIL_STACK_ERROR;
 
                 /* Put block #1, #3, #5 to H5FD_MEM_SUPER free-space manager */
@@ -9195,7 +9194,6 @@ main(void)
             case TEST_NTESTS:
             default:
                 TEST_ERROR;
-                break;
         } /* end switch */
 
         nerrors += test_mf_align_eoa(driver_name, fapl, new_fapl);

@@ -75,7 +75,7 @@ static struct h5_long_options l_opts[] = {{"alignment", require_arg, 'a'},
                                           {"dst-vfd-value", require_arg, '0'},
                                           {"dst-vfd-name", require_arg, 'Y'},
                                           {"dst-vfd-info", require_arg, 'Z'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 static H5FD_onion_fapl_info_t onion_fa_in_g = {
     H5FD_ONION_FAPL_INFO_VERSION_CURR,
@@ -633,7 +633,7 @@ parse_command_line(int argc, const char *const *argv, pack_opt_t *options)
                     ret_value = -1;
                     goto done;
                 }
-                options->low_bound     = bound;
+                options->low_bound     = (H5F_libver_t)bound;
                 options->low_bound_set = true;
                 break;
 
@@ -645,7 +645,7 @@ parse_command_line(int argc, const char *const *argv, pack_opt_t *options)
                     ret_value = -1;
                     goto done;
                 }
-                options->high_bound = bound;
+                options->high_bound = (H5F_libver_t)bound;
                 break;
 
             case 'X':

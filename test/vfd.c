@@ -5112,7 +5112,7 @@ test_selection_io(const char *vfd_name)
         TEST_ERROR;
 
     /* Loop over memory types */
-    for (type = 1; type < H5FD_MEM_NTYPES; type++) {
+    for (type = H5FD_MEM_SUPER; type < H5FD_MEM_NTYPES; type++) {
         /* Allocate space for I/O */
         addrs[0] = H5FDalloc(lf, type, H5P_DEFAULT, (hsize_t)(sizeof(int) * SEL_IO_DIM0 * SEL_IO_DIM1));
         addrs[1] = H5FDalloc(lf, type, H5P_DEFAULT, (hsize_t)(sizeof(int) * SEL_IO_DIM0 * SEL_IO_DIM1));

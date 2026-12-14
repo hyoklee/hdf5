@@ -41,7 +41,6 @@ main(void)
     hsize_t         dimsr[1] = {2};
     int             rank     = 2;
     int             rankr    = 1;
-    herr_t          status;
     hdset_reg_ref_t ref[2];
     hdset_reg_ref_t ref_out[2];
     int             data[2][9]     = {{1, 1, 2, 3, 3, 4, 5, 5, 6}, {1, 2, 2, 3, 4, 4, 5, 6, 6}};
@@ -74,8 +73,8 @@ main(void)
     /*
      * Write data to the dataset.
      */
-    status = H5Dwrite(dsetv_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
-    status = H5Dclose(dsetv_id);
+    H5Dwrite(dsetv_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
+    H5Dclose(dsetv_id);
 
     /*
      * Dataset with references.
@@ -90,28 +89,28 @@ main(void)
     start[1] = 3;
     count[0] = 2;
     count[1] = 3;
-    status   = H5Sselect_hyperslab(space_id, H5S_SELECT_SET, start, NULL, count, NULL);
-    status   = H5Rcreate(&ref[0], file_id, dsetnamev, H5R_DATASET_REGION, space_id);
+    H5Sselect_hyperslab(space_id, H5S_SELECT_SET, start, NULL, count, NULL);
+    H5Rcreate(&ref[0], file_id, dsetnamev, H5R_DATASET_REGION, space_id);
 
     /*
      * Create a reference to elements selection.
      */
-    status = H5Sselect_none(space_id);
-    status = H5Sselect_elements(space_id, H5S_SELECT_SET, num_points, (const hsize_t *)coord);
-    status = H5Rcreate(&ref[1], file_id, dsetnamev, H5R_DATASET_REGION, space_id);
+    H5Sselect_none(space_id);
+    H5Sselect_elements(space_id, H5S_SELECT_SET, num_points, (const hsize_t *)coord);
+    H5Rcreate(&ref[1], file_id, dsetnamev, H5R_DATASET_REGION, space_id);
 
     /*
      * Write dataset with the references.
      */
-    status = H5Dwrite(dsetr_id, H5T_STD_REF_DSETREG, H5S_ALL, H5S_ALL, H5P_DEFAULT, ref);
+    H5Dwrite(dsetr_id, H5T_STD_REF_DSETREG, H5S_ALL, H5S_ALL, H5P_DEFAULT, ref);
 
     /*
      * Close all objects.
      */
-    status = H5Sclose(space_id);
-    status = H5Sclose(spacer_id);
-    status = H5Dclose(dsetr_id);
-    status = H5Fclose(file_id);
+    H5Sclose(space_id);
+    H5Sclose(spacer_id);
+    H5Dclose(dsetr_id);
+    H5Fclose(file_id);
 
     /*
      * Reopen the file to read selections back.
@@ -124,7 +123,7 @@ main(void)
      */
     dsetr_id = H5Dopen2(file_id, dsetnamer, H5P_DEFAULT);
 
-    status = H5Dread(dsetr_id, H5T_STD_REF_DSETREG, H5S_ALL, H5S_ALL, H5P_DEFAULT, ref_out);
+    H5Dread(dsetr_id, H5T_STD_REF_DSETREG, H5S_ALL, H5S_ALL, H5P_DEFAULT, ref_out);
 
     /*
      * Dereference the first reference.
@@ -151,7 +150,7 @@ main(void)
      * Read and display hyperslab selection from the dataset.
      */
 
-    status = H5Dread(dsetv_id, H5T_NATIVE_INT, H5S_ALL, space_id, H5P_DEFAULT, data_out);
+    H5Dread(dsetv_id, H5T_NATIVE_INT, H5S_ALL, space_id, H5P_DEFAULT, data_out);
     printf("Selected hyperslab: ");
     for (i = 0; i <= 1; i++) {
         printf("\n");
@@ -163,8 +162,8 @@ main(void)
     /*
      * Close dataspace and the dataset.
      */
-    status = H5Sclose(space_id);
-    status = H5Dclose(dsetv_id);
+    H5Sclose(space_id);
+    H5Dclose(dsetv_id);
 
     /*
      * Initialize data_out array again to get point selection.
@@ -183,7 +182,7 @@ main(void)
      * Read selected data from the dataset.
      */
 
-    status = H5Dread(dsetv_id, H5T_NATIVE_INT, H5S_ALL, space_id, H5P_DEFAULT, data_out);
+    H5Dread(dsetv_id, H5T_NATIVE_INT, H5S_ALL, space_id, H5P_DEFAULT, data_out);
     printf("Selected points: ");
     for (i = 0; i <= 1; i++) {
         printf("\n");
@@ -195,10 +194,10 @@ main(void)
     /*
      * Close dataspace and the dataset.
      */
-    status = H5Sclose(space_id);
-    status = H5Dclose(dsetv_id);
-    status = H5Dclose(dsetr_id);
-    status = H5Fclose(file_id);
+    H5Sclose(space_id);
+    H5Dclose(dsetv_id);
+    H5Dclose(dsetr_id);
+    H5Fclose(file_id);
 
     return 0;
 }

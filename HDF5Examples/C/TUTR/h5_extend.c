@@ -31,9 +31,8 @@ main(void)
     hid_t filespace, memspace;
     hid_t prop;
 
-    hsize_t dims[2]    = {3, 3}; /* dataset dimensions at creation time */
-    hsize_t maxdims[2] = {H5S_UNLIMITED, H5S_UNLIMITED};
-    herr_t  status;
+    hsize_t dims[2]       = {3, 3}; /* dataset dimensions at creation time */
+    hsize_t maxdims[2]    = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t chunk_dims[2] = {2, 5};
     int     data[3][3]    = {{1, 1, 1}, /* data to write */
                              {1, 1, 1},
@@ -50,8 +49,7 @@ main(void)
     hsize_t dimsr[2];
     hsize_t i, j;
     int     rdata[10][3];
-    herr_t  status_n;
-    int     rank, rank_chunk;
+    int     rank;
 
     /* Create the data space with unlimited dimensions. */
     dataspace = H5Screate_simple(RANK, dims, maxdims);
@@ -60,40 +58,40 @@ main(void)
     file = H5Fcreate(FILENAME, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
 
     /* Modify dataset creation properties, i.e. enable chunking  */
-    prop   = H5Pcreate(H5P_DATASET_CREATE);
-    status = H5Pset_chunk(prop, RANK, chunk_dims);
+    prop = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_chunk(prop, RANK, chunk_dims);
 
     /* Create a new dataset within the file using chunk
        creation properties.  */
     dataset = H5Dcreate2(file, DATASETNAME, H5T_NATIVE_INT, dataspace, H5P_DEFAULT, prop, H5P_DEFAULT);
 
     /* Write data to dataset */
-    status = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
+    H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
 
     /* Extend the dataset. Dataset becomes 10 x 3  */
     size[0] = dims[0] + dimsext[0];
     size[1] = dims[1];
-    status  = H5Dset_extent(dataset, size);
+    H5Dset_extent(dataset, size);
 
     /* Select a hyperslab in extended portion of dataset  */
     filespace = H5Dget_space(dataset);
     offset[0] = 3;
     offset[1] = 0;
-    status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dimsext, NULL);
+    H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dimsext, NULL);
 
     /* Define memory space */
     memspace = H5Screate_simple(RANK, dimsext, NULL);
 
     /* Write the data to the extended portion of dataset  */
-    status = H5Dwrite(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, dataext);
+    H5Dwrite(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, dataext);
 
     /* Close resources */
-    status = H5Dclose(dataset);
-    status = H5Pclose(prop);
-    status = H5Sclose(dataspace);
-    status = H5Sclose(memspace);
-    status = H5Sclose(filespace);
-    status = H5Fclose(file);
+    H5Dclose(dataset);
+    H5Pclose(prop);
+    H5Sclose(dataspace);
+    H5Sclose(memspace);
+    H5Sclose(filespace);
+    H5Fclose(file);
 
     /********************************************
      * Re-open the file and read the data back. *
@@ -104,15 +102,15 @@ main(void)
 
     filespace = H5Dget_space(dataset);
     rank      = H5Sget_simple_extent_ndims(filespace);
-    status_n  = H5Sget_simple_extent_dims(filespace, dimsr, NULL);
+    H5Sget_simple_extent_dims(filespace, dimsr, NULL);
 
     prop = H5Dget_create_plist(dataset);
 
     if (H5D_CHUNKED == H5Pget_layout(prop))
-        rank_chunk = H5Pget_chunk(prop, rank, chunk_dimsr);
+        H5Pget_chunk(prop, rank, chunk_dimsr);
 
     memspace = H5Screate_simple(rank, dimsr, NULL);
-    status   = H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, rdata);
+    H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, rdata);
 
     printf("\n");
     printf("Dataset: \n");
@@ -122,9 +120,9 @@ main(void)
         printf("\n");
     }
 
-    status = H5Pclose(prop);
-    status = H5Dclose(dataset);
-    status = H5Sclose(filespace);
-    status = H5Sclose(memspace);
-    status = H5Fclose(file);
+    H5Pclose(prop);
+    H5Dclose(dataset);
+    H5Sclose(filespace);
+    H5Sclose(memspace);
+    H5Fclose(file);
 }

@@ -12,9 +12,8 @@ main(int argc, char **argv)
     /*
      * HDF5 APIs definitions
      */
-    hid_t  file_id;  /* file and dataset identifiers */
-    hid_t  plist_id; /* property list identifier( access template) */
-    herr_t status;
+    hid_t file_id;  /* file and dataset identifiers */
+    hid_t plist_id; /* property list identifier( access template) */
 
     /*
      * MPI variables

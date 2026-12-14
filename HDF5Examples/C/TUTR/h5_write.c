@@ -29,8 +29,7 @@ main(void)
     hid_t   file, dataset;       /* file and dataset handles */
     hid_t   datatype, dataspace; /* handles */
     hsize_t dimsf[2];            /* dataset dimensions */
-    herr_t  status;
-    int     data[NX][NY]; /* data to write */
+    int     data[NX][NY];        /* data to write */
     int     i, j;
 
     /*
@@ -67,7 +66,7 @@ main(void)
      * We will store little endian INT numbers.
      */
     datatype = H5Tcopy(H5T_NATIVE_INT);
-    status   = H5Tset_order(datatype, H5T_ORDER_LE);
+    H5Tset_order(datatype, H5T_ORDER_LE);
 
     /*
      * Create a new dataset within the file using defined dataspace and
@@ -78,7 +77,7 @@ main(void)
     /*
      * Write the data to the dataset using default transfer properties.
      */
-    status = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
+    H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
 
     /*
      * Close/release resources.

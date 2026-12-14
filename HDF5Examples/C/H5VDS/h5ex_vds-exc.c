@@ -41,15 +41,14 @@ const char *SRC_DATASET[] = {"A", "B", "C", "D", "E", "F"};
 int
 main(void)
 {
-    hid_t        file       = H5I_INVALID_HID;
-    hid_t        space      = H5I_INVALID_HID;
-    hid_t        dset       = H5I_INVALID_HID;
-    hid_t        src_space  = H5I_INVALID_HID;
-    hid_t        lsrc_space = H5I_INVALID_HID;
-    hid_t        nsrc_space = H5I_INVALID_HID;
-    hid_t        vspace     = H5I_INVALID_HID;
-    hid_t        dcpl       = H5I_INVALID_HID;
-    herr_t       status;
+    hid_t        file           = H5I_INVALID_HID;
+    hid_t        space          = H5I_INVALID_HID;
+    hid_t        dset           = H5I_INVALID_HID;
+    hid_t        src_space      = H5I_INVALID_HID;
+    hid_t        lsrc_space     = H5I_INVALID_HID;
+    hid_t        nsrc_space     = H5I_INVALID_HID;
+    hid_t        vspace         = H5I_INVALID_HID;
+    hid_t        dcpl           = H5I_INVALID_HID;
     hsize_t      vdsdims[3]     = {VDSDIM0, VDSDIM1, VDSDIM2};
     hsize_t      vdsdims_max[3] = {H5S_UNLIMITED, VDSDIM1, VDSDIM2};
     hsize_t      ldims[3]       = {LDIM0, LDIM1, LDIM2};
@@ -97,11 +96,11 @@ main(void)
      * Unlimited hyperslab selection is the same in the source datasets.
      * Unlimited hyperslab selections in the virtual dataset have different offsets.
      */
-    status = H5Sselect_hyperslab(lsrc_space, H5S_SELECT_SET, start, NULL, count, block);
+    H5Sselect_hyperslab(lsrc_space, H5S_SELECT_SET, start, NULL, count, block);
     for (i = 0; i < 3; i++) {
         start[1] = (hsize_t)((l + n) * i);
-        status   = H5Sselect_hyperslab(space, H5S_SELECT_SET, start, NULL, count, block);
-        status   = H5Pset_virtual(dcpl, space, SRC_FILE[2 * i], SRC_DATASET[2 * i], lsrc_space);
+        H5Sselect_hyperslab(space, H5S_SELECT_SET, start, NULL, count, block);
+        H5Pset_virtual(dcpl, space, SRC_FILE[2 * i], SRC_DATASET[2 * i], lsrc_space);
     }
 
     /* Reinitialize start[1] and block[1] to build the second set of mappings. */
@@ -112,20 +111,20 @@ main(void)
      * Unlimited hyperslab selection is the same in the source datasets.
      * Unlimited hyperslab selections in the virtual dataset have different offsets.
      */
-    status = H5Sselect_hyperslab(nsrc_space, H5S_SELECT_SET, start, NULL, count, block);
+    H5Sselect_hyperslab(nsrc_space, H5S_SELECT_SET, start, NULL, count, block);
     for (i = 0; i < 3; i++) {
         start[1] = (hsize_t)(l + (l + n) * i);
-        status   = H5Sselect_hyperslab(space, H5S_SELECT_SET, start, NULL, count, block);
-        status   = H5Pset_virtual(dcpl, space, SRC_FILE[2 * i + 1], SRC_DATASET[2 * i + 1], nsrc_space);
+        H5Sselect_hyperslab(space, H5S_SELECT_SET, start, NULL, count, block);
+        H5Pset_virtual(dcpl, space, SRC_FILE[2 * i + 1], SRC_DATASET[2 * i + 1], nsrc_space);
     }
 
     /* Create a virtual dataset */
-    dset   = H5Dcreate2(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
-    status = H5Sclose(space);
-    status = H5Sclose(nsrc_space);
-    status = H5Sclose(lsrc_space);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    dset = H5Dcreate2(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    H5Sclose(space);
+    H5Sclose(nsrc_space);
+    H5Sclose(lsrc_space);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.
@@ -154,7 +153,7 @@ main(void)
     /*
      * Find the number of mappings.
      */
-    status = H5Pget_virtual_count(dcpl, &num_map);
+    H5Pget_virtual_count(dcpl, &num_map);
     printf(" Number of mappings is %lu\n", (unsigned long)num_map);
 
     /*
@@ -169,7 +168,7 @@ main(void)
         /* Make sure that this is a hyperslab selection and then print information. */
         if (H5Sget_select_type(vspace) == H5S_SEL_HYPERSLABS) {
             if (H5Sis_regular_hyperslab(vspace)) {
-                status = H5Sget_regular_hyperslab(vspace, start_out, stride_out, count_out, block_out);
+                H5Sget_regular_hyperslab(vspace, start_out, stride_out, count_out, block_out);
                 printf("         start  = [%llu, %llu, %llu] \n", (unsigned long long)start_out[0],
                        (unsigned long long)start_out[1], (unsigned long long)start_out[2]);
                 printf("         stride = [%llu, %llu, %llu] \n", (unsigned long long)stride_out[0],
@@ -197,7 +196,7 @@ main(void)
         src_space = H5Pget_virtual_srcspace(dcpl, (size_t)i);
         if (H5Sget_select_type(src_space) == H5S_SEL_HYPERSLABS) {
             if (H5Sis_regular_hyperslab(vspace)) {
-                status = H5Sget_regular_hyperslab(src_space, start_out, stride_out, count_out, block_out);
+                H5Sget_regular_hyperslab(src_space, start_out, stride_out, count_out, block_out);
                 printf("         start  = [%llu, %llu, %llu] \n", (unsigned long long)start_out[0],
                        (unsigned long long)start_out[1], (unsigned long long)start_out[2]);
                 printf("         stride = [%llu, %llu, %llu] \n", (unsigned long long)stride_out[0],
@@ -217,7 +216,7 @@ main(void)
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -237,9 +236,9 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     return 0;
 }

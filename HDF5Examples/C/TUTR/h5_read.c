@@ -43,7 +43,6 @@ main(void)
                           */
     hsize_t dimsm[3];    /* memory space dimensions */
     hsize_t dims_out[2]; /* dataset dimensions */
-    herr_t  status;
 
     int data_out[NX][NY][NZ]; /* output buffer */
 
@@ -51,7 +50,7 @@ main(void)
     hsize_t offset[2];     /* hyperslab offset in the file */
     hsize_t count_out[3];  /* size of the hyperslab in memory */
     hsize_t offset_out[3]; /* hyperslab offset in memory */
-    int     i, j, k, status_n, rank;
+    int     i, j, k, rank;
 
     for (j = 0; j < NX; j++) {
         for (i = 0; i < NY; i++) {
@@ -83,7 +82,7 @@ main(void)
 
     dataspace = H5Dget_space(dataset); /* dataspace handle */
     rank      = H5Sget_simple_extent_ndims(dataspace);
-    status_n  = H5Sget_simple_extent_dims(dataspace, dims_out, NULL);
+    H5Sget_simple_extent_dims(dataspace, dims_out, NULL);
     printf("rank %d, dimensions %lu x %lu \n", rank, (unsigned long)(dims_out[0]),
            (unsigned long)(dims_out[1]));
 
@@ -94,7 +93,7 @@ main(void)
     offset[1] = 2;
     count[0]  = NX_SUB;
     count[1]  = NY_SUB;
-    status    = H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, offset, NULL, count, NULL);
+    H5Sselect_hyperslab(dataspace, H5S_SELECT_SET, offset, NULL, count, NULL);
 
     /*
      * Define the memory dataspace.
@@ -113,13 +112,13 @@ main(void)
     count_out[0]  = NX_SUB;
     count_out[1]  = NY_SUB;
     count_out[2]  = 1;
-    status        = H5Sselect_hyperslab(memspace, H5S_SELECT_SET, offset_out, NULL, count_out, NULL);
+    H5Sselect_hyperslab(memspace, H5S_SELECT_SET, offset_out, NULL, count_out, NULL);
 
     /*
      * Read data from hyperslab in the file into the hyperslab in
      * memory and display.
      */
-    status = H5Dread(dataset, H5T_NATIVE_INT, memspace, dataspace, H5P_DEFAULT, data_out);
+    H5Dread(dataset, H5T_NATIVE_INT, memspace, dataspace, H5P_DEFAULT, data_out);
     for (j = 0; j < NX; j++) {
         for (i = 0; i < NY; i++)
             printf("%d ", data_out[j][i][0]);

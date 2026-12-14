@@ -22,7 +22,6 @@ main(void)
     hid_t      group    = H5I_INVALID_HID;
     hid_t      subgroup = H5I_INVALID_HID;
     hid_t      gcpl     = H5I_INVALID_HID;
-    herr_t     status;
     H5G_info_t ginfo;
     ssize_t    size;        /* Size of name */
     hsize_t    i;           /* Index */
@@ -39,8 +38,8 @@ main(void)
      * group that does not have this property set will result in an
      * error.
      */
-    gcpl   = H5Pcreate(H5P_GROUP_CREATE);
-    status = H5Pset_link_creation_order(gcpl, H5P_CRT_ORDER_TRACKED | H5P_CRT_ORDER_INDEXED);
+    gcpl = H5Pcreate(H5P_GROUP_CREATE);
+    H5Pset_link_creation_order(gcpl, H5P_CRT_ORDER_TRACKED | H5P_CRT_ORDER_INDEXED);
 
     /*
      * Create primary group using the property list.
@@ -53,18 +52,18 @@ main(void)
      * the creation order tracking property set.
      */
     subgroup = H5Gcreate(group, "H", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status   = H5Gclose(subgroup);
+    H5Gclose(subgroup);
     subgroup = H5Gcreate(group, "D", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status   = H5Gclose(subgroup);
+    H5Gclose(subgroup);
     subgroup = H5Gcreate(group, "F", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status   = H5Gclose(subgroup);
+    H5Gclose(subgroup);
     subgroup = H5Gcreate(group, "5", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status   = H5Gclose(subgroup);
+    H5Gclose(subgroup);
 
     /*
      * Get group info.
      */
-    status = H5Gget_info(group, &ginfo);
+    H5Gget_info(group, &ginfo);
 
     /*
      * Traverse links in the primary group using alphabetical indices
@@ -122,9 +121,9 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(gcpl);
-    status = H5Gclose(group);
-    status = H5Fclose(file);
+    H5Pclose(gcpl);
+    H5Gclose(group);
+    H5Fclose(file);
 
     return 0;
 }

@@ -33,8 +33,7 @@ herr_t op_func_L(hid_t loc_id, const char *name, const H5L_info_t *info, void *o
 int
 main(void)
 {
-    hid_t  file = H5I_INVALID_HID;
-    herr_t status;
+    hid_t file = H5I_INVALID_HID;
 
     /*
      * Open file
@@ -46,21 +45,21 @@ main(void)
      */
     printf("Objects in the file:\n");
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL, H5O_INFO_ALL);
+    H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL, H5O_INFO_ALL);
 #else
-    status = H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL);
+    H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL);
 #endif
 
     /*
      * Repeat the same process using H5Lvisit
      */
     printf("\nLinks in the file:\n");
-    status = H5Lvisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func_L, NULL);
+    H5Lvisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func_L, NULL);
 
     /*
      * Close and release resources.
      */
-    status = H5Fclose(file);
+    H5Fclose(file);
 
     return 0;
 }
@@ -110,7 +109,6 @@ op_func(hid_t loc_id, const char *name, const H5O_info_t *info, void *operator_d
 herr_t
 op_func_L(hid_t loc_id, const char *name, const H5L_info_t *info, void *operator_data)
 {
-    herr_t     status;
     H5O_info_t infobuf;
 
     /*
@@ -119,9 +117,9 @@ op_func_L(hid_t loc_id, const char *name, const H5L_info_t *info, void *operator
      * the Library.
      */
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Oget_info_by_name(loc_id, name, &infobuf, H5O_INFO_ALL, H5P_DEFAULT);
+    H5Oget_info_by_name(loc_id, name, &infobuf, H5O_INFO_ALL, H5P_DEFAULT);
 #else
-    status = H5Oget_info_by_name(loc_id, name, &infobuf, H5P_DEFAULT);
+    H5Oget_info_by_name(loc_id, name, &infobuf, H5P_DEFAULT);
 #endif
     return op_func(loc_id, name, &infobuf, operator_data);
 }

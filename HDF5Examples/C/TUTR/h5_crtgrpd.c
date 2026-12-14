@@ -25,7 +25,6 @@ main(void)
 
     hid_t   file_id, group_id, dataset_id, dataspace_id; /* identifiers */
     hsize_t dims[2];
-    herr_t  status;
     int     i, j, dset1_data[3][3], dset2_data[2][10];
 
     /* Initialize the first dataset. */
@@ -51,13 +50,13 @@ main(void)
                             H5P_DEFAULT);
 
     /* Write the first dataset. */
-    status = H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset1_data);
+    H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset1_data);
 
     /* Close the data space for the first dataset. */
-    status = H5Sclose(dataspace_id);
+    H5Sclose(dataspace_id);
 
     /* Close the first dataset. */
-    status = H5Dclose(dataset_id);
+    H5Dclose(dataset_id);
 
     /* Open an existing group of the specified file. */
     group_id = H5Gopen2(file_id, "/MyGroup/Group_A", H5P_DEFAULT);
@@ -72,17 +71,17 @@ main(void)
         H5Dcreate2(group_id, "dset2", H5T_STD_I32BE, dataspace_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 
     /* Write the second dataset. */
-    status = H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset2_data);
+    H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset2_data);
 
     /* Close the data space for the second dataset. */
-    status = H5Sclose(dataspace_id);
+    H5Sclose(dataspace_id);
 
     /* Close the second dataset */
-    status = H5Dclose(dataset_id);
+    H5Dclose(dataset_id);
 
     /* Close the group. */
-    status = H5Gclose(group_id);
+    H5Gclose(group_id);
 
     /* Close the file. */
-    status = H5Fclose(file_id);
+    H5Fclose(file_id);
 }

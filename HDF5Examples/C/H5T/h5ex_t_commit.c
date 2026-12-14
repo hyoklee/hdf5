@@ -27,7 +27,6 @@ main(void)
 {
     hid_t file, filetype, strtype;
     /* Handles */
-    herr_t      status;
     H5T_class_t typeclass;
     char       *name;
     int         nmembs, i;
@@ -41,7 +40,7 @@ main(void)
      * Create variable-length string datatype.
      */
     strtype = H5Tcopy(H5T_C_S1);
-    status  = H5Tset_size(strtype, H5T_VARIABLE);
+    H5Tset_size(strtype, H5T_VARIABLE);
 
     /*
      * Create the compound datatype.  Because the standard types we are
@@ -49,23 +48,23 @@ main(void)
      * types, we must manually calculate the offset of each member.
      */
     filetype = H5Tcreate(H5T_COMPOUND, 8 + sizeof(char *) + 8 + 8);
-    status   = H5Tinsert(filetype, "Serial number", 0, H5T_STD_I64BE);
-    status   = H5Tinsert(filetype, "Location", 8, strtype);
-    status   = H5Tinsert(filetype, "Temperature (F)", 8 + sizeof(char *), H5T_IEEE_F64BE);
-    status   = H5Tinsert(filetype, "Pressure (inHg)", 8 + sizeof(char *) + 8, H5T_IEEE_F64BE);
+    H5Tinsert(filetype, "Serial number", 0, H5T_STD_I64BE);
+    H5Tinsert(filetype, "Location", 8, strtype);
+    H5Tinsert(filetype, "Temperature (F)", 8 + sizeof(char *), H5T_IEEE_F64BE);
+    H5Tinsert(filetype, "Pressure (inHg)", 8 + sizeof(char *) + 8, H5T_IEEE_F64BE);
 
     /*
      * Commit the compound datatype to the file, creating a named
      * datatype.
      */
-    status = H5Tcommit(file, DATATYPE, filetype, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Tcommit(file, DATATYPE, filetype, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 
     /*
      * Close and release resources.
      */
-    status = H5Tclose(filetype);
-    status = H5Tclose(strtype);
-    status = H5Fclose(file);
+    H5Tclose(filetype);
+    H5Tclose(strtype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.
@@ -115,8 +114,8 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Tclose(filetype);
-    status = H5Fclose(file);
+    H5Tclose(filetype);
+    H5Fclose(file);
 
     return 0;
 }

@@ -29,8 +29,7 @@ main(void)
     H5G_info_t g2_info;
     char       name[3];
 
-    herr_t status;
-    int    i;
+    int i;
 
     /*
      * Create a file using the default properties.
@@ -70,8 +69,8 @@ main(void)
         grp_crt_plist = H5Pcreate(H5P_LINK_CREATE);
 
         /* Set flag for intermediate group creation */
-        status = H5Pset_create_intermediate_group(grp_crt_plist, true);
-        g3_id  = H5Gcreate2(g1_id, "G2/G3", grp_crt_plist, H5P_DEFAULT, H5P_DEFAULT);
+        H5Pset_create_intermediate_group(grp_crt_plist, true);
+        g3_id = H5Gcreate2(g1_id, "G2/G3", grp_crt_plist, H5P_DEFAULT, H5P_DEFAULT);
         H5Gclose(g3_id);
     }
     H5Gclose(g1_id);
@@ -81,8 +80,8 @@ main(void)
      */
     if (H5Lexists(file, "/G1/G2", H5P_DEFAULT)) {
 
-        g2_id  = H5Gopen2(file, "/G1/G2", H5P_DEFAULT);
-        status = H5Gget_info(g2_id, &g2_info);
+        g2_id = H5Gopen2(file, "/G1/G2", H5P_DEFAULT);
+        H5Gget_info(g2_id, &g2_info);
         printf("Group /G1/G2 has %d member(s)\n", (int)g2_info.nlinks);
 
         for (i = 0; i < (int)g2_info.nlinks; i++) {

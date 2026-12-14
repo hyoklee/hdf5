@@ -244,7 +244,8 @@ parse_subset_params(const char *dset)
         q_dset = strchr(dset, '"');
     else
         q_dset = dset;
-    if ((brace = strrchr(q_dset, '[')) != NULL) {
+    /* dset is modified in place below, so cast away the const that strrchr may preserve */
+    if ((brace = (char *)strrchr(q_dset, '[')) != NULL) {
         *brace++ = '\0';
 
         s = (struct subset_t *)calloc(1, sizeof(struct subset_t));

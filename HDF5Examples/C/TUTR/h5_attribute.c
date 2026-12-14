@@ -58,7 +58,6 @@ main(void)
 
     float matrix[ADIM1][ADIM2]; /* Attribute data */
 
-    herr_t      ret;            /* Return value */
     H5O_info2_t oinfo;          /* Object info */
     unsigned    i, j;           /* Counters */
     char        string_out[80]; /* Buffer to read string attribute back */
@@ -85,7 +84,7 @@ main(void)
      * Create the dataspace for the dataset in the file.
      */
     fid = H5Screate(H5S_SIMPLE);
-    ret = H5Sset_extent_simple(fid, RANK, fdim, NULL);
+    H5Sset_extent_simple(fid, RANK, fdim, NULL);
 
     /*
      * Create the dataset in the file.
@@ -95,13 +94,13 @@ main(void)
     /*
      * Write data to the dataset.
      */
-    ret = H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, vector);
+    H5Dwrite(dataset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, vector);
 
     /*
      * Create dataspace for the first attribute.
      */
     aid1 = H5Screate(H5S_SIMPLE);
-    ret  = H5Sset_extent_simple(aid1, ARANK, adim, NULL);
+    H5Sset_extent_simple(aid1, ARANK, adim, NULL);
 
     /*
      * Create array attribute.
@@ -111,7 +110,7 @@ main(void)
     /*
      * Write array attribute.
      */
-    ret = H5Awrite(attr1, H5T_NATIVE_FLOAT, matrix);
+    H5Awrite(attr1, H5T_NATIVE_FLOAT, matrix);
 
     /*
      * Create scalar attribute.
@@ -122,7 +121,7 @@ main(void)
     /*
      * Write scalar attribute.
      */
-    ret = H5Awrite(attr2, H5T_NATIVE_INT, &point);
+    H5Awrite(attr2, H5T_NATIVE_INT, &point);
 
     /*
      * Create string attribute.
@@ -136,33 +135,33 @@ main(void)
     /*
      * Write string attribute.
      */
-    ret = H5Awrite(attr3, atype, string);
+    H5Awrite(attr3, atype, string);
 
     /*
      * Close attribute and file dataspaces, and datatype.
      */
-    ret = H5Sclose(aid1);
-    ret = H5Sclose(aid2);
-    ret = H5Sclose(aid3);
-    ret = H5Sclose(fid);
-    ret = H5Tclose(atype);
+    H5Sclose(aid1);
+    H5Sclose(aid2);
+    H5Sclose(aid3);
+    H5Sclose(fid);
+    H5Tclose(atype);
 
     /*
      * Close the attributes.
      */
-    ret = H5Aclose(attr1);
-    ret = H5Aclose(attr2);
-    ret = H5Aclose(attr3);
+    H5Aclose(attr1);
+    H5Aclose(attr2);
+    H5Aclose(attr3);
 
     /*
      * Close the dataset.
      */
-    ret = H5Dclose(dataset);
+    H5Dclose(dataset);
 
     /*
      * Close the file.
      */
-    ret = H5Fclose(file);
+    H5Fclose(file);
 
     /*
      * Reopen the file.
@@ -179,16 +178,16 @@ main(void)
      * display its value.
      */
     attr = H5Aopen(dataset, "Integer attribute", H5P_DEFAULT);
-    ret  = H5Aread(attr, H5T_NATIVE_INT, &point_out);
+    H5Aread(attr, H5T_NATIVE_INT, &point_out);
     printf("The value of the attribute \"Integer attribute\" is %d \n", point_out);
-    ret = H5Aclose(attr);
+    H5Aclose(attr);
 
     //! [H5Oget_info3_snip]
 
     /*
      * Find string attribute by iterating through all attributes
      */
-    ret = H5Oget_info3(dataset, &oinfo, H5O_INFO_NUM_ATTRS);
+    H5Oget_info3(dataset, &oinfo, H5O_INFO_NUM_ATTRS);
     for (i = 0; i < (unsigned)oinfo.num_attrs; i++) {
         attr       = H5Aopen_by_idx(dataset, ".", H5_INDEX_CRT_ORDER, H5_ITER_INC, (hsize_t)i, H5P_DEFAULT,
                                     H5P_DEFAULT);
@@ -196,19 +195,19 @@ main(void)
         type_class = H5Tget_class(atype);
         if (type_class == H5T_STRING) {
             atype_mem = H5Tget_native_type(atype, H5T_DIR_ASCEND);
-            ret       = H5Aread(attr, atype_mem, string_out);
+            H5Aread(attr, atype_mem, string_out);
             printf("Found string attribute; its index is %d , value =   %s \n", i, string_out);
-            ret = H5Tclose(atype_mem);
+            H5Tclose(atype_mem);
         }
-        ret = H5Aclose(attr);
-        ret = H5Tclose(atype);
+        H5Aclose(attr);
+        H5Tclose(atype);
     }
 
     //! [H5Oget_info3_snip]
     /*
      * Get attribute info using iteration function.
      */
-    ret = H5Aiterate2(dataset, H5_INDEX_NAME, H5_ITER_INC, NULL, attr_info, NULL);
+    H5Aiterate2(dataset, H5_INDEX_NAME, H5_ITER_INC, NULL, attr_info, NULL);
 
     /*
      * Close the dataset and the file.
@@ -228,7 +227,6 @@ attr_info(hid_t loc_id, const char *name, const H5A_info_t *ainfo, void *opdata)
     hid_t   attr, atype, aspace; /* Attribute, datatype and dataspace identifiers */
     int     rank;
     hsize_t sdim[64];
-    herr_t  ret;
     int     i;
     size_t  npoints;     /* Number of elements in the array attribute. */
     float  *float_array; /* Pointer to the array attribute. */
@@ -252,7 +250,7 @@ attr_info(hid_t loc_id, const char *name, const H5A_info_t *ainfo, void *opdata)
     atype  = H5Aget_type(attr);
     aspace = H5Aget_space(attr);
     rank   = H5Sget_simple_extent_ndims(aspace);
-    ret    = H5Sget_simple_extent_dims(aspace, sdim, NULL);
+    H5Sget_simple_extent_dims(aspace, sdim, NULL);
 
     /*
      *  Display rank and dimension sizes for the array attribute.
@@ -274,7 +272,7 @@ attr_info(hid_t loc_id, const char *name, const H5A_info_t *ainfo, void *opdata)
         printf("Type : FLOAT \n");
         npoints     = H5Sget_simple_extent_npoints(aspace);
         float_array = (float *)malloc(sizeof(float) * (int)npoints);
-        ret         = H5Aread(attr, atype, float_array);
+        H5Aread(attr, atype, float_array);
         printf("Values : ");
         for (i = 0; i < (int)npoints; i++)
             printf("%f ", float_array[i]);

@@ -23,10 +23,9 @@
 int
 main(void)
 {
-    hid_t   file  = H5I_INVALID_HID;
-    hid_t   space = H5I_INVALID_HID;
-    hid_t   dset  = H5I_INVALID_HID;
-    herr_t  status;
+    hid_t   file    = H5I_INVALID_HID;
+    hid_t   space   = H5I_INVALID_HID;
+    hid_t   dset    = H5I_INVALID_HID;
     hsize_t dims[2] = {DIM0, DIM1};
     hsize_t start[2];
     hsize_t stride[2];
@@ -82,7 +81,7 @@ main(void)
     count[1]  = 3;
     block[0]  = 2;
     block[1]  = 2;
-    status    = H5Sselect_hyperslab(space, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(space, H5S_SELECT_SET, start, stride, count, block);
 
     /*
      * Define and select the second part of the hyperslab selection,
@@ -91,19 +90,19 @@ main(void)
      */
     block[0] = 1;
     block[1] = 1;
-    status   = H5Sselect_hyperslab(space, H5S_SELECT_NOTB, start, stride, count, block);
+    H5Sselect_hyperslab(space, H5S_SELECT_NOTB, start, stride, count, block);
 
     /*
      * Write the data to the dataset.
      */
-    status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, space, H5P_DEFAULT, wdata[0]);
+    H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, space, H5P_DEFAULT, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.
@@ -118,7 +117,7 @@ main(void)
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -150,12 +149,12 @@ main(void)
     count[1]  = 2;
     block[0]  = 2;
     block[1]  = 3;
-    status    = H5Sselect_hyperslab(space, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(space, H5S_SELECT_SET, start, stride, count, block);
 
     /*
      * Read the data using the previously defined hyperslab.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, space, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, space, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -171,9 +170,9 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     return 0;
 }

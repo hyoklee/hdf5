@@ -50,8 +50,7 @@ main(void)
 
     int     i;
     hid_t   file, dataset, space; /* Handles */
-    herr_t  status;
-    hsize_t dim[] = {LENGTH}; /* Dataspace dimensions */
+    hsize_t dim[] = {LENGTH};     /* Dataspace dimensions */
 
     /*
      * Initialize the data
@@ -88,7 +87,7 @@ main(void)
     /*
      * Wtite data to the dataset;
      */
-    status = H5Dwrite(dataset, s1_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, s1);
+    H5Dwrite(dataset, s1_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, s1);
 
     /*
      * Release resources
@@ -117,7 +116,7 @@ main(void)
      * Read two fields c and a from s1 dataset. Fields in the file
      * are found by their names "c_name" and "a_name".
      */
-    status = H5Dread(dataset, s2_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, s2);
+    H5Dread(dataset, s2_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, s2);
 
     /*
      * Display the fields
@@ -139,12 +138,12 @@ main(void)
      */
     s3_tid = H5Tcreate(H5T_COMPOUND, sizeof(float));
 
-    status = H5Tinsert(s3_tid, "b_name", 0, H5T_NATIVE_FLOAT);
+    H5Tinsert(s3_tid, "b_name", 0, H5T_NATIVE_FLOAT);
 
     /*
      * Read field b from s1 dataset. Field in the file is found by its name.
      */
-    status = H5Dread(dataset, s3_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, s3);
+    H5Dread(dataset, s3_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, s3);
 
     /*
      * Display the field

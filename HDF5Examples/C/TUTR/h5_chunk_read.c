@@ -38,8 +38,6 @@ main(void)
     hsize_t count[2];
     hsize_t offset[2];
 
-    herr_t status, status_n;
-
     int data_out[NX][NY]; /* buffer for dataset to be read */
     int chunk_out[2][5];  /* buffer for chunk to be read */
     int column[10];       /* buffer for column to be read */
@@ -58,7 +56,7 @@ main(void)
 
     filespace = H5Dget_space(dataset); /* Get filespace handle first. */
     rank      = H5Sget_simple_extent_ndims(filespace);
-    status_n  = H5Sget_simple_extent_dims(filespace, dims, NULL);
+    H5Sget_simple_extent_dims(filespace, dims, NULL);
     printf("dataset rank %d, dimensions %lu x %lu\n", rank, (unsigned long)(dims[0]),
            (unsigned long)(dims[1]));
 
@@ -70,7 +68,7 @@ main(void)
     /*
      * Read dataset back and display.
      */
-    status = H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, data_out);
+    H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, data_out);
     printf("\n");
     printf("Dataset: \n");
     for (j = 0; j < dims[0]; j++) {
@@ -116,8 +114,8 @@ main(void)
     offset[1] = 2;
     count[0]  = 10;
     count[1]  = 1;
-    status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
-    status    = H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, column);
+    H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
+    H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, column);
     printf("\n");
     printf("Third column: \n");
     for (i = 0; i < 10; i++) {
@@ -169,12 +167,12 @@ main(void)
         offset[1] = 0;
         count[0]  = chunk_dims[0];
         count[1]  = chunk_dims[1];
-        status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
+        H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
 
         /*
          * Read chunk back and display.
          */
-        status = H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, chunk_out);
+        H5Dread(dataset, H5T_NATIVE_INT, memspace, filespace, H5P_DEFAULT, chunk_out);
         printf("\n");
         printf("Chunk: \n");
         for (j = 0; j < chunk_dims[0]; j++) {

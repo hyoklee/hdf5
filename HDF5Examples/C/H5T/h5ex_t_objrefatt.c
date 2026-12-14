@@ -28,16 +28,14 @@ Note: This example includes older cases from previous versions
 int
 main(void)
 {
-    hid_t   file  = H5I_INVALID_HID; /* File Handle */
-    hid_t   space = H5I_INVALID_HID; /* Dataspace Handle */
-    hid_t   dset  = H5I_INVALID_HID; /* Dataset Handle */
-    hid_t   obj   = H5I_INVALID_HID; /* Object Handle */
-    hid_t   attr  = H5I_INVALID_HID; /* Attribute Handle */
-    herr_t  status;
+    hid_t   file    = H5I_INVALID_HID; /* File Handle */
+    hid_t   space   = H5I_INVALID_HID; /* Dataspace Handle */
+    hid_t   dset    = H5I_INVALID_HID; /* Dataset Handle */
+    hid_t   obj     = H5I_INVALID_HID; /* Object Handle */
+    hid_t   attr    = H5I_INVALID_HID; /* Attribute Handle */
     hsize_t dims[1] = {DIM0};
     ssize_t size;
     char   *name = NULL;
-    int     ndims;
     hsize_t i;
 
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
@@ -60,24 +58,24 @@ main(void)
     /*
      * Create a dataset with a null dataspace.
      */
-    space  = H5Screate(H5S_NULL);
-    obj    = H5Dcreate(file, "DS2", H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Dclose(obj);
-    status = H5Sclose(space);
+    space = H5Screate(H5S_NULL);
+    obj   = H5Dcreate(file, "DS2", H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Dclose(obj);
+    H5Sclose(space);
 
     /*
      * Create a group.
      */
-    obj    = H5Gcreate(file, "G1", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Gclose(obj);
+    obj = H5Gcreate(file, "G1", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Gclose(obj);
 
     /*
      * Create dataset with a null dataspace to serve as the parent for
      * the attribute.
      */
-    space  = H5Screate(H5S_NULL);
-    dset   = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Sclose(space);
+    space = H5Screate(H5S_NULL);
+    dset  = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Sclose(space);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -89,35 +87,35 @@ main(void)
      * Create references to the previously created objects.
      */
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Rcreate_object(file, "G1", H5R_OBJECT, &wdata[0]);
-    status = H5Rcreate_object(file, "DS2", H5R_OBJECT, &wdata[1]);
+    H5Rcreate_object(file, "G1", H5R_OBJECT, &wdata[0]);
+    H5Rcreate_object(file, "DS2", H5R_OBJECT, &wdata[1]);
 #else
     /*
      * Passing -1
      * as space_id causes this parameter to be ignored.  Other values
      * besides valid dataspaces result in an error.
      */
-    status = H5Rcreate(&wdata[0], file, "G1", H5R_OBJECT, -1);
-    status = H5Rcreate(&wdata[1], file, "DS2", H5R_OBJECT, -1);
+    H5Rcreate(&wdata[0], file, "G1", H5R_OBJECT, -1);
+    H5Rcreate(&wdata[1], file, "DS2", H5R_OBJECT, -1);
 #endif
 
     /*
      * Create the attribute and write the object references to it.
      */
-    attr   = H5Acreate(dset, ATTRIBUTE, ref_type, space, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Awrite(attr, ref_type, wdata);
+    attr = H5Acreate(dset, ATTRIBUTE, ref_type, space, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(attr, ref_type, wdata);
 
     /*
      * Close and release resources.
      */
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Rdestroy(&wdata[0]);
-    status = H5Rdestroy(&wdata[1]);
+    H5Rdestroy(&wdata[0]);
+    H5Rdestroy(&wdata[1]);
 #endif
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -137,7 +135,7 @@ main(void)
      * Get dataspace and allocate memory for read buffer.
      */
     space = H5Aget_space(attr);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
     rdata = (H5R_ref_t *)malloc(dims[0] * sizeof(H5R_ref_t));
@@ -147,7 +145,7 @@ main(void)
     /*
      * Read the data.
      */
-    status = H5Aread(attr, ref_type, rdata);
+    H5Aread(attr, ref_type, rdata);
 
     /*
      * Output the data to the screen.
@@ -160,15 +158,15 @@ main(void)
          */
 #if H5_VERSION_GE(1, 10, 0) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-        obj    = H5Ropen_object(&rdata[i], H5P_DEFAULT, H5P_DEFAULT);
-        status = H5Rget_obj_type3(&rdata[i], H5P_DEFAULT, &objtype);
+        obj = H5Ropen_object(&rdata[i], H5P_DEFAULT, H5P_DEFAULT);
+        H5Rget_obj_type3(&rdata[i], H5P_DEFAULT, &objtype);
 #else
-        obj    = H5Rdereference(dset, H5P_DEFAULT, H5R_OBJECT, &rdata[i]);
-        status = H5Rget_obj_type(dset, H5R_OBJECT, &rdata[i], &objtype);
+        obj = H5Rdereference(dset, H5P_DEFAULT, H5R_OBJECT, &rdata[i]);
+        H5Rget_obj_type(dset, H5R_OBJECT, &rdata[i], &objtype);
 #endif
 #else
-        obj    = H5Rdereference(dset, H5R_OBJECT, &rdata[i]);
-        status = H5Rget_obj_type(dset, H5R_OBJECT, &rdata[i], &objtype);
+        obj = H5Rdereference(dset, H5R_OBJECT, &rdata[i]);
+        H5Rget_obj_type(dset, H5R_OBJECT, &rdata[i], &objtype);
 #endif
 
         /*
@@ -199,7 +197,7 @@ main(void)
             case H5O_TYPE_NTYPES:
                 printf("Unknown");
         }
-        status = H5Oclose(obj);
+        H5Oclose(obj);
 
         /*
          * Print the name and deallocate space for the name.
@@ -208,7 +206,7 @@ main(void)
         free(name);
 
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-        status = H5Rdestroy(&rdata[i]);
+        H5Rdestroy(&rdata[i]);
 #endif
     }
 
@@ -216,10 +214,10 @@ main(void)
      * Close and release resources.
      */
     free(rdata);
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     return 0;
 }

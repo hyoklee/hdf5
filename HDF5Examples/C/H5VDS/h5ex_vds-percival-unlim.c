@@ -43,16 +43,14 @@ const char *SRC_DATASET[] = {"A", "B", "C", "D"};
 int
 main(void)
 {
-    hid_t   file      = H5I_INVALID_HID;
-    hid_t   vfile     = H5I_INVALID_HID;
-    hid_t   space     = H5I_INVALID_HID;
-    hid_t   dset      = H5I_INVALID_HID;
-    hid_t   vdset     = H5I_INVALID_HID;
-    hid_t   src_space = H5I_INVALID_HID;
-    hid_t   mem_space = H5I_INVALID_HID;
-    hid_t   vspace    = H5I_INVALID_HID;
-    hid_t   dcpl      = H5I_INVALID_HID;
-    herr_t  status;
+    hid_t   file           = H5I_INVALID_HID;
+    hid_t   vfile          = H5I_INVALID_HID;
+    hid_t   dset           = H5I_INVALID_HID;
+    hid_t   vdset          = H5I_INVALID_HID;
+    hid_t   src_space      = H5I_INVALID_HID;
+    hid_t   mem_space      = H5I_INVALID_HID;
+    hid_t   vspace         = H5I_INVALID_HID;
+    hid_t   dcpl           = H5I_INVALID_HID;
     hsize_t vdsdims[3]     = {4 * DIM0_1, VDSDIM1, VDSDIM2};
     hsize_t vdsdims_max[3] = {VDSDIM0, VDSDIM1, VDSDIM2};
     hsize_t dims[3]        = {DIM0_1, DIM1, DIM2};
@@ -91,13 +89,13 @@ main(void)
         file      = H5Fcreate(SRC_FILE[i], H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
         src_space = H5Screate_simple(RANK, dims, dims_max);
         dcpl      = H5Pcreate(H5P_DATASET_CREATE);
-        status    = H5Pset_chunk(dcpl, RANK, chunk_dims);
-        dset   = H5Dcreate2(file, SRC_DATASET[i], H5T_STD_I32LE, src_space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
-        status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata);
-        status = H5Sclose(src_space);
-        status = H5Pclose(dcpl);
-        status = H5Dclose(dset);
-        status = H5Fclose(file);
+        H5Pset_chunk(dcpl, RANK, chunk_dims);
+        dset = H5Dcreate2(file, SRC_DATASET[i], H5T_STD_I32LE, src_space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+        H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata);
+        H5Sclose(src_space);
+        H5Pclose(dcpl);
+        H5Dclose(dset);
+        H5Fclose(file);
     }
 
     vfile = H5Fcreate(VFILE, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
@@ -132,20 +130,20 @@ main(void)
     /*
      * Build the mappings
      */
-    status = H5Sselect_hyperslab(src_space, H5S_SELECT_SET, start, NULL, src_count, block);
+    H5Sselect_hyperslab(src_space, H5S_SELECT_SET, start, NULL, src_count, block);
     for (i = 0; i < PLANE_STRIDE; i++) {
-        status = H5Sselect_hyperslab(vspace, H5S_SELECT_SET, start, stride, count, block);
-        status = H5Pset_virtual(dcpl, vspace, SRC_FILE[i], SRC_DATASET[i], src_space);
+        H5Sselect_hyperslab(vspace, H5S_SELECT_SET, start, stride, count, block);
+        H5Pset_virtual(dcpl, vspace, SRC_FILE[i], SRC_DATASET[i], src_space);
         start[0]++;
     }
 
     H5Sselect_none(vspace);
 
     /* Create a virtual dataset */
-    vdset  = H5Dcreate2(vfile, DATASET, H5T_STD_I32LE, vspace, H5P_DEFAULT, dcpl, H5P_DEFAULT);
-    status = H5Sclose(vspace);
-    status = H5Sclose(src_space);
-    status = H5Pclose(dcpl);
+    vdset = H5Dcreate2(vfile, DATASET, H5T_STD_I32LE, vspace, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    H5Sclose(vspace);
+    H5Sclose(src_space);
+    H5Pclose(dcpl);
 
     /* Let's get space of the VDS and its dimension; we should get 40x10x10 */
     vspace = H5Dget_space(vdset);
@@ -168,9 +166,9 @@ main(void)
          * Create the source files and  datasets. Write data to each dataset and
          * close all resources.
          */
-        file      = H5Fopen(SRC_FILE[i], H5F_ACC_RDWR, H5P_DEFAULT);
-        dset      = H5Dopen2(file, SRC_DATASET[i], H5P_DEFAULT);
-        status    = H5Dset_extent(dset, extdims);
+        file = H5Fopen(SRC_FILE[i], H5F_ACC_RDWR, H5P_DEFAULT);
+        dset = H5Dopen2(file, SRC_DATASET[i], H5P_DEFAULT);
+        H5Dset_extent(dset, extdims);
         src_space = H5Dget_space(dset);
         start[0]  = DIM0_1;
         start[1]  = 0;
@@ -183,15 +181,15 @@ main(void)
         block[2]  = DIM2;
 
         mem_space = H5Screate_simple(RANK, dims, NULL);
-        status    = H5Sselect_hyperslab(src_space, H5S_SELECT_SET, start, NULL, count, block);
-        status    = H5Dwrite(dset, H5T_NATIVE_INT, mem_space, src_space, H5P_DEFAULT, wdata);
-        status    = H5Sclose(src_space);
-        status    = H5Dclose(dset);
-        status    = H5Fclose(file);
+        H5Sselect_hyperslab(src_space, H5S_SELECT_SET, start, NULL, count, block);
+        H5Dwrite(dset, H5T_NATIVE_INT, mem_space, src_space, H5P_DEFAULT, wdata);
+        H5Sclose(src_space);
+        H5Dclose(dset);
+        H5Fclose(file);
     }
 
-    status = H5Dclose(vdset);
-    status = H5Fclose(vfile);
+    H5Dclose(vdset);
+    H5Fclose(vfile);
 
     /*
      * Now we begin the read section of this example.
@@ -220,7 +218,7 @@ main(void)
     /*
      * Find the number of mappings.
      */
-    status = H5Pget_virtual_count(dcpl, &num_map);
+    H5Pget_virtual_count(dcpl, &num_map);
     printf(" Number of mappings is %lu\n", (unsigned long)num_map);
 
     /*
@@ -235,7 +233,7 @@ main(void)
         /* Make sure that this is a hyperslab selection and then print information. */
         if (H5Sget_select_type(vspace) == H5S_SEL_HYPERSLABS) {
             if (H5Sis_regular_hyperslab(vspace)) {
-                status = H5Sget_regular_hyperslab(vspace, start_out, stride_out, count_out, block_out);
+                H5Sget_regular_hyperslab(vspace, start_out, stride_out, count_out, block_out);
                 printf("         start  = [%llu, %llu, %llu] \n", (unsigned long long)start_out[0],
                        (unsigned long long)start_out[1], (unsigned long long)start_out[2]);
                 printf("         stride = [%llu, %llu, %llu] \n", (unsigned long long)stride_out[0],
@@ -263,7 +261,7 @@ main(void)
         src_space = H5Pget_virtual_srcspace(dcpl, (size_t)i);
         if (H5Sget_select_type(src_space) == H5S_SEL_HYPERSLABS) {
             if (H5Sis_regular_hyperslab(src_space)) {
-                status = H5Sget_regular_hyperslab(src_space, start_out, stride_out, count_out, block_out);
+                H5Sget_regular_hyperslab(src_space, start_out, stride_out, count_out, block_out);
                 printf("         start  = [%llu, %llu, %llu] \n", (unsigned long long)start_out[0],
                        (unsigned long long)start_out[1], (unsigned long long)start_out[2]);
                 printf("         stride = [%llu, %llu, %llu] \n", (unsigned long long)stride_out[0],
@@ -306,9 +304,9 @@ main(void)
     block[1] = vdsdims_out[1];
     block[2] = vdsdims_out[2];
 
-    status    = H5Sselect_hyperslab(vspace, H5S_SELECT_SET, start, NULL, count, block);
+    H5Sselect_hyperslab(vspace, H5S_SELECT_SET, start, NULL, count, block);
     mem_space = H5Screate_simple(RANK, vdsdims_out, NULL);
-    status    = H5Dread(vdset, H5T_NATIVE_INT, mem_space, vspace, H5P_DEFAULT, rdata);
+    H5Dread(vdset, H5T_NATIVE_INT, mem_space, vspace, H5P_DEFAULT, rdata);
     printf(" All data: \n");
     for (i = 0; i < (int)vdsdims_out[0]; i++) {
         for (j = 0; j < (int)vdsdims_out[1]; j++) {
@@ -332,9 +330,9 @@ main(void)
     block[1]  = vdsdims_out[1];
     block[2]  = vdsdims_out[2];
     dims[0]   = 2 * DIM0_1;
-    status    = H5Sselect_hyperslab(vspace, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(vspace, H5S_SELECT_SET, start, stride, count, block);
     mem_space = H5Screate_simple(RANK, dims, NULL);
-    status    = H5Dread(vdset, H5T_NATIVE_INT, mem_space, vspace, H5P_DEFAULT, a_rdata);
+    H5Dread(vdset, H5T_NATIVE_INT, mem_space, vspace, H5P_DEFAULT, a_rdata);
     printf(" All data: \n");
     for (i = 0; i < 2 * DIM0_1; i++) {
         for (j = 0; j < (int)vdsdims_out[1]; j++) {
@@ -348,10 +346,10 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Sclose(mem_space);
-    status = H5Pclose(dcpl);
-    status = H5Dclose(vdset);
-    status = H5Fclose(vfile);
+    H5Sclose(mem_space);
+    H5Pclose(dcpl);
+    H5Dclose(vdset);
+    H5Fclose(vfile);
 
     return 0;
 }

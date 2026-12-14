@@ -64,7 +64,7 @@ jobs:
           mkdir build
           cd build
           cmake \
-          -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/nvhpc-26.11/f/psz/zl" \
+          -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/nvhpc-26.11/sz/zl/f/p" \
           -DHDF5_BUILD_FORTRAN:BOOL=ON \
           -DHDF5_ENABLE_PARALLEL:BOOL=ON \
           -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \

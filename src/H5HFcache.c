@@ -1428,7 +1428,6 @@ H5HF__cache_iblock_notify(H5AC_notify_action_t action, void *_thing)
 
         default:
             HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "unknown action from metadata cache");
-            break;
     } /* end switch */
 
 done:
@@ -2419,7 +2418,6 @@ H5HF__cache_dblock_notify(H5AC_notify_action_t action, void *_thing)
 
         default:
             HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "unknown action from metadata cache");
-            break;
     } /* end switch */
 
 done:

@@ -1165,14 +1165,13 @@ static herr_t
 H5FD__family_read(H5FD_t *_file, H5FD_mem_t type, hid_t dxpl_id, haddr_t addr, size_t size,
                   void *_buf /*out*/)
 {
-    H5FD_family_t  *file = (H5FD_family_t *)_file;
-    unsigned char  *buf  = (unsigned char *)_buf;
-    haddr_t         sub;
-    size_t          req;
-    hsize_t         tempreq;
-    unsigned        u;                   /* Local index variable */
-    H5P_genplist_t *plist;               /* Property list pointer */
-    herr_t          ret_value = SUCCEED; /* Return value */
+    H5FD_family_t *file = (H5FD_family_t *)_file;
+    unsigned char *buf  = (unsigned char *)_buf;
+    haddr_t        sub;
+    size_t         req;
+    hsize_t        tempreq;
+    unsigned       u;                   /* Local index variable */
+    herr_t         ret_value = SUCCEED; /* Return value */
 
     FUNC_ENTER_PACKAGE
 
@@ -1180,7 +1179,7 @@ H5FD__family_read(H5FD_t *_file, H5FD_mem_t type, hid_t dxpl_id, haddr_t addr, s
      * Get the member data transfer property list. If the transfer property
      * list does not belong to this driver then assume defaults
      */
-    if (NULL == (plist = (H5P_genplist_t *)H5I_object(dxpl_id)))
+    if (NULL == H5I_object(dxpl_id))
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a file access property list");
 
     /* Read from each member */
@@ -1233,7 +1232,6 @@ H5FD__family_write(H5FD_t *_file, H5FD_mem_t type, hid_t dxpl_id, haddr_t addr, 
     size_t               req;
     hsize_t              tempreq;
     unsigned             u;                   /* Local index variable */
-    H5P_genplist_t      *plist;               /* Property list pointer */
     herr_t               ret_value = SUCCEED; /* Return value */
 
     FUNC_ENTER_PACKAGE
@@ -1242,7 +1240,7 @@ H5FD__family_write(H5FD_t *_file, H5FD_mem_t type, hid_t dxpl_id, haddr_t addr, 
      * Get the member data transfer property list. If the transfer property
      * list does not belong to this driver then assume defaults.
      */
-    if (NULL == (plist = (H5P_genplist_t *)H5I_object(dxpl_id)))
+    if (NULL == H5I_object(dxpl_id))
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a file access property list");
 
     /* Write to each member */

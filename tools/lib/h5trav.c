@@ -129,12 +129,12 @@ h5trav_set_verbose(int print_verbose)
 static herr_t
 trav_token_get_size(hid_t obj_id, size_t *token_size)
 {
-    H5VL_file_cont_info_t cont_info     = {H5VL_CONTAINER_INFO_VERSION, 0, 0, 0};
-    H5VL_file_get_args_t  file_get_args = {0};
-    hid_t                 connector_id  = H5I_INVALID_HID;
-    hid_t                 file_id       = H5I_INVALID_HID;
-    void                 *file_obj      = NULL;
-    herr_t                ret_value     = SUCCEED;
+    H5VL_file_cont_info_t cont_info = {H5VL_CONTAINER_INFO_VERSION, 0, 0, 0};
+    H5VL_file_get_args_t  file_get_args;
+    hid_t                 connector_id = H5I_INVALID_HID;
+    hid_t                 file_id      = H5I_INVALID_HID;
+    void                 *file_obj     = NULL;
+    herr_t                ret_value    = SUCCEED;
 
     if (H5I_FILE == H5Iget_type(obj_id))
         file_id = obj_id;
@@ -147,6 +147,7 @@ trav_token_get_size(hid_t obj_id, size_t *token_size)
     if (NULL == (file_obj = H5VLobject(file_id)))
         H5TOOLS_GOTO_ERROR(FAIL, "couldn't get file object from ID");
 
+    memset(&file_get_args, 0, sizeof(file_get_args));
     file_get_args.op_type                 = H5VL_FILE_GET_CONT_INFO;
     file_get_args.args.get_cont_info.info = &cont_info;
     if (H5VLfile_get(file_obj, connector_id, &file_get_args, H5P_DATASET_XFER_DEFAULT, H5_REQUEST_NULL) < 0)

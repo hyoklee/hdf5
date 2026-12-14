@@ -383,7 +383,7 @@ copy_attr(hid_t loc_in, hid_t loc_out, named_dt_t **named_dt_head_p, trav_table_
     int           j;
     unsigned      u;
     bool          is_ref     = 0;
-    H5T_class_t   type_class = -1;
+    H5T_class_t   type_class = H5T_NO_CLASS;
     int           ret_value  = 0;
 
     if (H5Oget_info3(loc_in, &oinfo, H5O_INFO_NUM_ATTRS) < 0)
@@ -628,7 +628,6 @@ check_options(pack_opt_t *options)
                 case H5D_LAYOUT_ERROR:
                 case H5D_NLAYOUTS:
                     H5TOOLS_GOTO_ERROR((-1), "invalid layout");
-                    break;
                 default:
                     strlcpy(slayout, "invalid layout\n", sizeof(slayout));
                     H5TOOLS_GOTO_DONE((-1));

@@ -377,7 +377,6 @@ do_copy_refobjs(hid_t fidin, hid_t fidout, trav_table_t *travt, pack_opt_t *opti
             case H5TRAV_TYPE_UNKNOWN:
             case H5TRAV_TYPE_UDLINK:
                 H5TOOLS_GOTO_ERROR((-1), "H5TRAV invalid type");
-                break;
 
             default:
                 break;
@@ -452,7 +451,7 @@ copy_refs_attr(hid_t loc_in, hid_t loc_out, trav_table_t *travt, hid_t fidout) /
     H5O_info2_t oinfo; /* Object info */
     unsigned    u, i, j;
     int         rank;
-    H5T_class_t type_class = -1;
+    H5T_class_t type_class = H5T_NO_CLASS;
     bool        is_ref = 0, is_ref_vlen = 0, is_ref_array = 0, is_ref_comp = 0;
     void       *refbuf           = NULL;
     void       *buf              = NULL;

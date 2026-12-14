@@ -149,7 +149,6 @@ h5tools_can_encode(H5Z_filter_t filtn)
         /* user defined filter     */
         default:
             H5TOOLS_GOTO_DONE(0);
-            break;
         case H5Z_FILTER_DEFLATE:
 #ifndef H5_HAVE_FILTER_DEFLATE
             H5TOOLS_GOTO_DONE(0);

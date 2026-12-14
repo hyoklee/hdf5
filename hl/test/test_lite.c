@@ -2219,7 +2219,6 @@ static int
 test_valid_path(void)
 {
     hid_t       file_id, group;
-    htri_t      path_valid;
     const char *data_string_in = "test";
 
     HL_TESTING2("H5LTpath_valid");
@@ -2406,54 +2405,54 @@ test_valid_path(void)
      * CHECK ABSOLUTE PATHS
      **************************************/
 
-    if ((path_valid = H5LTpath_valid(file_id, "/", true)) != true) {
+    if (H5LTpath_valid(file_id, "/", true) != true) {
         goto out;
     }
 
-    if ((path_valid = H5LTpath_valid(file_id, "/", false)) != true) {
+    if (H5LTpath_valid(file_id, "/", false) != true) {
         goto out;
     }
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1", true)) != true) {
+    if (H5LTpath_valid(file_id, "/G1", true) != true) {
         goto out;
     }
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/DS1", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/DS1", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/DS3", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/DS3", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G5", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G5", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/Gcyc/DS1", false)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/Gcyc/DS1", false) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/Gcyc/DS1", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/Gcyc/DS1", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G2", true)) != true)
+    if (H5LTpath_valid(file_id, "/G2", true) != true)
         goto out;
 
     /* check soft link points to a valid object*/
-    if ((path_valid = H5LTpath_valid(file_id, "/G2/DS4", true)) != true)
+    if (H5LTpath_valid(file_id, "/G2/DS4", true) != true)
         goto out;
 
     /* check if path exist, but not the object */
-    if ((path_valid = H5LTpath_valid(file_id, "/G2/G7", false)) != true)
+    if (H5LTpath_valid(file_id, "/G2/G7", false) != true)
         goto out;
     /* check if path exist and if the object exists. It should fail
      * since it is a dangling soft link
      */
-    if ((path_valid = H5LTpath_valid(file_id, "/G2/G7", true)) == true)
+    if (H5LTpath_valid(file_id, "/G2/G7", true) == true)
         goto out;
 
     /* check soft links */
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G5/DS4", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G5/DS4", true) != true)
         goto out;
 
     /**************************************
@@ -2463,11 +2462,11 @@ test_valid_path(void)
     if ((group = H5Gopen2(file_id, "/", H5P_DEFAULT)) < 0)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(group, "/", true)) != true) {
+    if (H5LTpath_valid(group, "/", true) != true) {
         goto out;
     }
 
-    if ((path_valid = H5LTpath_valid(group, "/", false)) != true) {
+    if (H5LTpath_valid(group, "/", false) != true) {
         goto out;
     }
 
@@ -2479,39 +2478,39 @@ test_valid_path(void)
 
     /* The identifier (file id) is the object itself, i.e. "." */
 
-    if ((path_valid = H5LTpath_valid(file_id, ".", false)) != true)
+    if (H5LTpath_valid(file_id, ".", false) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, ".", true)) != true)
+    if (H5LTpath_valid(file_id, ".", true) != true)
         goto out;
 
     /* The identifier (group id) is the object itself, i.e. "." */
 
-    if ((path_valid = H5LTpath_valid(group, ".", true)) != true)
+    if (H5LTpath_valid(group, ".", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(group, "DS3", false)) != true)
+    if (H5LTpath_valid(group, "DS3", false) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(group, "DS3", true)) != true)
+    if (H5LTpath_valid(group, "DS3", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(group, "G2/G5", true)) != true)
+    if (H5LTpath_valid(group, "G2/G5", true) != true)
         goto out;
 
     /* Check the "./" case */
-    if ((path_valid = H5LTpath_valid(group, "./DS3", true)) != true)
+    if (H5LTpath_valid(group, "./DS3", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(group, "./G2/G5", true)) != true)
-        goto out;
-
-    /* Should fail, does not exist */
-    if ((path_valid = H5LTpath_valid(group, "./G2/G20", false)) == true)
+    if (H5LTpath_valid(group, "./G2/G5", true) != true)
         goto out;
 
     /* Should fail, does not exist */
-    if ((path_valid = H5LTpath_valid(group, "./G2/G20", true)) == true)
+    if (H5LTpath_valid(group, "./G2/G20", false) == true)
+        goto out;
+
+    /* Should fail, does not exist */
+    if (H5LTpath_valid(group, "./G2/G20", true) == true)
         goto out;
 
     if (H5Gclose(group) < 0)
@@ -2522,36 +2521,36 @@ test_valid_path(void)
      *****************************/
 
     /* The dangled external link path is valid */
-    if ((path_valid = H5LTpath_valid(file_id, "/DangledExternalLink", false)) != true)
+    if (H5LTpath_valid(file_id, "/DangledExternalLink", false) != true)
         goto out;
 
     /* The file however does not exists, so the link dangles -> should return false */
-    if ((path_valid = H5LTpath_valid(file_id, "/DangledExternalLink", true)) == true)
+    if (H5LTpath_valid(file_id, "/DangledExternalLink", true) == true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink", false)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink", false) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/Gcyc/G2/G6/ExternalLink/DS1", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/Gcyc/G2/G6/ExternalLink/DS1", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/Gcyc/G2/G6/ExternalLink/G20", false)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/Gcyc/G2/G6/ExternalLink/G20", false) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink/DS1", true)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink/DS1", true) != true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink/G20", false)) != true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink/G20", false) != true)
         goto out;
 
     /* Should fail, does not exist */
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink/G20", true)) == true)
+    if (H5LTpath_valid(file_id, "/G1/G2/G6/ExternalLink/G20", true) == true)
         goto out;
 
-    if ((path_valid = H5LTpath_valid(file_id, "/G1/G2/Gcyc/G2/G6/ExternalLink/G20", true)) == true)
+    if (H5LTpath_valid(file_id, "/G1/G2/Gcyc/G2/G6/ExternalLink/G20", true) == true)
         goto out;
 
     if (H5Fclose(file_id) < 0)

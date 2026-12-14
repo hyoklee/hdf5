@@ -584,7 +584,6 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
         case H5T_NCLASSES:
         default:
             H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Invalid type class");
-            break;
 
         /*-------------------------------------------------------------------------
          * H5T_COMPOUND
@@ -605,7 +604,7 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
                     nfound += diff_datum(mem1 + offset, mem2 + offset, elemtno, &cmpd_opts, container1_id,
                                          container2_id, members->m[j]);
                 }
-                opts->err_stat     = opts->err_stat | cmpd_opts.err_stat;
+                opts->err_stat     = (diff_err_t)(opts->err_stat | cmpd_opts.err_stat);
                 opts->print_header = cmpd_opts.print_header;
                 opts->not_cmp      = cmpd_opts.not_cmp;
             }
@@ -826,7 +825,7 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
                 nfound += diff_datum(mem1 + u * size, mem2 + u * size, elemtno, &arr_opts, container1_id,
                                      container2_id, members);
             }
-            opts->err_stat     = opts->err_stat | arr_opts.err_stat;
+            opts->err_stat     = (diff_err_t)(opts->err_stat | arr_opts.err_stat);
             opts->print_header = arr_opts.print_header;
             opts->not_cmp      = arr_opts.not_cmp;
             H5Tclose(arr_opts.m_tid);
@@ -863,9 +862,9 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
                     hid_t      region2_id = H5I_INVALID_HID;
                     H5R_ref_t *ref1_buf   = (H5R_ref_t *)_mem1;
                     H5R_ref_t *ref2_buf   = (H5R_ref_t *)_mem2;
-                    H5O_type_t obj1_type  = -1; /* Object type */
-                    H5O_type_t obj2_type  = -1; /* Object type */
-                    H5R_type_t ref_type;        /* Reference type */
+                    H5O_type_t obj1_type  = H5O_TYPE_UNKNOWN; /* Object type */
+                    H5O_type_t obj2_type  = H5O_TYPE_UNKNOWN; /* Object type */
+                    H5R_type_t ref_type;                      /* Reference type */
 
                     H5TOOLS_DEBUG("H5T_REFERENCE - H5T_STD_REF");
                     ref_type = H5Rget_type(ref1_buf);
@@ -1182,7 +1181,7 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
                 } /*object reference*/
                 opts->print_header = ref_opts.print_header;
                 opts->not_cmp      = ref_opts.not_cmp;
-                opts->err_stat     = ref_opts.err_stat | ret_value;
+                opts->err_stat     = (diff_err_t)(ref_opts.err_stat | ret_value);
             } /*is zero*/
             H5TOOLS_DEBUG("H5T_REFERENCE complete");
             break;
@@ -1212,7 +1211,7 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
                                      &vl_opts, container1_id, container2_id, members);
             opts->print_header = vl_opts.print_header;
             opts->not_cmp      = vl_opts.not_cmp;
-            opts->err_stat     = opts->err_stat | vl_opts.err_stat;
+            opts->err_stat     = (diff_err_t)(opts->err_stat | vl_opts.err_stat);
 
             H5Tclose(vl_opts.m_tid);
         } break;
@@ -1421,7 +1420,7 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
     } /* switch */
 
 done:
-    opts->err_stat = opts->err_stat | ret_value;
+    opts->err_stat = (diff_err_t)(opts->err_stat | ret_value);
 
     H5TOOLS_ENDDEBUG(":%" PRIuHSIZE " - errstat:%d", nfound, opts->err_stat);
     return nfound;

@@ -1129,7 +1129,6 @@ H5S__point_get_version_enc_size(const H5S_t *space, uint32_t *version, uint8_t *
 
         default:
             HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown point info size");
-            break;
     } /* end switch */
 
 done:
@@ -1312,7 +1311,6 @@ H5S__point_serialize(H5S_t *space, uint8_t **p)
 
         default:
             HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown point info size");
-            break;
 
     } /* end switch */
 
@@ -1464,7 +1462,6 @@ H5S__point_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
             break;
         default:
             HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown point info size");
-            break;
     } /* end switch */
 
     /* Determine necessary size of buffer for coordinates */
@@ -1482,7 +1479,6 @@ H5S__point_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
             break;
         default:
             HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown point info size");
-            break;
     }
 
     coordinate_buffer_requirement = num_elem * rank * enc_type_size;
@@ -1515,7 +1511,6 @@ H5S__point_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
                     break;
                 default:
                     HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown point info size");
-                    break;
             } /* end switch */
 
     /* Select points */

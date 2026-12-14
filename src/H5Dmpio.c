@@ -1506,7 +1506,7 @@ H5D__link_piece_collective_io(H5D_io_info_t *io_info, int H5_ATTR_UNUSED mpi_ran
     int *chunk_mpi_mem_counts  = NULL; /* Count of MPI memory datatype for each chunk */
     int  mpi_code;                     /* MPI return code */
     H5D_mpio_actual_chunk_opt_mode_t actual_chunk_opt_mode = H5D_MPIO_LINK_CHUNK;
-    H5D_mpio_actual_io_mode_t        actual_io_mode        = 0;
+    H5D_mpio_actual_io_mode_t        actual_io_mode        = H5D_MPIO_NO_COLLECTIVE;
     herr_t                           ret_value             = SUCCEED;
 
     FUNC_ENTER_PACKAGE

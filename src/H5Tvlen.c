@@ -238,7 +238,7 @@ H5T__vlen_set_loc(H5T_t *dt, H5VL_object_t *file, H5T_loc_t loc)
 
     /* check parameters */
     assert(dt);
-    assert(loc >= H5T_LOC_BADLOC && loc < H5T_LOC_MAXLOC);
+    assert((int)loc >= (int)H5T_LOC_BADLOC && loc < H5T_LOC_MAXLOC);
 
     /* Only change the location if it's different */
     if (loc != dt->shared->u.vlen.loc || file != dt->shared->u.vlen.file) {
@@ -1046,7 +1046,6 @@ H5T__vlen_reclaim(void *elem, const H5T_t *dt, H5T_vlen_alloc_info_t *alloc_info
         case H5T_NCLASSES:
         default:
             HGOTO_ERROR(H5E_DATATYPE, H5E_BADRANGE, FAIL, "invalid VL datatype class");
-            break;
 
     } /* end switch */
 

@@ -28,8 +28,8 @@ static char complex_num_fp_format[128];
 static bool use_custom_vol_g = false;
 static bool use_custom_vfd_g = false;
 
-static h5tools_vol_info_t vol_info_g = {0};
-static h5tools_vfd_info_t vfd_info_g = {0};
+static h5tools_vol_info_t vol_info_g;
+static h5tools_vfd_info_t vfd_info_g;
 
 static bool get_onion_revision_count = false;
 
@@ -131,7 +131,7 @@ static struct h5_long_options l_opts[] = {{"attribute", require_arg, 'a'},
                                           {"vfd-value", require_arg, '4'},
                                           {"vfd-name", require_arg, '5'},
                                           {"vfd-info", require_arg, '6'},
-                                          {NULL, 0, '\0'}};
+                                          {NULL, no_arg, '\0'}};
 
 /*-------------------------------------------------------------------------
  * Function:    leave
@@ -820,7 +820,6 @@ parse_start:
                 hand = NULL;
                 h5tools_setstatus(EXIT_SUCCESS);
                 goto done;
-                break;
             case 'w': {
                 int sh5tools_nCols = atoi(H5_optarg);
 
@@ -1182,18 +1181,17 @@ end_collect:
                 hand = NULL;
                 h5tools_setstatus(EXIT_SUCCESS);
                 goto done;
-                break;
 
             case '!':
 #ifdef H5_HAVE_ROS3_VFD
                 snprintf(ros3_fa_g->ep_url, H5FD_ROS3_MAX_ENDPOINT_URL_LEN + 1, "%s", H5_optarg);
+                break;
 #else
                 error_msg(
                     "Read-Only S3 VFD is not available unless enabled when HDF5 is configured and built.\n");
                 h5tools_setstatus(EXIT_FAILURE);
                 goto done;
 #endif
-                break;
 
             case '$':
 #ifdef H5_HAVE_ROS3_VFD
@@ -1207,13 +1205,13 @@ end_collect:
                 }
 
                 vfd_info_g.info = ros3_fa_g;
+                break;
 #else
                 error_msg(
                     "Read-Only S3 VFD is not available unless enabled when HDF5 is configured and built.\n");
                 h5tools_setstatus(EXIT_FAILURE);
                 goto done;
 #endif
-                break;
 
             case '#':
 #ifdef H5_HAVE_LIBHDFS
@@ -1227,12 +1225,12 @@ end_collect:
                 }
 
                 vfd_info_g.info = hdfs_fa_g;
+                break;
 #else
                 error_msg("HDFS VFD is not available unless enabled when HDF5 is configured and built.\n");
                 h5tools_setstatus(EXIT_FAILURE);
                 goto done;
 #endif
-                break;
 
             case '1':
                 vol_info_g.type    = VOL_BY_VALUE;

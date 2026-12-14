@@ -196,7 +196,6 @@ test_error_compat(void)
     H5E_auto1_t default_func1; /* Save initial default for restoration */
     H5E_auto2_t old_func2;
     void       *old_data = NULL;
-    herr_t      ret;
 
     TESTING("error API H5Eset/get_auto");
 
@@ -228,7 +227,7 @@ test_error_compat(void)
         TEST_ERROR;
 
     /* This call should work.  It simply returns H5Eprint1. */
-    if ((ret = H5Eget_auto1(&old_func1, &old_data)) < 0)
+    if (H5Eget_auto1(&old_func1, &old_data) < 0)
         TEST_ERROR;
     if (old_data != NULL)
         TEST_ERROR;
@@ -253,7 +252,7 @@ test_error_compat(void)
      * Once the H5Eset_auto1 is called with a user-defined printing function,
      * a call to H5Eget_auto2 will fail. But keep in mind the printing function is
      * user_print1. */
-    if ((ret = H5Eget_auto2(H5E_DEFAULT, &old_func2, &old_data)) >= 0)
+    if (H5Eget_auto2(H5E_DEFAULT, &old_func2, &old_data) >= 0)
         TEST_ERROR;
 
     /* This function changes the new-style printing function to be user_print2. */
@@ -272,7 +271,7 @@ test_error_compat(void)
 
     /* This call should work because the H5Eset_auto2 above set the default printing
      * function to H5Eprint2.  It simply returns user_print1. */
-    if ((ret = H5Eget_auto1(&old_func1, &old_data)) < 0)
+    if (H5Eget_auto1(&old_func1, &old_data) < 0)
         TEST_ERROR;
     if (old_data != NULL)
         TEST_ERROR;
@@ -289,7 +288,7 @@ test_error_compat(void)
 
     /* This call should work because the H5Eset_auto1 above restored the default printing
      * function H5Eprint1.  It simply returns H5Eprint2. */
-    if ((ret = H5Eget_auto2(H5E_DEFAULT, &old_func2, &old_data)) < 0)
+    if (H5Eget_auto2(H5E_DEFAULT, &old_func2, &old_data) < 0)
         TEST_ERROR;
     if (old_data != NULL)
         TEST_ERROR;

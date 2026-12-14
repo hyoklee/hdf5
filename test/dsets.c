@@ -13160,7 +13160,6 @@ test_fixed_array(hid_t fapl)
     h5_stat_size_t file_size;  /* Size of each file created */
 
     size_t i, j; /* local index variables */
-    herr_t ret;  /* Generic return value */
     long   ofs, inc;
     long   rows;
     long   cols;
@@ -13234,7 +13233,7 @@ test_fixed_array(hid_t fapl)
                 TEST_ERROR;
 
             /* Set chunking */
-            if ((ret = H5Pset_chunk(dcpl, 2, chunk_dim2)) < 0)
+            if (H5Pset_chunk(dcpl, 2, chunk_dim2) < 0)
                 FAIL_PUTS_ERROR("    Problem with setting chunk.");
 
 #ifdef H5_HAVE_FILTER_DEFLATE
@@ -13667,7 +13666,6 @@ test_single_chunk(hid_t fapl)
 #endif                 /* H5_HAVE_FILTER_DEFLATE */
 
     size_t         n, i;       /* local index variables */
-    herr_t         ret;        /* Generic return value */
     h5_stat_size_t empty_size; /* Size of an empty file */
     h5_stat_size_t file_size;  /* Size of each file created */
 
@@ -13723,10 +13721,10 @@ test_single_chunk(hid_t fapl)
                 TEST_ERROR;
 
             /* Set chunking */
-            if ((ret = H5Pset_chunk(dcpl, 2, dim2)) < 0)
+            if (H5Pset_chunk(dcpl, 2, dim2) < 0)
                 FAIL_PUTS_ERROR("    Problem with setting chunk.");
 
-            if ((ret = H5Pset_chunk(t_dcpl, 2, t_dim2)) < 0)
+            if (H5Pset_chunk(t_dcpl, 2, t_dim2) < 0)
                 FAIL_PUTS_ERROR("    Problem with setting chunk.");
 
 #ifdef H5_HAVE_FILTER_DEFLATE
@@ -18118,7 +18116,6 @@ test_dcpl_layout_caching(H5D_layout_t layout_type)
         case (H5D_NLAYOUTS):
         default:
             TEST_ERROR;
-            break;
     }
 
     snprintf(test_str, sizeof(test_str), "delayed DCPL layout copy for %s", layout_msg);
@@ -18221,7 +18218,6 @@ test_dcpl_layout_caching(H5D_layout_t layout_type)
         case (H5D_NLAYOUTS):
         default:
             TEST_ERROR;
-            break;
     }
 
     /* After dataset is closed and re-opened, internal DCPL should not contain copied layout */
@@ -20977,10 +20973,8 @@ filter_reenter_h5(unsigned int H5_ATTR_UNUSED flags, size_t H5_ATTR_UNUSED cd_ne
                   const unsigned int H5_ATTR_UNUSED *cd_values, size_t H5_ATTR_UNUSED nbytes,
                   size_t H5_ATTR_UNUSED *buf_size, void H5_ATTR_UNUSED **buf)
 {
-    size_t int_size = 0;
-
     /* Get size of native integer (just to enter the HDF5 API) */
-    if (0 == (int_size = H5Tget_size(H5T_NATIVE_INT)))
+    if (0 == H5Tget_size(H5T_NATIVE_INT))
         TEST_ERROR;
 
     return nbytes;
@@ -21137,8 +21131,6 @@ filter_error(unsigned int flags, size_t H5_ATTR_UNUSED cd_nelmts,
              const unsigned int H5_ATTR_UNUSED *cd_values, size_t nbytes, size_t H5_ATTR_UNUSED *buf_size,
              void H5_ATTR_UNUSED **buf)
 {
-    ssize_t num_errors;
-
     /* Issue error if requested */
     if (filter_error_error) {
         H5Epush2(H5E_DEFAULT, __FILE__, __func__, __LINE__, H5E_ERR_CLS, H5E_PLINE, H5E_CANTUNCORK,
@@ -21149,7 +21141,7 @@ filter_error(unsigned int flags, size_t H5_ATTR_UNUSED cd_nelmts,
          * is not paused and errors can be pushed to it. */
         /* Threading is not yet supported for writes, so only test if H5Z_FLAG_REVERSE is set */
         if (filter_error_threaded && (flags & H5Z_FLAG_REVERSE))
-            if ((num_errors = H5Eget_num(H5E_DEFAULT)) != 0)
+            if (H5Eget_num(H5E_DEFAULT) != 0)
                 /* Ok to set this normally in threaded section because if any thread fails it will be set to
                  * true, no matter the order. The value won't be checked until all threads complete. */
                 filter_error_fail = true;

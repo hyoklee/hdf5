@@ -4994,7 +4994,6 @@ createInputDataType(struct Input *in)
             case 5:
                 (void)fprintf(rawerrorstream, "%s", err1);
                 return (-1);
-                break;
 
             case 6:
             case 7:

@@ -120,17 +120,11 @@ typedef struct h5soto_options_t {
 } h5soto_options_t;
 
 static const char            *s_opts   = "hVm:o:vE*fl:12";
-static struct h5_long_options l_opts[] = {{"help", no_arg, 'h'},
-                                          {"version", no_arg, 'V'},
-                                          {"materialize", require_arg, 'm'},
-                                          {"output", require_arg, 'o'},
-                                          {"verbose", no_arg, 'v'},
-                                          {"enable-error-stack", optional_arg, 'E'},
-                                          {"force", no_arg, 'f'},
-                                          {"list", require_arg, 'l'},
-                                          {"from", require_arg, '1'},
-                                          {"to", require_arg, '2'},
-                                          {NULL, 0, '\0'}};
+static struct h5_long_options l_opts[] = {
+    {"help", no_arg, 'h'},        {"version", no_arg, 'V'},   {"materialize", require_arg, 'm'},
+    {"output", require_arg, 'o'}, {"verbose", no_arg, 'v'},   {"enable-error-stack", optional_arg, 'E'},
+    {"force", no_arg, 'f'},       {"list", require_arg, 'l'}, {"from", require_arg, '1'},
+    {"to", require_arg, '2'},     {NULL, no_arg, '\0'}};
 
 static void usage(const char *prog);
 static void leave(int ret) H5_ATTR_NORETURN;

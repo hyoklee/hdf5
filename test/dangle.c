@@ -318,7 +318,6 @@ test_dangle_datatype2(H5F_close_degree_t degree)
     char  filename[1024];
     hid_t fid;  /* File ID */
     hid_t fapl; /* File access property list */
-    hid_t did;  /* Dataset ID */
     hid_t sid;  /* Dataspace ID */
     hid_t tid;  /* Datatype ID */
 
@@ -348,7 +347,7 @@ test_dangle_datatype2(H5F_close_degree_t degree)
     /* Create a dataset that uses the named datatype & leave it open */
     if ((sid = H5Screate(H5S_SCALAR)) < 0)
         TEST_ERROR;
-    if ((did = H5Dcreate2(fid, DSETNAME, tid, sid, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Dcreate2(fid, DSETNAME, tid, sid, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
     if (H5Sclose(sid) < 0)
         TEST_ERROR;
@@ -503,11 +502,11 @@ test_dangle_force(void)
 {
     char    filename[1024];
     hid_t   fid;         /* File ID */
-    hid_t   gid, gid2;   /* Group IDs */
+    hid_t   gid2;        /* Group IDs */
     hid_t   dsid, dsid2; /* Dataset IDs */
     hid_t   sid;         /* Dataspace ID */
-    hid_t   aid, aid2;   /* Attribute IDs */
-    hid_t   tid, tid2;   /* Named datatype IDs */
+    hid_t   aid2;        /* Attribute IDs */
+    hid_t   tid;         /* Named datatype IDs */
     ssize_t count;       /* Count of open objects */
     hid_t  *objs = NULL; /* Pointer to list of open objects */
     size_t  u;           /* Local index variable */
@@ -531,7 +530,7 @@ test_dangle_force(void)
         TEST_ERROR;
 
     /* Create an attribute on the dataset */
-    if ((aid = H5Acreate2(dsid, ATTRNAME, H5T_NATIVE_INT, sid, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+    if (H5Acreate2(dsid, ATTRNAME, H5T_NATIVE_INT, sid, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Re-open the attribute */
@@ -543,7 +542,7 @@ test_dangle_force(void)
         TEST_ERROR;
 
     /* Open a group ID */
-    if ((gid = H5Gopen2(fid, "/", H5P_DEFAULT)) < 0)
+    if (H5Gopen2(fid, "/", H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Open group again */
@@ -557,7 +556,7 @@ test_dangle_force(void)
         TEST_ERROR;
 
     /* Re-open the named datatype */
-    if ((tid2 = H5Topen2(fid, TYPENAME, H5P_DEFAULT)) < 0)
+    if (H5Topen2(fid, TYPENAME, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
     /* Increment the ref count on all the "second" objects */

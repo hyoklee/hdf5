@@ -24,9 +24,8 @@
 hid_t
 create_faccess_plist(MPI_Comm comm, MPI_Info info, int l_facc_type)
 {
-    hid_t  ret_pl = H5I_INVALID_HID;
-    herr_t ret;      /* generic return value */
-    int    mpi_rank; /* mpi variables */
+    hid_t ret_pl = H5I_INVALID_HID;
+    int   mpi_rank; /* mpi variables */
 
     /* need the rank for error checking macros */
     MPI_Comm_rank(MPI_COMM_WORLD, &mpi_rank);
@@ -39,11 +38,11 @@ create_faccess_plist(MPI_Comm comm, MPI_Info info, int l_facc_type)
 
     if (l_facc_type == FACC_MPIO) {
         /* set Parallel access with communicator */
-        if ((ret = H5Pset_fapl_mpio(ret_pl, comm, info)) < 0)
+        if (H5Pset_fapl_mpio(ret_pl, comm, info) < 0)
             return H5I_INVALID_HID;
-        if ((ret = H5Pset_all_coll_metadata_ops(ret_pl, true)) < 0)
+        if (H5Pset_all_coll_metadata_ops(ret_pl, true) < 0)
             return H5I_INVALID_HID;
-        if ((ret = H5Pset_coll_metadata_write(ret_pl, true)) < 0)
+        if (H5Pset_coll_metadata_write(ret_pl, true) < 0)
             return H5I_INVALID_HID;
         return ret_pl;
     }
@@ -54,14 +53,14 @@ create_faccess_plist(MPI_Comm comm, MPI_Info info, int l_facc_type)
         if ((mpio_pl = H5Pcreate(H5P_FILE_ACCESS)) < 0)
             return H5I_INVALID_HID;
         /* set Parallel access with communicator */
-        if ((ret = H5Pset_fapl_mpio(mpio_pl, comm, info)) < 0)
+        if (H5Pset_fapl_mpio(mpio_pl, comm, info) < 0)
             return H5I_INVALID_HID;
 
         /* setup file access template */
         if ((ret_pl = H5Pcreate(H5P_FILE_ACCESS)) < 0)
             return H5I_INVALID_HID;
         /* set Parallel access with communicator */
-        if ((ret = H5Pset_fapl_split(ret_pl, ".meta", mpio_pl, ".raw", mpio_pl)) < 0)
+        if (H5Pset_fapl_split(ret_pl, ".meta", mpio_pl, ".raw", mpio_pl) < 0)
             return H5I_INVALID_HID;
         if (H5Pclose(mpio_pl) < 0)
             return H5I_INVALID_HID;

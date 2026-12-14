@@ -73,7 +73,6 @@ main(void)
 
     hsize_t coord[NPOINTS][FSPACE_RANK]; /* Array to store selected points
                                              from the file dataspace */
-    herr_t   ret;
     unsigned i, j;
     int      fillvalue = 0; /* Fill value for the dataset */
 
@@ -98,7 +97,7 @@ main(void)
      * Create property list for a dataset and set up fill values.
      */
     plist = H5Pcreate(H5P_DATASET_CREATE);
-    ret   = H5Pset_fill_value(plist, H5T_NATIVE_INT, &fillvalue);
+    H5Pset_fill_value(plist, H5T_NATIVE_INT, &fillvalue);
 
     /*
      * Create dataspace for the dataset in the file.
@@ -123,7 +122,7 @@ main(void)
     count[1]  = 4;
     block[0]  = 3;
     block[1]  = 2;
-    ret       = H5Sselect_hyperslab(fid, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(fid, H5S_SELECT_SET, start, stride, count, block);
 
     /*
      * Create dataspace for the first dataset.
@@ -139,7 +138,7 @@ main(void)
     stride[0] = 1;
     count[0]  = 48;
     block[0]  = 1;
-    ret       = H5Sselect_hyperslab(mid1, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(mid1, H5S_SELECT_SET, start, stride, count, block);
 
     /*
      * Write selection from the vector buffer to the dataset in the file.
@@ -154,12 +153,12 @@ main(void)
      *                    0 41 42  0 43 44  0 45 46  0 47 48
      *                    0  0  0  0  0  0  0  0  0  0  0  0
      */
-    ret = H5Dwrite(dataset, H5T_NATIVE_INT, mid1, fid, H5P_DEFAULT, vector);
+    H5Dwrite(dataset, H5T_NATIVE_INT, mid1, fid, H5P_DEFAULT, vector);
 
     /*
      * Reset the selection for the file dataspace fid.
      */
-    ret = H5Sselect_none(fid);
+    H5Sselect_none(fid);
 
     /*
      * Create dataspace for the second dataset.
@@ -178,12 +177,12 @@ main(void)
     coord[3][0] = 5;
     coord[3][1] = 6;
 
-    ret = H5Sselect_elements(fid, H5S_SELECT_SET, NPOINTS, (const hsize_t *)coord);
+    H5Sselect_elements(fid, H5S_SELECT_SET, NPOINTS, (const hsize_t *)coord);
 
     /*
      * Write new selection of points to the dataset.
      */
-    ret = H5Dwrite(dataset, H5T_NATIVE_INT, mid2, fid, H5P_DEFAULT, values);
+    H5Dwrite(dataset, H5T_NATIVE_INT, mid2, fid, H5P_DEFAULT, values);
 
     /*
      * File dataset should look like this:
@@ -201,19 +200,19 @@ main(void)
     /*
      * Close memory file and memory dataspaces.
      */
-    ret = H5Sclose(mid1);
-    ret = H5Sclose(mid2);
-    ret = H5Sclose(fid);
+    H5Sclose(mid1);
+    H5Sclose(mid2);
+    H5Sclose(fid);
 
     /*
      * Close dataset.
      */
-    ret = H5Dclose(dataset);
+    H5Dclose(dataset);
 
     /*
      * Close the file.
      */
-    ret = H5Fclose(file);
+    H5Fclose(file);
 
     /*
      * Open the file.
@@ -246,7 +245,7 @@ main(void)
     stride[1] = 1;
     count[0]  = 3;
     count[1]  = 4;
-    ret       = H5Sselect_hyperslab(fid, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(fid, H5S_SELECT_SET, start, stride, count, block);
 
     /*
      * Add second selected hyperslab to the selection.
@@ -269,7 +268,7 @@ main(void)
     stride[1] = 1;
     count[0]  = 6;
     count[1]  = 5;
-    ret       = H5Sselect_hyperslab(fid, H5S_SELECT_OR, start, stride, count, block);
+    H5Sselect_hyperslab(fid, H5S_SELECT_OR, start, stride, count, block);
 
     /*
      * Create memory dataspace.
@@ -288,7 +287,7 @@ main(void)
     stride[1] = 1;
     count[0]  = 3;
     count[1]  = 4;
-    ret       = H5Sselect_hyperslab(mid, H5S_SELECT_SET, start, stride, count, block);
+    H5Sselect_hyperslab(mid, H5S_SELECT_SET, start, stride, count, block);
 
     start[0]  = 1;
     start[1]  = 2;
@@ -298,7 +297,7 @@ main(void)
     stride[1] = 1;
     count[0]  = 6;
     count[1]  = 5;
-    ret       = H5Sselect_hyperslab(mid, H5S_SELECT_OR, start, stride, count, block);
+    H5Sselect_hyperslab(mid, H5S_SELECT_OR, start, stride, count, block);
 
     /*
      * Initialize data buffer.
@@ -310,7 +309,7 @@ main(void)
     /*
      * Read data back to the buffer matrix_out.
      */
-    ret = H5Dread(dataset, H5T_NATIVE_INT, mid, fid, H5P_DEFAULT, matrix_out);
+    H5Dread(dataset, H5T_NATIVE_INT, mid, fid, H5P_DEFAULT, matrix_out);
 
     /*
      * Display the result. Memory dataset is:
@@ -333,23 +332,23 @@ main(void)
     /*
      * Close memory file and memory dataspaces.
      */
-    ret = H5Sclose(mid);
-    ret = H5Sclose(fid);
+    H5Sclose(mid);
+    H5Sclose(fid);
 
     /*
      * Close dataset.
      */
-    ret = H5Dclose(dataset);
+    H5Dclose(dataset);
 
     /*
      * Close property list
      */
-    ret = H5Pclose(plist);
+    H5Pclose(plist);
 
     /*
      * Close the file.
      */
-    ret = H5Fclose(file);
+    H5Fclose(file);
 
     return 0;
 }

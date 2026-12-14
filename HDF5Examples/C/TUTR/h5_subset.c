@@ -38,8 +38,6 @@ main(void)
     hid_t file_id, dataset_id; /* handles */
     hid_t dataspace_id, memspace_id;
 
-    herr_t status;
-
     hsize_t count[2];  /* size of subset in the file */
     hsize_t offset[2]; /* subset offset in the file */
     hsize_t stride[2];
@@ -69,7 +67,7 @@ main(void)
                 data[j][i] = 2;
     }
 
-    status = H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
+    H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
 
     printf("\nData Written to File:\n");
     for (i = 0; i < DIM0; i++) {
@@ -77,9 +75,9 @@ main(void)
             printf(" %i", data[i][j]);
         printf("\n");
     }
-    status = H5Sclose(dataspace_id);
-    status = H5Dclose(dataset_id);
-    status = H5Fclose(file_id);
+    H5Sclose(dataspace_id);
+    H5Dclose(dataset_id);
+    H5Fclose(file_id);
 
     /*****************************************************
      * Reopen the file and dataset and write a subset of *
@@ -111,7 +109,7 @@ main(void)
     memspace_id = H5Screate_simple(RANK, dimsm, NULL);
 
     dataspace_id = H5Dget_space(dataset_id);
-    status       = H5Sselect_hyperslab(dataspace_id, H5S_SELECT_SET, offset, stride, count, block);
+    H5Sselect_hyperslab(dataspace_id, H5S_SELECT_SET, offset, stride, count, block);
 
     /* Write a subset of data to the dataset, then read the
        entire dataset back from the file.  */
@@ -123,9 +121,9 @@ main(void)
             sdata[j][i] = 5;
     }
 
-    status = H5Dwrite(dataset_id, H5T_NATIVE_INT, memspace_id, dataspace_id, H5P_DEFAULT, sdata);
+    H5Dwrite(dataset_id, H5T_NATIVE_INT, memspace_id, dataspace_id, H5P_DEFAULT, sdata);
 
-    status = H5Dread(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata);
+    H5Dread(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata);
 
     printf("\nData in File after Subset is Written:\n");
     for (i = 0; i < DIM0; i++) {
@@ -134,8 +132,8 @@ main(void)
         printf("\n");
     }
 
-    status = H5Sclose(memspace_id);
-    status = H5Sclose(dataspace_id);
-    status = H5Dclose(dataset_id);
-    status = H5Fclose(file_id);
+    H5Sclose(memspace_id);
+    H5Sclose(dataspace_id);
+    H5Dclose(dataset_id);
+    H5Fclose(file_id);
 }

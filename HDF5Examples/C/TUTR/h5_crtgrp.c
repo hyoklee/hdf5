@@ -23,8 +23,7 @@ int
 main(void)
 {
 
-    hid_t  file_id, group_id; /* identifiers */
-    herr_t status;
+    hid_t file_id, group_id; /* identifiers */
 
     /* Create a new file using default properties. */
     file_id = H5Fcreate(FILENAME, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
@@ -33,8 +32,8 @@ main(void)
     group_id = H5Gcreate2(file_id, "/MyGroup", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 
     /* Close the group. */
-    status = H5Gclose(group_id);
+    H5Gclose(group_id);
 
     /* Terminate access to the file. */
-    status = H5Fclose(file_id);
+    H5Fclose(file_id);
 }

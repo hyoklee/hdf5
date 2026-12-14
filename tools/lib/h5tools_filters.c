@@ -152,8 +152,9 @@ h5tools_can_encode(H5Z_filter_t filtn)
         case H5Z_FILTER_DEFLATE:
 #ifndef H5_HAVE_FILTER_DEFLATE
             H5TOOLS_GOTO_DONE(0);
-#endif
+#else
             break;
+#endif
 
         case H5Z_FILTER_SZIP:
 #ifndef H5_HAVE_FILTER_SZIP
@@ -186,9 +187,9 @@ h5tools_can_encode(H5Z_filter_t filtn)
                      (H5Z_FILTER_CONFIG_ENCODE_ENABLED | H5Z_FILTER_CONFIG_DECODE_ENABLED)) {
                 H5TOOLS_GOTO_DONE(1);
             }
+            break;
         }
 #endif
-            break;
 
         case H5Z_FILTER_SHUFFLE:
             break;

@@ -1410,6 +1410,81 @@ error:
 } /* end test_family_member_fapl() */
 
 /*-------------------------------------------------------------------------
+ * Function:    test_family_default_printf_name
+ *
+ * Purpose:     Use the family driver without any family-specific FAPL
+ *              configuration and a file name that has no printf-style
+ *              format specifier. The driver should derive member file
+ *              names by inserting "-%06d" before the file extension
+ *              (or at the end, if there is no extension).
+ *
+ * Return:      SUCCEED/FAIL
+ *
+ *-------------------------------------------------------------------------
+ */
+static herr_t
+test_family_default_printf_name(void)
+{
+    const char *names[3]   = {"family_dflt_name.h5", "family_dflt_name.dat", "family_dflt_name"};
+    const char *members[3] = {"family_dflt_name-000000.h5", "family_dflt_name-000000.dat",
+                              "family_dflt_name-000000"};
+    hid_t       fapl_id    = H5I_INVALID_HID;
+    hid_t       file       = H5I_INVALID_HID;
+    int         i;
+
+    TESTING("Family default printf-style member names");
+
+    if ((fapl_id = H5Pcreate(H5P_FILE_ACCESS)) == H5I_INVALID_HID)
+        TEST_ERROR;
+
+    /* Set the family driver without driver info, so its defaults are used */
+    if (H5Pset_driver(fapl_id, H5FD_FAMILY, NULL) < 0)
+        TEST_ERROR;
+
+    for (i = 0; i < 3; i++) {
+        HDremove(members[i]);
+
+        if ((file = H5Fcreate(names[i], H5F_ACC_TRUNC, H5P_DEFAULT, fapl_id)) == H5I_INVALID_HID)
+            TEST_ERROR;
+        if (H5Fclose(file) < 0)
+            TEST_ERROR;
+        file = H5I_INVALID_HID;
+
+        /* The first member file must use the derived name */
+        if (HDaccess(members[i], F_OK) != 0)
+            TEST_ERROR;
+
+        /* The derived name must also work for re-opening the file */
+        if ((file = H5Fopen(names[i], H5F_ACC_RDONLY, fapl_id)) == H5I_INVALID_HID)
+            TEST_ERROR;
+        if (H5Fclose(file) < 0)
+            TEST_ERROR;
+        file = H5I_INVALID_HID;
+
+        HDremove(members[i]);
+    }
+
+    if (H5Pclose(fapl_id) < 0)
+        TEST_ERROR;
+
+    PASSED();
+    return SUCCEED;
+
+error:
+    H5E_BEGIN_TRY
+    {
+        H5Fclose(file);
+        H5Pclose(fapl_id);
+    }
+    H5E_END_TRY
+
+    for (i = 0; i < 3; i++)
+        HDremove(members[i]);
+
+    return FAIL;
+} /* end test_family_default_printf_name() */
+
+/*-------------------------------------------------------------------------
  * Function:    test_multi_opens
  *
  * Purpose:     Private function for test_multi() to tests wrong ways of
@@ -5907,6 +5982,7 @@ main(void)
     nerrors += test_family() < 0 ? 1 : 0;
     nerrors += test_family_compat() < 0 ? 1 : 0;
     nerrors += test_family_member_fapl() < 0 ? 1 : 0;
+    nerrors += test_family_default_printf_name() < 0 ? 1 : 0;
     nerrors += test_multi() < 0 ? 1 : 0;
     nerrors += test_multi_compat() < 0 ? 1 : 0;
     nerrors += test_log() < 0 ? 1 : 0;

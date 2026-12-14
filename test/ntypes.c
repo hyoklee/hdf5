@@ -3081,9 +3081,11 @@ test__Float16(hid_t file)
         TEST_ERROR;
 
     /* Initialize the data */
+    H5_WARN_NONSTD_SUFFIX_OFF
     for (size_t i = 0; i < DIM0; i++)
         for (size_t j = 0; j < DIM1; j++)
             ipoints->arr[i][j] = (H5__Float16)(rand() / (double)RAND_MAX);
+    H5_WARN_NONSTD_SUFFIX_ON
 
     /* Create the data space */
     dims[0] = DIM0;

@@ -28,13 +28,11 @@ main(void)
 {
     hid_t file, filetype, memtype, space, dset, attr;
     /* Handles */
-    herr_t  status;
     hsize_t dims[2] = {DIM0, DIM1};
     phase_t wdata[DIM0][DIM1], /* Write buffer */
         **rdata,               /* Read buffer */
         val;
     char   *names[4] = {"SOLID", "LIQUID", "GAS", "PLASMA"}, name[NAME_BUF_SIZE];
-    int     ndims;
     hsize_t i, j;
 
     /*
@@ -42,7 +40,7 @@ main(void)
      */
     for (i = 0; i < DIM0; i++)
         for (j = 0; j < DIM1; j++)
-            wdata[i][j] = (phase_t)((i + 1) * j - j) % (int)(PLASMA + 1);
+            wdata[i][j] = (phase_t)(((i + 1) * j - j) % (hsize_t)(PLASMA + 1));
 
     /*
      * Create a new file using the default properties.
@@ -61,22 +59,22 @@ main(void)
         /*
          * Insert enumerated value for memtype.
          */
-        val    = (phase_t)i;
-        status = H5Tenum_insert(memtype, names[i], &val);
+        val = (phase_t)i;
+        H5Tenum_insert(memtype, names[i], &val);
         /*
          * Insert enumerated value for filetype.  We must first convert
          * the numerical value val to the base type of the destination.
          */
-        status = H5Tconvert(M_BASET, F_BASET, 1, &val, NULL, H5P_DEFAULT);
-        status = H5Tenum_insert(filetype, names[i], &val);
+        H5Tconvert(M_BASET, F_BASET, 1, &val, NULL, H5P_DEFAULT);
+        H5Tenum_insert(filetype, names[i], &val);
     }
 
     /*
      * Create dataset with a null dataspace.
      */
-    space  = H5Screate(H5S_NULL);
-    dset   = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Sclose(space);
+    space = H5Screate(H5S_NULL);
+    dset  = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Sclose(space);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -87,17 +85,17 @@ main(void)
     /*
      * Create the attribute and write the enumerated data to it.
      */
-    attr   = H5Acreate(dset, ATTRIBUTE, filetype, space, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Awrite(attr, memtype, wdata[0]);
+    attr = H5Acreate(dset, ATTRIBUTE, filetype, space, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(attr, memtype, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -119,7 +117,7 @@ main(void)
      * in steps.
      */
     space = H5Aget_space(attr);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
     /*
      * Allocate array of pointers to rows.
@@ -140,7 +138,7 @@ main(void)
     /*
      * Read the data.
      */
-    status = H5Aread(attr, memtype, rdata[0]);
+    H5Aread(attr, memtype, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -153,7 +151,7 @@ main(void)
             /*
              * Get the name of the enumeration member.
              */
-            status = H5Tenum_nameof(memtype, &rdata[i][j], name, NAME_BUF_SIZE);
+            H5Tenum_nameof(memtype, &rdata[i][j], name, NAME_BUF_SIZE);
             printf(" %-6s", name);
         }
         printf("]\n");
@@ -164,11 +162,11 @@ main(void)
      */
     free(rdata[0]);
     free(rdata);
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     return 0;
 }

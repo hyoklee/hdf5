@@ -24,13 +24,12 @@ main(void)
 {
     hid_t file, filetype, memtype, space, dset;
     /* Handles */
-    herr_t  status;
     hsize_t dims[1] = {DIM0};
     size_t  sdim;
     char    wdata[DIM0][SDIM] = {"Parting", "is such", "sweet", "sorrow."},
          /* Write buffer */
         **rdata; /* Read buffer */
-    int ndims, i;
+    int i;
 
     /*
      * Create a new file using the default properties.
@@ -43,9 +42,9 @@ main(void)
      * for the null terminator in the file.
      */
     filetype = H5Tcopy(H5T_FORTRAN_S1);
-    status   = H5Tset_size(filetype, SDIM - 1);
-    memtype  = H5Tcopy(H5T_C_S1);
-    status   = H5Tset_size(memtype, SDIM);
+    H5Tset_size(filetype, SDIM - 1);
+    memtype = H5Tcopy(H5T_C_S1);
+    H5Tset_size(memtype, SDIM);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -56,17 +55,17 @@ main(void)
     /*
      * Create the dataset and write the string data to it.
      */
-    dset   = H5Dcreate(file, DATASET, filetype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Dwrite(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    dset = H5Dcreate(file, DATASET, filetype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Dwrite(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -94,7 +93,7 @@ main(void)
      * in steps.
      */
     space = H5Dget_space(dset);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
     /*
      * Allocate array of pointers to rows.
@@ -116,12 +115,12 @@ main(void)
      * Create the memory datatype.
      */
     memtype = H5Tcopy(H5T_C_S1);
-    status  = H5Tset_size(memtype, sdim);
+    H5Tset_size(memtype, sdim);
 
     /*
      * Read the data.
      */
-    status = H5Dread(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -134,11 +133,11 @@ main(void)
      */
     free(rdata[0]);
     free(rdata);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     return 0;
 }

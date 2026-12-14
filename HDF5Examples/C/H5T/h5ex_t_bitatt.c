@@ -22,11 +22,10 @@ int
 main(void)
 {
     hid_t         file, space, dset, attr; /* Handles */
-    herr_t        status;
     hsize_t       dims[2] = {DIM0, DIM1};
     unsigned char wdata[DIM0][DIM1], /* Write buffer */
         **rdata;                     /* Read buffer */
-    int     ndims, A, B, C, D;
+    int     A, B, C, D;
     hsize_t i, j;
 
     /*
@@ -50,9 +49,9 @@ main(void)
     /*
      * Create dataset with a null dataspace.
      */
-    space  = H5Screate(H5S_NULL);
-    dset   = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Sclose(space);
+    space = H5Screate(H5S_NULL);
+    dset  = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Sclose(space);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -63,16 +62,16 @@ main(void)
     /*
      * Create the attribute and write the bitfield data to it.
      */
-    attr   = H5Acreate(dset, ATTRIBUTE, H5T_STD_B8BE, space, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Awrite(attr, H5T_NATIVE_B8, wdata[0]);
+    attr = H5Acreate(dset, ATTRIBUTE, H5T_STD_B8BE, space, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(attr, H5T_NATIVE_B8, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -94,7 +93,7 @@ main(void)
      * in steps.
      */
     space = H5Aget_space(attr);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
     /*
      * Allocate array of pointers to rows.
@@ -115,7 +114,7 @@ main(void)
     /*
      * Read the data.
      */
-    status = H5Aread(attr, H5T_NATIVE_B8, rdata[0]);
+    H5Aread(attr, H5T_NATIVE_B8, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -138,10 +137,10 @@ main(void)
      */
     free(rdata[0]);
     free(rdata);
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     return 0;
 }

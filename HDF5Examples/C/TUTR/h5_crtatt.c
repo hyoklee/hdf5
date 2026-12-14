@@ -26,7 +26,6 @@ main(void)
     hid_t   file_id, dataset_id, attribute_id, dataspace_id; /* identifiers */
     hsize_t dims;
     int     attr_data[2];
-    herr_t  status;
 
     /* Initialize the attribute data. */
     attr_data[0] = 100;
@@ -46,17 +45,17 @@ main(void)
     attribute_id = H5Acreate2(dataset_id, "Units", H5T_STD_I32BE, dataspace_id, H5P_DEFAULT, H5P_DEFAULT);
 
     /* Write the attribute data. */
-    status = H5Awrite(attribute_id, H5T_NATIVE_INT, attr_data);
+    H5Awrite(attribute_id, H5T_NATIVE_INT, attr_data);
 
     /* Close the attribute. */
-    status = H5Aclose(attribute_id);
+    H5Aclose(attribute_id);
 
     /* Close the dataspace. */
-    status = H5Sclose(dataspace_id);
+    H5Sclose(dataspace_id);
 
     /* Close to the dataset. */
-    status = H5Dclose(dataset_id);
+    H5Dclose(dataset_id);
 
     /* Close the file. */
-    status = H5Fclose(file_id);
+    H5Fclose(file_id);
 }

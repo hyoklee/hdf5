@@ -1044,9 +1044,9 @@ Wstrcasestr_wrap(const char *haystack, const char *needle)
 herr_t
 H5_dirname(const char *path, char **dirname)
 {
-    char  *sep;
-    char  *out       = NULL;
-    herr_t ret_value = SUCCEED;
+    const char *sep;
+    char       *out       = NULL;
+    herr_t      ret_value = SUCCEED;
 
     FUNC_ENTER_NOAPI_NOINIT
 
@@ -1328,7 +1328,7 @@ H5_get_option(int argc, const char *const *argv, const char *opts, const struct 
         free(arg);
     }
     else {
-        char *cp; /* pointer into current token */
+        const char *cp; /* pointer into current token */
 
         /* short command line option */
         optchar = argv[H5_optind][sp];

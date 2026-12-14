@@ -1031,7 +1031,7 @@ parse_start:
                 break;
 
             case 'm': {
-                char *format_specifier, *plus_flag;
+                const char *format_specifier, *plus_flag;
 
                 /* specify alternative floating point printing format */
                 fp_format = H5_optarg;

@@ -34,7 +34,6 @@ main(void)
     hid_t fid1, fid2, gid; /* Files and group identifiers */
     hid_t did, tid, sid;   /* Dataset and datatype identifiers */
 
-    herr_t  status;
     hsize_t dims[] = {NX, NY}; /* Dataset dimensions */
 
     int i, j;
@@ -71,7 +70,7 @@ main(void)
     /*
      * Write data to the dataset.
      */
-    status = H5Dwrite(did, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, bm);
+    H5Dwrite(did, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, bm);
 
     /*
      * Close all identifiers.
@@ -94,9 +93,9 @@ main(void)
     /*
      * Access dataset D in the first file under /G/D name.
      */
-    did    = H5Dopen2(fid1, "/G/D", H5P_DEFAULT);
-    tid    = H5Dget_type(did);
-    status = H5Dread(did, tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, bm_out);
+    did = H5Dopen2(fid1, "/G/D", H5P_DEFAULT);
+    tid = H5Dget_type(did);
+    H5Dread(did, tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, bm_out);
 
     /*
      * Print out the data.

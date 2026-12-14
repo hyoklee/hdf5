@@ -34,7 +34,6 @@ main(void)
     hid_t      did_b, sid_b, tid_b;
     hid_t      did_r, tid_r, sid_r;
     H5O_type_t obj_type;
-    herr_t     status;
 
     hobj_ref_t *wbuf; /* buffer to write to disk */
     hobj_ref_t *rbuf; /* buffer to read from disk */
@@ -84,7 +83,7 @@ main(void)
     /*
      *  Write dataset R using default transfer properties.
      */
-    status = H5Dwrite(did_r, H5T_STD_REF_OBJ, H5S_ALL, H5S_ALL, H5P_DEFAULT, wbuf);
+    H5Dwrite(did_r, H5T_STD_REF_OBJ, H5S_ALL, H5S_ALL, H5P_DEFAULT, wbuf);
 
     /*
      *  Close all objects.
@@ -108,17 +107,17 @@ main(void)
     /*
      *  Open and read dataset "R".
      */
-    did_r  = H5Dopen2(fid, "R", H5P_DEFAULT);
-    status = H5Dread(did_r, H5T_STD_REF_OBJ, H5S_ALL, H5S_ALL, H5P_DEFAULT, rbuf);
+    did_r = H5Dopen2(fid, "R", H5P_DEFAULT);
+    H5Dread(did_r, H5T_STD_REF_OBJ, H5S_ALL, H5S_ALL, H5P_DEFAULT, rbuf);
 
     /*
      * Find the type of referenced objects.
      */
-    status = H5Rget_obj_type2(did_r, H5R_OBJECT, &rbuf[0], &obj_type);
+    H5Rget_obj_type2(did_r, H5R_OBJECT, &rbuf[0], &obj_type);
     if (obj_type == H5O_TYPE_GROUP)
         printf("First dereferenced object is a group. \n");
 
-    status = H5Rget_obj_type2(did_r, H5R_OBJECT, &rbuf[1], &obj_type);
+    H5Rget_obj_type2(did_r, H5R_OBJECT, &rbuf[1], &obj_type);
     if (obj_type == H5O_TYPE_DATASET)
         printf("Second dereferenced object is a dataset. \n");
 

@@ -27,12 +27,10 @@ main(void)
     hid_t filetype = H5I_INVALID_HID;
     hid_t memtype  = H5I_INVALID_HID;
     /* Handles */
-    herr_t  status;
     hsize_t dims[1]  = {DIM0};
     hsize_t adims[2] = {ADIM0, ADIM1};
     int     wdata[DIM0][ADIM0][ADIM1]; /* Write buffer */
     int  ***rdata = NULL;              /* Read buffer */
-    int     ndims;
     hsize_t i, j, k;
 
     /*
@@ -64,17 +62,17 @@ main(void)
     /*
      * Create the dataset and write the array data to it.
      */
-    dset   = H5Dcreate(file, DATASET, filetype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Dwrite(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0][0]);
+    dset = H5Dcreate(file, DATASET, filetype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Dwrite(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0][0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -93,7 +91,7 @@ main(void)
      * Get the datatype and its dimensions.
      */
     filetype = H5Dget_type(dset);
-    ndims    = H5Tget_array_dims(filetype, adims);
+    H5Tget_array_dims(filetype, adims);
 
     /*
      * Get dataspace and allocate memory for read buffer.  This is a
@@ -101,7 +99,7 @@ main(void)
      * the dynamic allocation must be done in steps.
      */
     space = H5Dget_space(dset);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
     /*
      * Allocate array of pointers to two-dimensional arrays (the
@@ -138,7 +136,7 @@ main(void)
     /*
      * Read the data.
      */
-    status = H5Dread(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0][0]);
+    H5Dread(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0][0]);
 
     /*
      * Output the data to the screen.
@@ -160,11 +158,11 @@ main(void)
     free(rdata[0][0]);
     free(rdata[0]);
     free(rdata);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     return 0;
 }

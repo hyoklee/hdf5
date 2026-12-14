@@ -924,7 +924,7 @@ H5F_prefix_open_file(bool try, H5F_t **_file, H5F_t *primary_file, H5F_prefix_op
 
         /* Adjust temporary file name if file not opened */
         if (NULL == src_file) {
-            char *ptr;
+            const char *ptr;
 
             /* Get last component of file_name */
             H5_GET_LAST_DELIMITER(file_name, ptr)

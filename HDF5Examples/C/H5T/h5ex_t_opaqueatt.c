@@ -28,13 +28,11 @@ int
 main(void)
 {
     hid_t   file, space, dtype, dset, attr; /* Handles */
-    herr_t  status;
     hsize_t dims[1] = {DIM0};
     size_t  len;
     char    wdata[DIM0 * LEN], /* Write buffer */
         *rdata,                /* Read buffer */
         str[LEN] = "OPAQUE", *tag;
-    int     ndims;
     hsize_t i, j;
 
     /*
@@ -54,17 +52,17 @@ main(void)
     /*
      * Create dataset with a null dataspace.
      */
-    space  = H5Screate(H5S_NULL);
-    dset   = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Sclose(space);
+    space = H5Screate(H5S_NULL);
+    dset  = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Sclose(space);
 
     /*
      * Create opaque datatype and set the tag to something appropriate.
      * For this example we will write and view the data as a character
      * array.
      */
-    dtype  = H5Tcreate(H5T_OPAQUE, LEN);
-    status = H5Tset_tag(dtype, "Character array");
+    dtype = H5Tcreate(H5T_OPAQUE, LEN);
+    H5Tset_tag(dtype, "Character array");
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -75,17 +73,17 @@ main(void)
     /*
      * Create the attribute and write the opaque data to it.
      */
-    attr   = H5Acreate(dset, ATTRIBUTE, dtype, space, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Awrite(attr, dtype, wdata);
+    attr = H5Acreate(dset, ATTRIBUTE, dtype, space, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(attr, dtype, wdata);
 
     /*
      * Close and release resources.
      */
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(dtype);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(dtype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -114,13 +112,13 @@ main(void)
      * Get dataspace and allocate memory for read buffer.
      */
     space = H5Aget_space(attr);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
     rdata = (char *)malloc(dims[0] * len);
 
     /*
      * Read the data.
      */
-    status = H5Aread(attr, dtype, rdata);
+    H5Aread(attr, dtype, rdata);
 
     /*
      * Output the data to the screen.
@@ -142,11 +140,11 @@ main(void)
 #else
     free(tag);
 #endif
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(dtype);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(dtype);
+    H5Fclose(file);
 
     return 0;
 }

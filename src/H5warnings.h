@@ -244,6 +244,12 @@
 #if defined(__clang__)
 #define H5_WARN_NONSTD_SUFFIX_OFF H5_WARN_OFF("pedantic")
 #define H5_WARN_NONSTD_SUFFIX_ON  H5_WARN_ON("pedantic")
+/* NVHPC (defines __GNUC__, so check first). nvc warns about any
+ * conversion to _Float16, even an explicit cast, as lossy.
+ */
+#elif defined(__NVCOMPILER) && !defined(H5_SHOW_ALL_WARNINGS)
+#define H5_WARN_NONSTD_SUFFIX_OFF _Pragma("diag_suppress lossy_conversion")
+#define H5_WARN_NONSTD_SUFFIX_ON  _Pragma("diag_default lossy_conversion")
 /* gcc 14+ */
 #elif defined(__GNUC__) && __GNUC__ >= 14
 #define H5_WARN_NONSTD_SUFFIX_OFF H5_WARN_OFF("c11-c23-compat")

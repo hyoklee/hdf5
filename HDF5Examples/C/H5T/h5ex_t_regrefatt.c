@@ -48,7 +48,6 @@ main(void)
     hssize_t npoints;
     ssize_t  size;
     char    *name = NULL;
-    int      ndims;
     hsize_t  i;
     char     wdata2[DS2DIM0][DS2DIM1] = {"The quick brown", "fox jumps over ", "the 5 lazy dogs"};
     char    *rdata2                   = NULL;
@@ -57,12 +56,10 @@ main(void)
     hid_t      ref_type = H5T_STD_REF; /* Reference datatype */
     H5R_ref_t  wdata[DIM0];            /* buffer to write to disk */
     H5R_ref_t *rdata = NULL;           /* buffer to read into*/
-    H5R_type_t objtype;                /* Reference type */
 #else
     hid_t            ref_type = H5T_STD_REF_DSETREG; /* Reference datatype */
     hdset_reg_ref_t  wdata[DIM0];                    /* Write buffer */
     hdset_reg_ref_t *rdata = NULL;                   /* Read buffer */
-    H5O_type_t       objtype;
 #endif
 
     /*
@@ -170,7 +167,7 @@ main(void)
      * Get dataspace and allocate memory for read buffer.
      */
     space = H5Aget_space(attr);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
     rdata = (H5R_ref_t *)malloc(dims[0] * sizeof(H5R_ref_t));

@@ -32,7 +32,6 @@ main(void)
     hid_t        space = H5I_INVALID_HID;
     hid_t        dset  = H5I_INVALID_HID;
     hid_t        dcpl  = H5I_INVALID_HID;
-    herr_t       status;
     htri_t       avail;
     H5Z_filter_t filter_type;
     hsize_t      dims[2]    = {DIM0, DIM1};
@@ -46,7 +45,6 @@ main(void)
     int          wdata[DIM0][DIM1];    /* Write buffer */
     int          wdata2[EDIM0][EDIM1]; /* Write buffer for extension */
     int        **rdata = NULL;         /* Read buffer */
-    int          ndims;
     hsize_t      i, j;
 
     /*
@@ -61,7 +59,7 @@ main(void)
         printf("gzip filter not available.\n");
         return 1;
     }
-    status = H5Zget_filter_info(H5Z_FILTER_DEFLATE, &filter_info);
+    H5Zget_filter_info(H5Z_FILTER_DEFLATE, &filter_info);
     if (!(filter_info & H5Z_FILTER_CONFIG_ENCODE_ENABLED) ||
         !(filter_info & H5Z_FILTER_CONFIG_DECODE_ENABLED)) {
         printf("gzip filter not available for encoding and decoding.\n");
@@ -91,9 +89,9 @@ main(void)
      * Create the dataset creation property list, add the gzip
      * compression filter and set the chunk size.
      */
-    dcpl   = H5Pcreate(H5P_DATASET_CREATE);
-    status = H5Pset_deflate(dcpl, 9);
-    status = H5Pset_chunk(dcpl, 2, chunk);
+    dcpl = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_deflate(dcpl, 9);
+    H5Pset_chunk(dcpl, 2, chunk);
 
     /*
      * Create the compressed unlimited dataset.
@@ -103,15 +101,15 @@ main(void)
     /*
      * Write the data to the dataset.
      */
-    status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * In this next section we read back the data, extend the dataset,
@@ -130,7 +128,7 @@ main(void)
      * in steps.
      */
     space = H5Dget_space(dset);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
 
     /*
      * Allocate array of pointers to rows.
@@ -151,7 +149,7 @@ main(void)
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -164,12 +162,12 @@ main(void)
         printf("]\n");
     }
 
-    status = H5Sclose(space);
+    H5Sclose(space);
 
     /*
      * Extend the dataset.
      */
-    status = H5Dset_extent(dset, extdims);
+    H5Dset_extent(dset, extdims);
 
     /*
      * Retrieve the dataspace for the newly extended dataset.
@@ -186,7 +184,7 @@ main(void)
     /*
      * Select the entire dataspace.
      */
-    status = H5Sselect_all(space);
+    H5Sselect_all(space);
 
     /*
      * Subtract a hyperslab reflecting the original dimensions from the
@@ -197,21 +195,21 @@ main(void)
     start[1] = 0;
     count[0] = dims[0];
     count[1] = dims[1];
-    status   = H5Sselect_hyperslab(space, H5S_SELECT_NOTB, start, NULL, count, NULL);
+    H5Sselect_hyperslab(space, H5S_SELECT_NOTB, start, NULL, count, NULL);
 
     /*
      * Write the data to the selected portion of the dataset.
      */
-    status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, space, H5P_DEFAULT, wdata2[0]);
+    H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, space, H5P_DEFAULT, wdata2[0]);
 
     /*
      * Close and release resources.
      */
     free(rdata[0]);
     free(rdata);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * Now we simply read back the data and output it to the screen.
@@ -258,8 +256,8 @@ main(void)
     /*
      * Get dataspace and allocate memory for the read buffer as before.
      */
-    space    = H5Dget_space(dset);
-    ndims    = H5Sget_simple_extent_dims(space, dims, NULL);
+    space = H5Dget_space(dset);
+    H5Sget_simple_extent_dims(space, dims, NULL);
     rdata    = (int **)malloc(dims[0] * sizeof(int *));
     rdata[0] = (int *)malloc(dims[0] * dims[1] * sizeof(int));
     for (i = 1; i < dims[0]; i++)
@@ -268,7 +266,7 @@ main(void)
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -286,10 +284,10 @@ main(void)
      */
     free(rdata[0]);
     free(rdata);
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     return 0;
 }

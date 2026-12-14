@@ -30,7 +30,6 @@ main(void)
     hid_t dtype = H5I_INVALID_HID;
     hid_t dcpl  = H5I_INVALID_HID;
     /* Handles */
-    herr_t       status;
     htri_t       avail;
     H5Z_filter_t filter_type;
     hsize_t      dims[2]  = {DIM0, DIM1};
@@ -55,7 +54,7 @@ main(void)
         printf("N-Bit filter not available.\n");
         return 1;
     }
-    status = H5Zget_filter_info(H5Z_FILTER_NBIT, &filter_info);
+    H5Zget_filter_info(H5Z_FILTER_NBIT, &filter_info);
     if (!(filter_info & H5Z_FILTER_CONFIG_ENCODE_ENABLED) ||
         !(filter_info & H5Z_FILTER_CONFIG_DECODE_ENABLED)) {
         printf("N-Bit filter not available for encoding and decoding.\n");
@@ -85,17 +84,17 @@ main(void)
      * uncompressed size of 32 bits, but will have a size of 16 bits
      * after being packed by the N-Bit filter.
      */
-    dtype  = H5Tcopy(H5T_STD_I32LE);
-    status = H5Tset_precision(dtype, 16);
-    status = H5Tset_offset(dtype, 5);
+    dtype = H5Tcopy(H5T_STD_I32LE);
+    H5Tset_precision(dtype, 16);
+    H5Tset_offset(dtype, 5);
 
     /*
      * Create the dataset creation property list, add the N-Bit filter
      * and set the chunk size.
      */
-    dcpl   = H5Pcreate(H5P_DATASET_CREATE);
-    status = H5Pset_nbit(dcpl);
-    status = H5Pset_chunk(dcpl, 2, chunk);
+    dcpl = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_nbit(dcpl);
+    H5Pset_chunk(dcpl, 2, chunk);
 
     /*
      * Create the dataset.
@@ -105,16 +104,16 @@ main(void)
     /*
      * Write the data to the dataset.
      */
-    status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Tclose(dtype);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Tclose(dtype);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.
@@ -161,7 +160,7 @@ main(void)
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Find the maximum value in the dataset, to verify that it was
@@ -181,9 +180,9 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     return 0;
 }

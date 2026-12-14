@@ -34,11 +34,9 @@ main(void)
 {
     hid_t file, filetype, memtype, strtype, space, dset;
     /* Handles */
-    herr_t   status;
     hsize_t  dims[1] = {DIM0};
     sensor_t wdata[DIM0], /* Write buffer */
         *rdata;           /* Read buffer */
-    int     ndims;
     hsize_t i;
 
     /*
@@ -70,16 +68,16 @@ main(void)
      * Create variable-length string datatype.
      */
     strtype = H5Tcopy(H5T_C_S1);
-    status  = H5Tset_size(strtype, H5T_VARIABLE);
+    H5Tset_size(strtype, H5T_VARIABLE);
 
     /*
      * Create the compound datatype for memory.
      */
     memtype = H5Tcreate(H5T_COMPOUND, sizeof(sensor_t));
-    status  = H5Tinsert(memtype, "Serial number", HOFFSET(sensor_t, serial_no), H5T_NATIVE_INT);
-    status  = H5Tinsert(memtype, "Location", HOFFSET(sensor_t, location), strtype);
-    status  = H5Tinsert(memtype, "Temperature (F)", HOFFSET(sensor_t, temperature), H5T_NATIVE_DOUBLE);
-    status  = H5Tinsert(memtype, "Pressure (inHg)", HOFFSET(sensor_t, pressure), H5T_NATIVE_DOUBLE);
+    H5Tinsert(memtype, "Serial number", HOFFSET(sensor_t, serial_no), H5T_NATIVE_INT);
+    H5Tinsert(memtype, "Location", HOFFSET(sensor_t, location), strtype);
+    H5Tinsert(memtype, "Temperature (F)", HOFFSET(sensor_t, temperature), H5T_NATIVE_DOUBLE);
+    H5Tinsert(memtype, "Pressure (inHg)", HOFFSET(sensor_t, pressure), H5T_NATIVE_DOUBLE);
 
     /*
      * Create the compound datatype for the file.  Because the standard
@@ -88,10 +86,10 @@ main(void)
      * offset of each member.
      */
     filetype = H5Tcreate(H5T_COMPOUND, 8 + sizeof(hvl_t) + 8 + 8);
-    status   = H5Tinsert(filetype, "Serial number", 0, H5T_STD_I64BE);
-    status   = H5Tinsert(filetype, "Location", 8, strtype);
-    status   = H5Tinsert(filetype, "Temperature (F)", 8 + sizeof(hvl_t), H5T_IEEE_F64BE);
-    status   = H5Tinsert(filetype, "Pressure (inHg)", 8 + sizeof(hvl_t) + 8, H5T_IEEE_F64BE);
+    H5Tinsert(filetype, "Serial number", 0, H5T_STD_I64BE);
+    H5Tinsert(filetype, "Location", 8, strtype);
+    H5Tinsert(filetype, "Temperature (F)", 8 + sizeof(hvl_t), H5T_IEEE_F64BE);
+    H5Tinsert(filetype, "Pressure (inHg)", 8 + sizeof(hvl_t) + 8, H5T_IEEE_F64BE);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -102,16 +100,16 @@ main(void)
     /*
      * Create the dataset and write the compound data to it.
      */
-    dset   = H5Dcreate(file, DATASET, filetype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Dwrite(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata);
+    dset = H5Dcreate(file, DATASET, filetype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Dwrite(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata);
 
     /*
      * Close and release resources.
      */
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -130,13 +128,13 @@ main(void)
      * Get dataspace and allocate memory for read buffer.
      */
     space = H5Dget_space(dset);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
     rdata = (sensor_t *)malloc(dims[0] * sizeof(sensor_t));
 
     /*
      * Read the data.
      */
-    status = H5Dread(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata);
+    H5Dread(dset, memtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata);
 
     /*
      * Output the data to the screen.
@@ -155,16 +153,16 @@ main(void)
      * case).
      */
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Treclaim(memtype, space, H5P_DEFAULT, rdata);
+    H5Treclaim(memtype, space, H5P_DEFAULT, rdata);
 #else
-    status = H5Dvlen_reclaim(memtype, space, H5P_DEFAULT, rdata);
+    H5Dvlen_reclaim(memtype, space, H5P_DEFAULT, rdata);
 #endif
     free(rdata);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(memtype);
-    status = H5Tclose(strtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(memtype);
+    H5Tclose(strtype);
+    H5Fclose(file);
 
     return 0;
 }

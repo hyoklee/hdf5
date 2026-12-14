@@ -34,7 +34,6 @@ main(int argc, char **argv)
     hsize_t offset[2];
     hid_t   plist_id; /* property list identifier */
     int     i;
-    herr_t  status;
 
     /*
      * MPI variables
@@ -138,7 +137,7 @@ main(int argc, char **argv)
      * Select hyperslab in the file.
      */
     filespace = H5Dget_space(dset_id);
-    status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, stride, count, block);
+    H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, stride, count, block);
 
     /*
      * Initialize data buffer
@@ -154,7 +153,7 @@ main(int argc, char **argv)
     plist_id = H5Pcreate(H5P_DATASET_XFER);
     H5Pset_dxpl_mpio(plist_id, H5FD_MPIO_COLLECTIVE);
 
-    status = H5Dwrite(dset_id, H5T_NATIVE_INT, memspace, filespace, plist_id, data);
+    H5Dwrite(dset_id, H5T_NATIVE_INT, memspace, filespace, plist_id, data);
     free(data);
 
     /*

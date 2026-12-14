@@ -33,7 +33,6 @@ main(void)
     unsigned     flags, filter_info;
     H5Z_filter_t filter_type;
 
-    herr_t  status;
     hsize_t dims[2];
     hsize_t cdims[2];
 
@@ -59,17 +58,17 @@ main(void)
     /* Dataset must be chunked for compression */
     cdims[0] = 20;
     cdims[1] = 20;
-    status   = H5Pset_chunk(plist_id, 2, cdims);
+    H5Pset_chunk(plist_id, 2, cdims);
 
     /* Set ZLIB / DEFLATE Compression using compression level 6.
      * To use SZIP Compression comment out these lines.
      */
-    status = H5Pset_deflate(plist_id, 6);
+    H5Pset_deflate(plist_id, 6);
 
     /* Uncomment these lines to set SZIP Compression
     szip_options_mask = H5_SZIP_NN_OPTION_MASK;
     szip_pixels_per_block = 16;
-    status = H5Pset_szip (plist_id, szip_options_mask, szip_pixels_per_block);
+    H5Pset_szip (plist_id, szip_options_mask, szip_pixels_per_block);
     */
 
     dataset_id = H5Dcreate2(file_id, "Compressed_Data", H5T_STD_I32BE, dataspace_id, H5P_DEFAULT, plist_id,
@@ -79,12 +78,12 @@ main(void)
         for (j = 0; j < DIM1; j++)
             buf[i][j] = i + j;
 
-    status = H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf);
+    H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf);
 
-    status = H5Sclose(dataspace_id);
-    status = H5Dclose(dataset_id);
-    status = H5Pclose(plist_id);
-    status = H5Fclose(file_id);
+    H5Sclose(dataspace_id);
+    H5Dclose(dataset_id);
+    H5Pclose(plist_id);
+    H5Fclose(file_id);
 
     /* Now reopen the file and dataset in the file. */
     file_id    = H5Fopen(FILENAME, H5F_ACC_RDWR, H5P_DEFAULT);
@@ -112,9 +111,9 @@ main(void)
         }
     }
 
-    status = H5Dread(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rbuf);
+    H5Dread(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rbuf);
 
-    status = H5Dclose(dataset_id);
-    status = H5Pclose(plist_id);
-    status = H5Fclose(file_id);
+    H5Dclose(dataset_id);
+    H5Pclose(plist_id);
+    H5Fclose(file_id);
 }

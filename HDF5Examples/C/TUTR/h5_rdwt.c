@@ -23,9 +23,8 @@ int
 main(void)
 {
 
-    hid_t  file_id, dataset_id; /* identifiers */
-    herr_t status;
-    int    i, j, dset_data[4][6];
+    hid_t file_id, dataset_id; /* identifiers */
+    int   i, j, dset_data[4][6];
 
     /* Initialize the dataset. */
     for (i = 0; i < 4; i++)
@@ -39,13 +38,13 @@ main(void)
     dataset_id = H5Dopen2(file_id, "/dset", H5P_DEFAULT);
 
     /* Write the dataset. */
-    status = H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset_data);
+    H5Dwrite(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset_data);
 
-    status = H5Dread(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset_data);
+    H5Dread(dataset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, dset_data);
 
     /* Close the dataset. */
-    status = H5Dclose(dataset_id);
+    H5Dclose(dataset_id);
 
     /* Close the file. */
-    status = H5Fclose(file_id);
+    H5Fclose(file_id);
 }

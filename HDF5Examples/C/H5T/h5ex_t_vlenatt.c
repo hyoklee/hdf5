@@ -29,11 +29,10 @@ main(void)
 {
     hid_t file, filetype, memtype, space, dset, attr;
     /* Handles */
-    herr_t status;
-    hvl_t  wdata[2], /* Array of vlen structures */
-        *rdata;      /* Pointer to vlen structures */
+    hvl_t wdata[2], /* Array of vlen structures */
+        *rdata;     /* Pointer to vlen structures */
     hsize_t dims[1] = {2};
-    int    *ptr, ndims;
+    int    *ptr;
     hsize_t i, j;
 
     /*
@@ -68,9 +67,9 @@ main(void)
     /*
      * Create dataset with a null dataspace.
      */
-    space  = H5Screate(H5S_NULL);
-    dset   = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Sclose(space);
+    space = H5Screate(H5S_NULL);
+    dset  = H5Dcreate(file, DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Sclose(space);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -81,8 +80,8 @@ main(void)
     /*
      * Create the attribute and write the variable-length data to it
      */
-    attr   = H5Acreate(dset, ATTRIBUTE, filetype, space, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Awrite(attr, memtype, wdata);
+    attr = H5Acreate(dset, ATTRIBUTE, filetype, space, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(attr, memtype, wdata);
 
     /*
      * Close and release resources.  Note the use of H5Dvlen_reclaim
@@ -90,16 +89,16 @@ main(void)
      * data.
      */
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Treclaim(memtype, space, H5P_DEFAULT, wdata);
+    H5Treclaim(memtype, space, H5P_DEFAULT, wdata);
 #else
-    status = H5Dvlen_reclaim(memtype, space, H5P_DEFAULT, wdata);
+    H5Dvlen_reclaim(memtype, space, H5P_DEFAULT, wdata);
 #endif
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(filetype);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(filetype);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -121,7 +120,7 @@ main(void)
      * will be done by the library.
      */
     space = H5Aget_space(attr);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
     rdata = (hvl_t *)malloc(dims[0] * sizeof(hvl_t));
 
     /*
@@ -132,7 +131,7 @@ main(void)
     /*
      * Read the data.
      */
-    status = H5Aread(attr, memtype, rdata);
+    H5Aread(attr, memtype, rdata);
 
     /*
      * Output the variable-length data to the screen.
@@ -154,16 +153,16 @@ main(void)
      * actual variable-length data, and not the structures themselves.
      */
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Treclaim(memtype, space, H5P_DEFAULT, rdata);
+    H5Treclaim(memtype, space, H5P_DEFAULT, rdata);
 #else
-    status = H5Dvlen_reclaim(memtype, space, H5P_DEFAULT, rdata);
+    H5Dvlen_reclaim(memtype, space, H5P_DEFAULT, rdata);
 #endif
     free(rdata);
-    status = H5Aclose(attr);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(memtype);
-    status = H5Fclose(file);
+    H5Aclose(attr);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(memtype);
+    H5Fclose(file);
 
     return 0;
 }

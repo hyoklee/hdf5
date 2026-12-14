@@ -109,6 +109,21 @@ typedef enum conv_func_ret_t {
 #define TEST_DENORM  2
 #define TEST_SPECIAL 3
 
+/*
+ * Number of mantissa digits INIT_FP_DENORM uses for long double.  It turns on
+ * the low-order bits of the value one at a time, which gives denormalized
+ * values only while those bits stay inside the mantissa field.  The IBM
+ * double-double format (LDBL_MANT_DIG of 106) is a pair of doubles, so its
+ * low-order 64 bits are a whole double: past the 52 mantissa bits of that
+ * double the pattern runs into its exponent and is no longer a denormalized
+ * value, nor a valid long double.
+ */
+#if LDBL_MANT_DIG == 106
+#define LDBL_DENORM_MANT_DIG DBL_MANT_DIG
+#else
+#define LDBL_DENORM_MANT_DIG LDBL_MANT_DIG
+#endif
+
 /* Temporary buffer sizes */
 #define TMP_BUF_DIM1 32
 #define TMP_BUF_DIM2 100
@@ -5674,8 +5689,8 @@ test_conv_flt_1(const char *name, int run_test, hid_t src, hid_t dst)
 #if H5_SIZEOF_LONG_DOUBLE != H5_SIZEOF_DOUBLE
             }
             else if (src_type == FLT_LDOUBLE) {
-                INIT_FP_DENORM(long double, LDBL_MANT_DIG, src_size, src_nbits, sendian, dst_size, buf, saved,
-                               nelmts);
+                INIT_FP_DENORM(long double, LDBL_DENORM_MANT_DIG, src_size, src_nbits, sendian, dst_size, buf,
+                               saved, nelmts);
 #endif
             }
             else if (src_type == FLT_FLOAT16) {
@@ -5705,8 +5720,8 @@ test_conv_flt_1(const char *name, int run_test, hid_t src, hid_t dst)
             }
             else if (src_type == LDBL_COMPLEX) {
                 size_t part_size = src_size / 2;
-                INIT_FP_DENORM(long double, LDBL_MANT_DIG, part_size, src_nbits, sendian, dst_size, buf,
-                               saved, nelmts);
+                INIT_FP_DENORM(long double, LDBL_DENORM_MANT_DIG, part_size, src_nbits, sendian, dst_size,
+                               buf, saved, nelmts);
                 /* Treat long double buffer as long double _Complex buffer of nelmts / 2 elements */
                 assert(nelmts % 2 == 0);
                 nelmts /= 2;
@@ -9135,8 +9150,8 @@ test_conv_int_fp(const char *name, int run_test, hid_t src, hid_t dst)
                          dst_size, buf, saved, nelmts);
         }
         else if (run_test == TEST_DENORM) {
-            INIT_FP_DENORM(long double, LDBL_MANT_DIG, src_size, src_nbits, sendian, dst_size, buf, saved,
-                           nelmts);
+            INIT_FP_DENORM(long double, LDBL_DENORM_MANT_DIG, src_size, src_nbits, sendian, dst_size, buf,
+                           saved, nelmts);
         }
         else {
             INIT_FP_SPECIAL(src_size, src_nbits, sendian, LDBL_MANT_DIG, dst_size, buf, saved, nelmts);
@@ -9214,8 +9229,8 @@ test_conv_int_fp(const char *name, int run_test, hid_t src, hid_t dst)
                          dst_size, buf, saved, nelmts);
         }
         else if (run_test == TEST_DENORM) {
-            INIT_FP_DENORM(long double, LDBL_MANT_DIG, part_size, src_nbits, sendian, dst_size, buf, saved,
-                           nelmts);
+            INIT_FP_DENORM(long double, LDBL_DENORM_MANT_DIG, part_size, src_nbits, sendian, dst_size, buf,
+                           saved, nelmts);
         }
         else {
             INIT_FP_SPECIAL(part_size, src_nbits, sendian, LDBL_MANT_DIG, dst_size, buf, saved, nelmts);

@@ -23,11 +23,10 @@
 int
 main(void)
 {
-    hid_t   file  = H5I_INVALID_HID;
-    hid_t   space = H5I_INVALID_HID;
-    hid_t   dset  = H5I_INVALID_HID;
-    hid_t   dcpl  = H5I_INVALID_HID;
-    herr_t  status;
+    hid_t   file    = H5I_INVALID_HID;
+    hid_t   space   = H5I_INVALID_HID;
+    hid_t   dset    = H5I_INVALID_HID;
+    hid_t   dcpl    = H5I_INVALID_HID;
     hsize_t dims[2] = {DIM0, DIM1};
     char    name[NAME_BUF_SIZE];
     int     wdata[DIM0][DIM1]; /* Write buffer */
@@ -56,8 +55,8 @@ main(void)
      * Create the dataset creation property list, set the external
      * file.
      */
-    dcpl   = H5Pcreate(H5P_DATASET_CREATE);
-    status = H5Pset_external(dcpl, EXTERNAL, 0, H5F_UNLIMITED);
+    dcpl = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_external(dcpl, EXTERNAL, 0, H5F_UNLIMITED);
 
     /*
      * Create the external dataset.
@@ -67,15 +66,15 @@ main(void)
     /*
      * Write the data to the dataset.
      */
-    status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
 
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.
@@ -97,14 +96,14 @@ main(void)
      * manually set the last field in name to null, in case the name of
      * the file is longer than the buffer.
      */
-    status                  = H5Pget_external(dcpl, 0, NAME_BUF_SIZE, name, NULL, NULL);
+    H5Pget_external(dcpl, 0, NAME_BUF_SIZE, name, NULL, NULL);
     name[NAME_BUF_SIZE - 1] = '\0';
     printf("%s is stored in file: %s\n", DATASET, name);
 
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -120,9 +119,9 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     return 0;
 }

@@ -38,13 +38,12 @@
 int
 main(void)
 {
-    hid_t        file      = H5I_INVALID_HID;
-    hid_t        space     = H5I_INVALID_HID;
-    hid_t        dset      = H5I_INVALID_HID;
-    hid_t        src_space = H5I_INVALID_HID;
-    hid_t        vspace    = H5I_INVALID_HID;
-    hid_t        dcpl      = H5I_INVALID_HID;
-    herr_t       status;
+    hid_t        file       = H5I_INVALID_HID;
+    hid_t        space      = H5I_INVALID_HID;
+    hid_t        dset       = H5I_INVALID_HID;
+    hid_t        src_space  = H5I_INVALID_HID;
+    hid_t        vspace     = H5I_INVALID_HID;
+    hid_t        dcpl       = H5I_INVALID_HID;
     hsize_t      vdsdims[2] = {DIM0, DIM1}; /* Virtual dataset dimension */
     hsize_t      dims[2]    = {DIM0, DIM1}; /* Source dataset dimensions */
     int          wdata[DIM0][DIM1];         /* Write buffer for source dataset */
@@ -67,13 +66,13 @@ main(void)
      * Create the source file and the dataset. Write data to the source dataset
      * and close all resources.
      */
-    file   = H5Fcreate(SRC_FILE, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
-    space  = H5Screate_simple(RANK, dims, NULL);
-    dset   = H5Dcreate2(file, SRC_DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
-    status = H5Sclose(space);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    file  = H5Fcreate(SRC_FILE, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+    space = H5Screate_simple(RANK, dims, NULL);
+    dset  = H5Dcreate2(file, SRC_DATASET, H5T_STD_I32LE, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Dwrite(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    H5Sclose(space);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     /* Create file in which virtual dataset will be stored. */
     file = H5Fcreate(FILENAME, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
@@ -91,14 +90,14 @@ main(void)
      * and map each row to the data in the corresponding source dataset.
      */
     src_space = H5Screate_simple(RANK, dims, NULL);
-    status    = H5Pset_virtual(dcpl, vspace, SRC_FILE, SRC_DATASET, src_space);
+    H5Pset_virtual(dcpl, vspace, SRC_FILE, SRC_DATASET, src_space);
 
     /* Create a virtual dataset */
-    dset   = H5Dcreate2(file, DATASET, H5T_STD_I32LE, vspace, H5P_DEFAULT, dcpl, H5P_DEFAULT);
-    status = H5Sclose(vspace);
-    status = H5Sclose(src_space);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    dset = H5Dcreate2(file, DATASET, H5T_STD_I32LE, vspace, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    H5Sclose(vspace);
+    H5Sclose(src_space);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.
@@ -127,7 +126,7 @@ main(void)
     /*
      * Find the number of mappings.
      */
-    status = H5Pget_virtual_count(dcpl, &num_map);
+    H5Pget_virtual_count(dcpl, &num_map);
     printf(" Number of mappings is %lu\n", (unsigned long)num_map);
 
     /*
@@ -172,7 +171,7 @@ main(void)
     /*
      * Read the data using the default properties.
      */
-    status = H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
+    H5Dread(dset, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata[0]);
 
     /*
      * Output the data to the screen.
@@ -188,9 +187,9 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset);
+    H5Fclose(file);
 
     return 0;
 }

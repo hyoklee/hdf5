@@ -19,7 +19,6 @@ int
 main(void)
 {
     hid_t      file, group, subgroup, fapl, gcpl; /* Handles */
-    herr_t     status;
     H5G_info_t ginfo;
     char       name[3] = "G0"; /* Name of subgroup */
     unsigned   i;
@@ -28,16 +27,16 @@ main(void)
      * Set file access property list to allow the latest file format.
      * This will allow the library to create new format groups.
      */
-    fapl   = H5Pcreate(H5P_FILE_ACCESS);
-    status = H5Pset_libver_bounds(fapl, H5F_LIBVER_LATEST, H5F_LIBVER_LATEST);
+    fapl = H5Pcreate(H5P_FILE_ACCESS);
+    H5Pset_libver_bounds(fapl, H5F_LIBVER_LATEST, H5F_LIBVER_LATEST);
 
     /*
      * Create group access property list and set the phase change
      * conditions.  In this example we lowered the conversion threshold
      * to simplify the output, though this may not be optimal.
      */
-    gcpl   = H5Pcreate(H5P_GROUP_CREATE);
-    status = H5Pset_link_phase_change(gcpl, MAX_COMPACT, MIN_DENSE);
+    gcpl = H5Pcreate(H5P_GROUP_CREATE);
+    H5Pset_link_phase_change(gcpl, MAX_COMPACT, MIN_DENSE);
 
     /*
      * Create a new file using the default properties.
@@ -60,12 +59,12 @@ main(void)
          */
         name[1]  = ((char)i) + '0'; /* G1, G2, G3 etc. */
         subgroup = H5Gcreate(group, name, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-        status   = H5Gclose(subgroup);
+        H5Gclose(subgroup);
 
         /*
          * Obtain the group info and print the group storage type
          */
-        status = H5Gget_info(group, &ginfo);
+        H5Gget_info(group, &ginfo);
         printf("%d Group%s: Storage type is ", (int)ginfo.nlinks, ginfo.nlinks == 1 ? " " : "s");
         switch (ginfo.storage_type) {
             case H5G_STORAGE_TYPE_COMPACT:
@@ -94,12 +93,12 @@ main(void)
          * Define the subgroup name and delete the subgroup.
          */
         name[1] = ((char)i) + '0'; /* G1, G2, G3 etc. */
-        status  = H5Ldelete(group, name, H5P_DEFAULT);
+        H5Ldelete(group, name, H5P_DEFAULT);
 
         /*
          * Obtain the group info and print the group storage type
          */
-        status = H5Gget_info(group, &ginfo);
+        H5Gget_info(group, &ginfo);
         printf("%d Group%s: Storage type is ", (int)ginfo.nlinks, ginfo.nlinks == 1 ? " " : "s");
         switch (ginfo.storage_type) {
             case H5G_STORAGE_TYPE_COMPACT:
@@ -119,10 +118,10 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(fapl);
-    status = H5Pclose(gcpl);
-    status = H5Gclose(group);
-    status = H5Fclose(file);
+    H5Pclose(fapl);
+    H5Pclose(gcpl);
+    H5Gclose(group);
+    H5Fclose(file);
 
     return 0;
 }

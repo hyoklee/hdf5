@@ -24,7 +24,6 @@ main(void)
     hid_t      file  = H5I_INVALID_HID;
     hid_t      group = H5I_INVALID_HID;
     hid_t      fapl  = H5I_INVALID_HID;
-    herr_t     status;
     H5G_info_t ginfo;
     hsize_t    size;
 
@@ -32,8 +31,8 @@ main(void)
      * Set file access property list to use the earliest file format.
      * This will force the library to create original format groups.
      */
-    fapl   = H5Pcreate(H5P_FILE_ACCESS);
-    status = H5Pset_libver_bounds(fapl, H5F_LIBVER_EARLIEST, H5F_LIBVER_LATEST);
+    fapl = H5Pcreate(H5P_FILE_ACCESS);
+    H5Pset_libver_bounds(fapl, H5F_LIBVER_EARLIEST, H5F_LIBVER_LATEST);
 
     /*
      * Create file 1.  This file will use original format groups.
@@ -44,7 +43,7 @@ main(void)
     /*
      * Obtain the group info and print the group storage type.
      */
-    status = H5Gget_info(group, &ginfo);
+    H5Gget_info(group, &ginfo);
     printf("Group storage type for %s is: ", FILENAME1);
     switch (ginfo.storage_type) {
         case H5G_STORAGE_TYPE_COMPACT:
@@ -63,20 +62,20 @@ main(void)
     /*
      * Close and re-open file.  Needed to get the correct file size.
      */
-    status = H5Gclose(group);
-    status = H5Fclose(file);
-    file   = H5Fopen(FILENAME1, H5F_ACC_RDONLY, H5P_DEFAULT);
+    H5Gclose(group);
+    H5Fclose(file);
+    file = H5Fopen(FILENAME1, H5F_ACC_RDONLY, H5P_DEFAULT);
 
     /*
      * Obtain and print the file size.
      */
-    status = H5Fget_filesize(file, &size);
+    H5Fget_filesize(file, &size);
     printf("File size for %s is: %d bytes\n\n", FILENAME1, (int)size);
 
     /*
      * Close FILE1.
      */
-    status = H5Fclose(file);
+    H5Fclose(file);
 
     /*
      * Now use the default file access property list to allow the latest file
@@ -94,7 +93,7 @@ main(void)
     /*
      * Obtain the group info and print the group storage type.
      */
-    status = H5Gget_info(group, &ginfo);
+    H5Gget_info(group, &ginfo);
     printf("Group storage type for %s is: ", FILENAME2);
     switch (ginfo.storage_type) {
         case H5G_STORAGE_TYPE_COMPACT:
@@ -113,22 +112,22 @@ main(void)
     /*
      * Close and re-open file.  Needed to get the correct file size.
      */
-    status = H5Gclose(group);
-    status = H5Fclose(file);
-    file   = H5Fopen(FILENAME2, H5F_ACC_RDONLY, fapl);
+    H5Gclose(group);
+    H5Fclose(file);
+    file = H5Fopen(FILENAME2, H5F_ACC_RDONLY, fapl);
 
     /*
      * Obtain and print the file size.
      */
-    status = H5Fget_filesize(file, &size);
+    H5Fget_filesize(file, &size);
     printf("File size for %s is: %d bytes\n", FILENAME2, (int)size);
     printf("\n");
 
     /*
      * Close and release resources.
      */
-    status = H5Pclose(fapl);
-    status = H5Fclose(file);
+    H5Pclose(fapl);
+    H5Fclose(file);
 
     return 0;
 }

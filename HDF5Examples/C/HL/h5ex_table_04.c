@@ -45,12 +45,6 @@ main(void)
         int longi;
     } Position;
 
-    /* Define a subset of Particle, with name and pressure fields */
-    typedef struct NamePressure {
-        char  name[16];
-        float pressure;
-    } NamePressure;
-
     Particle dst_buf[NRECORDS];
     /* Calculate the size and the offsets of our struct members in memory */
     size_t dst_size            = sizeof(Particle);
@@ -73,18 +67,12 @@ main(void)
     Particle *p_data                    = NULL; /* Initially no data */
     float     pressure_in[NRECORDS_ADD] =       /* Define new values for the field "Pressure"  */
         {0.0F, 1.0F, 2.0F};
-    Position     position_in[NRECORDS_ADD] = {/* Define new values for "Latitude,Longitude"  */
+    Position position_in[NRECORDS_ADD] = {/* Define new values for "Latitude,Longitude"  */
                                           {0, 1},
                                           {10, 11},
                                           {20, 21}};
-    NamePressure namepre_in[NRECORDS_ADD]  = /* Define new values for "Name,Pressure"  */
-        {
-            {"zero", 0.0F},
-            {"one", 1.0F},
-            {"two", 2.0F},
-        };
-    size_t field_sizes_pos[2] = {sizeof(position_in[0].longi), sizeof(position_in[0].lati)};
-    size_t field_sizes_pre[1] = {sizeof(namepre_in[0].pressure)};
+    size_t   field_sizes_pos[2]        = {sizeof(position_in[0].longi), sizeof(position_in[0].lati)};
+    size_t   field_sizes_pre[1]        = {sizeof(pressure_in[0])};
 
     /* Initialize the field field_type */
     string_type = H5Tcopy(H5T_C_S1);

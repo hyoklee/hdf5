@@ -57,7 +57,6 @@ int
 main(void)
 {
     hid_t         file; /* Handle */
-    herr_t        status;
     H5O_info_t    infobuf;
     struct opdata od;
 
@@ -66,10 +65,10 @@ main(void)
      */
     file = H5Fopen(FILENAME, H5F_ACC_RDONLY, H5P_DEFAULT);
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Oget_info(file, &infobuf, H5O_INFO_ALL);
+    H5Oget_info(file, &infobuf, H5O_INFO_ALL);
     memcpy(&od.token, &infobuf.token, sizeof(H5O_token_t));
 #else
-    status  = H5Oget_info(file, &infobuf);
+    H5Oget_info(file, &infobuf);
     od.addr = infobuf.addr;
 #endif
     od.recurs = 0;
@@ -79,13 +78,13 @@ main(void)
      * Print the root group and formatting, begin iteration.
      */
     printf("/ {\n");
-    status = H5Literate(file, H5_INDEX_NAME, H5_ITER_NATIVE, NULL, op_func, (void *)&od);
+    H5Literate(file, H5_INDEX_NAME, H5_ITER_NATIVE, NULL, op_func, (void *)&od);
     printf("}\n");
 
     /*
      * Close and release resources.
      */
-    status = H5Fclose(file);
+    H5Fclose(file);
 
     return 0;
 }
@@ -104,7 +103,6 @@ main(void)
 herr_t
 op_func(hid_t loc_id, const char *name, const H5L_info_t *info, void *operator_data)
 {
-    herr_t         status;
     herr_t         return_val = 0;
     struct opdata *od         = (struct opdata *)operator_data; /* Type conversion */
     unsigned       spaces     = 2 * (od->recurs + 1); /* Number of whitespaces to prepend to output */
@@ -116,9 +114,9 @@ op_func(hid_t loc_id, const char *name, const H5L_info_t *info, void *operator_d
      */
     H5O_info_t infobuf;
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Oget_info_by_name(loc_id, name, &infobuf, H5O_INFO_ALL, H5P_DEFAULT);
+    H5Oget_info_by_name(loc_id, name, &infobuf, H5O_INFO_ALL, H5P_DEFAULT);
 #else
-    status = H5Oget_info_by_name(loc_id, name, &infobuf, H5P_DEFAULT);
+    H5Oget_info_by_name(loc_id, name, &infobuf, H5P_DEFAULT);
 #endif
     printf("%*s", spaces, ""); /* Format output */
     switch (infobuf.type) {

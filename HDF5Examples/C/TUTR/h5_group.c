@@ -36,11 +36,8 @@ main(void)
     hid_t dataset, dataspace;
     hid_t plist;
 
-    herr_t  status;
     hsize_t dims[2];
     hsize_t cdims[2];
-
-    int idx_f, idx_g;
 
     /*
      * Create a file.
@@ -109,12 +106,12 @@ main(void)
     /*
      * Close the dataset.
      */
-    status = H5Dclose(dataset);
+    H5Dclose(dataset);
 
     /*
      * Create hard link to the Data group.
      */
-    status = H5Lcreate_hard(file, "Data", H5L_SAME_LOC, "Data_new", H5P_DEFAULT, H5P_DEFAULT);
+    H5Lcreate_hard(file, "Data", H5L_SAME_LOC, "Data_new", H5P_DEFAULT, H5P_DEFAULT);
 
     /*
      * We can access "Compressed_Data" dataset using created
@@ -128,12 +125,12 @@ main(void)
     /*
      * Close the dataset.
      */
-    status = H5Dclose(dataset);
+    H5Dclose(dataset);
 
     /*
      * Use iterator to see the names of the objects in the root group.
      */
-    idx_f = H5Literate2(file, H5_INDEX_NAME, H5_ITER_INC, NULL, file_info, NULL);
+    H5Literate2(file, H5_INDEX_NAME, H5_ITER_INC, NULL, file_info, NULL);
 
     /*
      * Unlink  name "Data" and use iterator to see the names
@@ -144,14 +141,13 @@ main(void)
     else
         printf("\"Data\" is unlinked \n");
 
-    idx_f = H5Literate2(file, H5_INDEX_NAME, H5_ITER_INC, NULL, file_info, NULL);
+    H5Literate2(file, H5_INDEX_NAME, H5_ITER_INC, NULL, file_info, NULL);
 
     /*
      * Use iterator to see the names of the objects in the group
      * /Data_new.
      */
-    idx_g = H5Literate_by_name2(grp, "/Data_new", H5_INDEX_NAME, H5_ITER_INC, NULL, group_info, NULL,
-                                H5P_DEFAULT);
+    H5Literate_by_name2(grp, "/Data_new", H5_INDEX_NAME, H5_ITER_INC, NULL, group_info, NULL, H5P_DEFAULT);
 
     /*
      * Close the file.

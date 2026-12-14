@@ -198,17 +198,14 @@ h5glink_c(hid_t_f *loc_id, int_f *link_type, _fcd current_name, int_f *current_n
         case H5L_TYPE_EXTERNAL:
             ret_value = -1;
             goto DONE;
-            break;
 
         case H5L_TYPE_MAX:
             ret_value = -1;
             goto DONE;
-            break;
 
         case H5L_TYPE_ERROR:
             ret_value = -1;
             goto DONE;
-            break;
             /* End of the warnings fix */
 
         default: /* Unknown/unhandled link type */
@@ -282,17 +279,14 @@ h5glink2_c(hid_t_f *cur_loc_id, _fcd cur_name, int_f *cur_namelen, int_f *link_t
         case H5L_TYPE_EXTERNAL:
             ret_value = -1;
             goto DONE;
-            break;
 
         case H5L_TYPE_MAX:
             ret_value = -1;
             goto DONE;
-            break;
 
         case H5L_TYPE_ERROR:
             ret_value = -1;
             goto DONE;
-            break;
             /* End of the warnings fix */
 
         default: /* Unknown/unhandled link type */

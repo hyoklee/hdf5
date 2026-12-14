@@ -469,6 +469,12 @@ install (
     DESTINATION ${HDF5_INSTALL_INCLUDE_DIR}
     COMPONENT fortheaders
 )
+# H5f90i_gen.h is a POST_BUILD byproduct of H5match_types; CMake 4.5+ needs
+# that named explicitly so its install_prep targets can build it.
+set (_h5f90i_gen_build_depends)
+if (CMAKE_VERSION VERSION_GREATER_EQUAL "4.5")
+  set (_h5f90i_gen_build_depends BUILD_DEPENDS H5match_types)
+endif ()
 if (BUILD_STATIC_LIBS)
   install (
       FILES
@@ -476,6 +482,7 @@ if (BUILD_STATIC_LIBS)
           ${HDF5_F90_BINARY_DIR}/H5config_f.inc
       DESTINATION ${HDF5_INSTALL_INCLUDE_DIR}
       COMPONENT fortheaders
+      ${_h5f90i_gen_build_depends}
   )
 else ()
   install (
@@ -484,6 +491,7 @@ else ()
           ${HDF5_F90_BINARY_DIR}/H5config_f.inc
       DESTINATION ${HDF5_INSTALL_INCLUDE_DIR}
       COMPONENT fortheaders
+      ${_h5f90i_gen_build_depends}
   )
 endif ()
 

@@ -27,13 +27,11 @@ int
 main(void)
 {
     hid_t   file, space, dtype, dset; /* Handles */
-    herr_t  status;
     hsize_t dims[1] = {DIM0};
     size_t  len;
     char    wdata[DIM0 * LEN], /* Write buffer */
         *rdata,                /* Read buffer */
         str[LEN] = "OPAQUE", *tag;
-    int     ndims;
     hsize_t i, j;
 
     /*
@@ -55,8 +53,8 @@ main(void)
      * For this example we will write and view the data as a character
      * array.
      */
-    dtype  = H5Tcreate(H5T_OPAQUE, LEN);
-    status = H5Tset_tag(dtype, "Character array");
+    dtype = H5Tcreate(H5T_OPAQUE, LEN);
+    H5Tset_tag(dtype, "Character array");
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -67,16 +65,16 @@ main(void)
     /*
      * Create the dataset and write the opaque data to it.
      */
-    dset   = H5Dcreate(file, DATASET, dtype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-    status = H5Dwrite(dset, dtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata);
+    dset = H5Dcreate(file, DATASET, dtype, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    H5Dwrite(dset, dtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata);
 
     /*
      * Close and release resources.
      */
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(dtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(dtype);
+    H5Fclose(file);
 
     /*
      * Now we begin the read section of this example.  Here we assume
@@ -104,13 +102,13 @@ main(void)
      * Get dataspace and allocate memory for read buffer.
      */
     space = H5Dget_space(dset);
-    ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+    H5Sget_simple_extent_dims(space, dims, NULL);
     rdata = (char *)malloc(dims[0] * len);
 
     /*
      * Read the data.
      */
-    status = H5Dread(dset, dtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata);
+    H5Dread(dset, dtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, rdata);
 
     /*
      * Output the data to the screen.
@@ -132,10 +130,10 @@ main(void)
 #else
     free(tag);
 #endif
-    status = H5Dclose(dset);
-    status = H5Sclose(space);
-    status = H5Tclose(dtype);
-    status = H5Fclose(file);
+    H5Dclose(dset);
+    H5Sclose(space);
+    H5Tclose(dtype);
+    H5Fclose(file);
 
     return 0;
 }

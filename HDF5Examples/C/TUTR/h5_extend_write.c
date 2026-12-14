@@ -45,8 +45,6 @@ main(void)
     hsize_t size[2];
     hsize_t offset[2];
 
-    herr_t status;
-
     int data1[3][3] = {{1, 1, 1}, /* data to write */
                        {1, 1, 1},
                        {1, 1, 1}};
@@ -70,8 +68,8 @@ main(void)
      * Modify dataset creation properties, i.e. enable chunking.
      */
     cparms = H5Pcreate(H5P_DATASET_CREATE);
-    status = H5Pset_chunk(cparms, RANK, chunk_dims);
-    status = H5Pset_fill_value(cparms, H5T_NATIVE_INT, &fillvalue);
+    H5Pset_chunk(cparms, RANK, chunk_dims);
+    H5Pset_fill_value(cparms, H5T_NATIVE_INT, &fillvalue);
 
     /*
      * Create a new dataset within the file using cparms
@@ -84,7 +82,7 @@ main(void)
      */
     size[0] = 3;
     size[1] = 3;
-    status  = H5Dset_extent(dataset, size);
+    H5Dset_extent(dataset, size);
 
     /*
      * Select a hyperslab.
@@ -92,12 +90,12 @@ main(void)
     filespace = H5Dget_space(dataset);
     offset[0] = 0;
     offset[1] = 0;
-    status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dims1, NULL);
+    H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dims1, NULL);
 
     /*
      * Write the data to the hyperslab.
      */
-    status = H5Dwrite(dataset, H5T_NATIVE_INT, dataspace, filespace, H5P_DEFAULT, data1);
+    H5Dwrite(dataset, H5T_NATIVE_INT, dataspace, filespace, H5P_DEFAULT, data1);
 
     /*
      * Extend the dataset. Dataset becomes 10 x 3.
@@ -105,7 +103,7 @@ main(void)
     dims[0] = dims1[0] + dims2[0];
     size[0] = dims[0];
     size[1] = dims[1];
-    status  = H5Dset_extent(dataset, size);
+    H5Dset_extent(dataset, size);
 
     /*
      * Select a hyperslab.
@@ -113,7 +111,7 @@ main(void)
     filespace = H5Dget_space(dataset);
     offset[0] = 3;
     offset[1] = 0;
-    status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dims2, NULL);
+    H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dims2, NULL);
 
     /*
      * Define memory space
@@ -123,7 +121,7 @@ main(void)
     /*
      * Write the data to the hyperslab.
      */
-    status = H5Dwrite(dataset, H5T_NATIVE_INT, dataspace, filespace, H5P_DEFAULT, data2);
+    H5Dwrite(dataset, H5T_NATIVE_INT, dataspace, filespace, H5P_DEFAULT, data2);
 
     /*
      * Extend the dataset. Dataset becomes 10 x 5.
@@ -131,7 +129,7 @@ main(void)
     dims[1] = dims1[1] + dims3[1];
     size[0] = dims[0];
     size[1] = dims[1];
-    status  = H5Dset_extent(dataset, size);
+    H5Dset_extent(dataset, size);
 
     /*
      * Select a hyperslab
@@ -139,7 +137,7 @@ main(void)
     filespace = H5Dget_space(dataset);
     offset[0] = 0;
     offset[1] = 3;
-    status    = H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dims3, NULL);
+    H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, dims3, NULL);
 
     /*
      * Define memory space.
@@ -149,7 +147,7 @@ main(void)
     /*
      * Write the data to the hyperslab.
      */
-    status = H5Dwrite(dataset, H5T_NATIVE_INT, dataspace, filespace, H5P_DEFAULT, data3);
+    H5Dwrite(dataset, H5T_NATIVE_INT, dataspace, filespace, H5P_DEFAULT, data3);
 
     /*
      * Resulting dataset

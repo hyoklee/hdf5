@@ -13,9 +13,8 @@
 int
 main(void)
 {
-    hid_t  file  = H5I_INVALID_HID;
-    hid_t  group = H5I_INVALID_HID;
-    herr_t status;
+    hid_t file  = H5I_INVALID_HID;
+    hid_t group = H5I_INVALID_HID;
 
     /*
      * Create a new file using the default properties.
@@ -30,7 +29,7 @@ main(void)
     /*
      * Close the group.  The handle "group" can no longer be used.
      */
-    status = H5Gclose(group);
+    H5Gclose(group);
 
     /*
      * Re-open the group, obtaining a new handle.
@@ -40,6 +39,6 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Gclose(group);
-    status = H5Fclose(file);
+    H5Gclose(group);
+    H5Fclose(file);
 }

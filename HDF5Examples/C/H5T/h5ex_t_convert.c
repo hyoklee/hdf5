@@ -32,7 +32,6 @@ main(void)
 {
     hid_t sourcetype, desttype, strtype, space;
     /* Handles */
-    herr_t     status;
     hsize_t    dims[1] = {DIM0};
     reading_t *reading; /* Conversion buffer */
     sensor_t  *sensor,  /* Conversion buffer */
@@ -88,20 +87,20 @@ main(void)
      * Create variable-length string datatype.
      */
     strtype = H5Tcopy(H5T_C_S1);
-    status  = H5Tset_size(strtype, H5T_VARIABLE);
+    H5Tset_size(strtype, H5T_VARIABLE);
 
     /*
      * Create the compound datatype for memory.
      */
     sourcetype = H5Tcreate(H5T_COMPOUND, sizeof(reading_t));
-    status     = H5Tinsert(sourcetype, "Temperature (F)", HOFFSET(reading_t, temperature), H5T_NATIVE_DOUBLE);
-    status     = H5Tinsert(sourcetype, "Pressure (inHg)", HOFFSET(reading_t, pressure), H5T_NATIVE_DOUBLE);
+    H5Tinsert(sourcetype, "Temperature (F)", HOFFSET(reading_t, temperature), H5T_NATIVE_DOUBLE);
+    H5Tinsert(sourcetype, "Pressure (inHg)", HOFFSET(reading_t, pressure), H5T_NATIVE_DOUBLE);
 
     desttype = H5Tcreate(H5T_COMPOUND, sizeof(sensor_t));
-    status   = H5Tinsert(desttype, "Serial number", HOFFSET(sensor_t, serial_no), H5T_NATIVE_INT);
-    status   = H5Tinsert(desttype, "Location", HOFFSET(sensor_t, location), strtype);
-    status   = H5Tinsert(desttype, "Temperature (F)", HOFFSET(sensor_t, temperature), H5T_NATIVE_DOUBLE);
-    status   = H5Tinsert(desttype, "Pressure (inHg)", HOFFSET(sensor_t, pressure), H5T_NATIVE_DOUBLE);
+    H5Tinsert(desttype, "Serial number", HOFFSET(sensor_t, serial_no), H5T_NATIVE_INT);
+    H5Tinsert(desttype, "Location", HOFFSET(sensor_t, location), strtype);
+    H5Tinsert(desttype, "Temperature (F)", HOFFSET(sensor_t, temperature), H5T_NATIVE_DOUBLE);
+    H5Tinsert(desttype, "Pressure (inHg)", HOFFSET(sensor_t, pressure), H5T_NATIVE_DOUBLE);
 
     /*
      * Create dataspace.  Setting maximum size to NULL sets the maximum
@@ -114,7 +113,7 @@ main(void)
      * After this conversion we will use sensor to access the buffer,
      * as the buffer now matches its type.
      */
-    status = H5Tconvert(sourcetype, desttype, DIM0, reading, bkgrd, H5P_DEFAULT);
+    H5Tconvert(sourcetype, desttype, DIM0, reading, bkgrd, H5P_DEFAULT);
 
     /*
      * Output the data to the screen.
@@ -134,10 +133,10 @@ main(void)
      * initialized as string constants.
      */
     free(sensor);
-    status = H5Sclose(space);
-    status = H5Tclose(sourcetype);
-    status = H5Tclose(desttype);
-    status = H5Tclose(strtype);
+    H5Sclose(space);
+    H5Tclose(sourcetype);
+    H5Tclose(desttype);
+    H5Tclose(strtype);
 
     return 0;
 }

@@ -30,7 +30,6 @@ main(void)
     hid_t dset2 = H5I_INVALID_HID;
     hid_t dcpl  = H5I_INVALID_HID;
     /* Handles */
-    herr_t             status;
     H5D_space_status_t space_status;
     hsize_t            dims[2] = {DIM0, DIM1};
     hsize_t            storage_size;
@@ -66,7 +65,7 @@ main(void)
      * that reading from the dataset immediately after creation will
      * return the fill value.
      */
-    status = H5Pset_alloc_time(dcpl, H5D_ALLOC_TIME_EARLY);
+    H5Pset_alloc_time(dcpl, H5D_ALLOC_TIME_EARLY);
 
     printf("Creating datasets...\n");
     printf("%s has allocation time H5D_ALLOC_TIME_LATE\n", DATASET1);
@@ -81,7 +80,7 @@ main(void)
     /*
      * Retrieve and print space status and storage size for dset1.
      */
-    status       = H5Dget_space_status(dset1, &space_status);
+    H5Dget_space_status(dset1, &space_status);
     storage_size = H5Dget_storage_size(dset1);
     printf("Space for %s has%sbeen allocated.\n", DATASET1,
            space_status == H5D_SPACE_STATUS_ALLOCATED ? " " : " not ");
@@ -90,7 +89,7 @@ main(void)
     /*
      * Retrieve and print space status and storage size for dset2.
      */
-    status       = H5Dget_space_status(dset2, &space_status);
+    H5Dget_space_status(dset2, &space_status);
     storage_size = H5Dget_storage_size(dset2);
     printf("Space for %s has%sbeen allocated.\n", DATASET2,
            space_status == H5D_SPACE_STATUS_ALLOCATED ? " " : " not ");
@@ -101,13 +100,13 @@ main(void)
     /*
      * Write the data to the datasets.
      */
-    status = H5Dwrite(dset1, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
-    status = H5Dwrite(dset2, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    H5Dwrite(dset1, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
+    H5Dwrite(dset2, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, wdata[0]);
 
     /*
      * Retrieve and print space status and storage size for dset1.
      */
-    status       = H5Dget_space_status(dset1, &space_status);
+    H5Dget_space_status(dset1, &space_status);
     storage_size = H5Dget_storage_size(dset1);
     printf("Space for %s has%sbeen allocated.\n", DATASET1,
            space_status == H5D_SPACE_STATUS_ALLOCATED ? " " : " not ");
@@ -116,7 +115,7 @@ main(void)
     /*
      * Retrieve and print space status and storage size for dset2.
      */
-    status       = H5Dget_space_status(dset2, &space_status);
+    H5Dget_space_status(dset2, &space_status);
     storage_size = H5Dget_storage_size(dset2);
     printf("Space for %s has%sbeen allocated.\n", DATASET2,
            space_status == H5D_SPACE_STATUS_ALLOCATED ? " " : " not ");
@@ -125,11 +124,11 @@ main(void)
     /*
      * Close and release resources.
      */
-    status = H5Pclose(dcpl);
-    status = H5Dclose(dset1);
-    status = H5Dclose(dset2);
-    status = H5Sclose(space);
-    status = H5Fclose(file);
+    H5Pclose(dcpl);
+    H5Dclose(dset1);
+    H5Dclose(dset2);
+    H5Sclose(space);
+    H5Fclose(file);
 
     return 0;
 }

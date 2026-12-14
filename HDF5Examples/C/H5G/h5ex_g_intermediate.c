@@ -23,10 +23,9 @@ herr_t op_func(hid_t loc_id, const char *name, const H5O_info_t *info, void *ope
 int
 main(void)
 {
-    hid_t  file  = H5I_INVALID_HID;
-    hid_t  group = H5I_INVALID_HID;
-    hid_t  gcpl  = H5I_INVALID_HID;
-    herr_t status;
+    hid_t file  = H5I_INVALID_HID;
+    hid_t group = H5I_INVALID_HID;
+    hid_t gcpl  = H5I_INVALID_HID;
 
     /*
      * Create a new file using the default properties.
@@ -37,8 +36,8 @@ main(void)
      * Create group creation property list and set it to allow creation
      * of intermediate groups.
      */
-    gcpl   = H5Pcreate(H5P_LINK_CREATE);
-    status = H5Pset_create_intermediate_group(gcpl, 1);
+    gcpl = H5Pcreate(H5P_LINK_CREATE);
+    H5Pset_create_intermediate_group(gcpl, 1);
 
     /*
      * Create the group /G1/G2/G3.  Note that /G1 and /G1/G2 do not
@@ -54,17 +53,17 @@ main(void)
      */
     printf("Objects in the file:\n");
 #if H5_VERSION_GE(1, 12, 0) && !defined(H5_USE_110_API) && !defined(H5_USE_18_API) && !defined(H5_USE_16_API)
-    status = H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL, H5O_INFO_ALL);
+    H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL, H5O_INFO_ALL);
 #else
-    status = H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL);
+    H5Ovisit(file, H5_INDEX_NAME, H5_ITER_NATIVE, op_func, NULL);
 #endif
 
     /*
      * Close and release resources.
      */
-    status = H5Pclose(gcpl);
-    status = H5Gclose(group);
-    status = H5Fclose(file);
+    H5Pclose(gcpl);
+    H5Gclose(group);
+    H5Fclose(file);
 
     return 0;
 }

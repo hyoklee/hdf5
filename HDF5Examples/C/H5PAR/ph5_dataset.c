@@ -24,7 +24,6 @@ main(int argc, char **argv)
     int    *data;               /* pointer to data buffer to write */
     hid_t   plist_id;           /* property list identifier */
     int     i;
-    herr_t  status;
 
     /*
      * MPI variables
@@ -99,7 +98,7 @@ main(int argc, char **argv)
      * H5Pset_dxpl_mpio(plist_id, H5FD_MPIO_INDEPENDENT);
      */
 
-    status = H5Dwrite(dset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, plist_id, data);
+    H5Dwrite(dset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, plist_id, data);
     free(data);
 
     /*

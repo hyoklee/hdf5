@@ -193,6 +193,37 @@ Fixes GitHub issue #6893.
 
    Fixes GitHub issue #6862
 
+### Fixed MPI-IO hints being shortened on every file open with MS-MPI
+
+   After opening a file, the MPI-IO VFD copies the hints that the MPI library
+   actually used back into the file access property list. When that list already
+   held an info object, each hint value was fetched with `MPI_Info_get()` using
+   the exact length reported by `MPI_Info_get_valuelen()`. MS-MPI counts the NUL
+   terminator in that length and dropped the last character of every value, so a
+   FAPL reused across several `H5Fcreate()` / `H5Fopen()` calls accumulated
+   shortened hints (`cb_config_list` went from `*:1` to `*:` to an empty string)
+   until `MPI_File_open()` failed with "Other I/O error ... No aggregators match".
+   This broke `t_filters_parallel`, `t_pmulti_dset` and `t_select_io_dset` on
+   Windows with MS-MPI. The VFD now offers the full value buffer to
+   `MPI_Info_get()`, which is correct with every MPI implementation.
+
+### Fixed MPI-IO transfers with non-contiguous memory buffers on MS-MPI
+
+   MS-MPI's ROMIO cannot perform file I/O with a non-contiguous memory
+   datatype. HDF5 describes hyperslab and point selections with such datatypes,
+   and on Windows with MS-MPI the resulting transfers failed in several ways:
+   collective writes failed with "The supplied user buffer is not valid for the
+   requested operation" (data sieving disabled) or corrupted memory and hung
+   (data sieving enabled), and reads crashed with an access violation or hung.
+   This broke `t_bigio`, `testphdf5 -o cchunk3` and `testphdf5 -o tldsc`,
+   among others.
+
+   On MS-MPI the MPI-IO VFD now stages every transfer whose memory datatype is
+   derived through a contiguous buffer: writes gather the data into it with
+   `MPI_Sendrecv()` on `MPI_COMM_SELF` and write it as `MPI_BYTE`, and reads
+   read `MPI_BYTE` into it and scatter the result back the same way. Other MPI
+   implementations are not affected.
+
 ### Fixed integer conversions that change byte order and precision or signedness
 
    Integer conversions with equal storage sizes could select a byte-swap converter even

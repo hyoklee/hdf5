@@ -1055,16 +1055,21 @@ H5FD__mpio_open(const char *name, unsigned flags, hid_t fapl_id, haddr_t H5_ATTR
             /* copy over each hint */
             for (i = 0; i < nkeys; i++) {
                 char key[MPI_MAX_INFO_KEY], value[MPI_MAX_INFO_VAL + 1];
-                int  valuelen, flag;
+                int  flag;
 
                 /* retrieve the nth hint */
                 if (MPI_SUCCESS != (mpi_code = MPI_Info_get_nthkey(info_used, i, key)))
-                    HMPI_GOTO_ERROR(NULL, "MPI_Info_get_nkeys failed", mpi_code)
-                /* retrieve the key of nth hint */
-                if (MPI_SUCCESS != (mpi_code = MPI_Info_get_valuelen(info_used, key, &valuelen, &flag)))
-                    HMPI_GOTO_ERROR(NULL, "MPI_Info_get_valuelen failed", mpi_code)
-                /* retrieve the value of nth hint */
-                if (MPI_SUCCESS != (mpi_code = MPI_Info_get(info_used, key, valuelen, value, &flag)))
+                    HMPI_GOTO_ERROR(NULL, "MPI_Info_get_nthkey failed", mpi_code)
+                /* retrieve the value of nth hint
+                 *
+                 * The whole value buffer is offered rather than the exact value
+                 * length from MPI_Info_get_valuelen(): MS-MPI counts the NUL
+                 * terminator in valuelen and would drop the last character of
+                 * every hint, so each re-open of a file through the same FAPL
+                 * shortened the hints ("*:1" -> "*:" -> ...) until MPI_File_open
+                 * failed with "No aggregators match".
+                 */
+                if (MPI_SUCCESS != (mpi_code = MPI_Info_get(info_used, key, MPI_MAX_INFO_VAL, value, &flag)))
                     HMPI_GOTO_ERROR(NULL, "MPI_Info_get failed", mpi_code)
 
                 /* copy the hint into info */
@@ -1448,6 +1453,110 @@ done:
 } /* end H5FD__mpio_write_split() */
 #endif /* H5FD_MPIO_SPLIT_LARGE_IO */
 
+#ifdef MSMPI_VER
+/*
+ * MS-MPI's ROMIO cannot perform file I/O with a non-contiguous memory
+ * datatype. When both the memory and the file datatype are derived (and
+ * for collective writes even when only the memory datatype is), its
+ * strided read and write paths go wrong: writes fail with "The supplied
+ * user buffer is not valid for the requested operation" when data sieving
+ * is disabled and corrupt memory when it is enabled, while reads fail with
+ * "Invalid access to memory location", crash or hang. Collective writes
+ * only work when ROMIO's collective buffering is forced on.
+ *
+ * HDF5 describes hyperslab and point selections with exactly such
+ * datatypes, so on MS-MPI every read and write whose memory datatype is
+ * derived is staged through a contiguous buffer instead: writes gather the
+ * data into it with MPI_Sendrecv() on MPI_COMM_SELF and write it as
+ * MPI_BYTE, reads read MPI_BYTE into it and scatter the result back the
+ * same way. HDF5 builds all its memory datatypes from MPI_BYTE, so the type
+ * signatures match. A transfer too large for an int count is passed
+ * through unchanged.
+ */
+static int
+H5FD__mpio_msmpi_stage_size(int count, MPI_Datatype type, int *nbytes)
+{
+    MPI_Count type_size = 0;
+    int       mpi_code;
+
+    *nbytes = -1;
+    if (MPI_BYTE == type || count <= 0)
+        return MPI_SUCCESS;
+    if (MPI_SUCCESS != (mpi_code = MPI_Type_size_x(type, &type_size)))
+        return mpi_code;
+    if (type_size <= 0 || type_size > (MPI_Count)(INT_MAX / count))
+        return MPI_SUCCESS;
+    *nbytes = (int)type_size * count;
+    return MPI_SUCCESS;
+}
+
+static int
+H5FD__mpio_msmpi_write(MPI_File fh, MPI_Offset off, const void *buf, int count, MPI_Datatype type,
+                       MPI_Status *status, bool collective)
+{
+    void *stage = NULL;
+    int   nbytes;
+    int   mpi_code;
+
+    if (MPI_SUCCESS != (mpi_code = H5FD__mpio_msmpi_stage_size(count, type, &nbytes)))
+        return mpi_code;
+    if (nbytes < 0)
+        return collective ? MPI_File_write_at_all(fh, off, buf, count, type, status)
+                          : MPI_File_write_at(fh, off, buf, count, type, status);
+
+    if (NULL == (stage = H5MM_malloc((size_t)nbytes)))
+        return MPI_ERR_NO_MEM;
+    if (MPI_SUCCESS == (mpi_code = MPI_Sendrecv(buf, count, type, 0, 0, stage, nbytes, MPI_BYTE, 0, 0,
+                                                MPI_COMM_SELF, MPI_STATUS_IGNORE)))
+        mpi_code = collective ? MPI_File_write_at_all(fh, off, stage, nbytes, MPI_BYTE, status)
+                              : MPI_File_write_at(fh, off, stage, nbytes, MPI_BYTE, status);
+    H5MM_xfree(stage);
+
+    return mpi_code;
+}
+
+static int
+H5FD__mpio_msmpi_read(MPI_File fh, MPI_Offset off, void *buf, int count, MPI_Datatype type,
+                      MPI_Status *status, bool collective)
+{
+    void *stage = NULL;
+    int   nbytes;
+    int   mpi_code;
+
+    if (MPI_SUCCESS != (mpi_code = H5FD__mpio_msmpi_stage_size(count, type, &nbytes)))
+        return mpi_code;
+    if (nbytes < 0)
+        return collective ? MPI_File_read_at_all(fh, off, buf, count, type, status)
+                          : MPI_File_read_at(fh, off, buf, count, type, status);
+
+    /* Zero-filled, so a short read leaves zeros in the unread part of BUF */
+    if (NULL == (stage = H5MM_calloc((size_t)nbytes)))
+        return MPI_ERR_NO_MEM;
+    mpi_code = collective ? MPI_File_read_at_all(fh, off, stage, nbytes, MPI_BYTE, status)
+                          : MPI_File_read_at(fh, off, stage, nbytes, MPI_BYTE, status);
+    if (MPI_SUCCESS == mpi_code)
+        mpi_code = MPI_Sendrecv(stage, nbytes, MPI_BYTE, 0, 0, buf, count, type, 0, 0, MPI_COMM_SELF,
+                                MPI_STATUS_IGNORE);
+    H5MM_xfree(stage);
+
+    return mpi_code;
+}
+
+#define H5FD_MPIO_WRITE_AT(fh, off, buf, count, type, status)                                                \
+    H5FD__mpio_msmpi_write(fh, off, buf, count, type, status, false)
+#define H5FD_MPIO_WRITE_AT_ALL(fh, off, buf, count, type, status)                                            \
+    H5FD__mpio_msmpi_write(fh, off, buf, count, type, status, true)
+#define H5FD_MPIO_READ_AT(fh, off, buf, count, type, status)                                                 \
+    H5FD__mpio_msmpi_read(fh, off, buf, count, type, status, false)
+#define H5FD_MPIO_READ_AT_ALL(fh, off, buf, count, type, status)                                             \
+    H5FD__mpio_msmpi_read(fh, off, buf, count, type, status, true)
+#else
+#define H5FD_MPIO_WRITE_AT     MPI_File_write_at
+#define H5FD_MPIO_WRITE_AT_ALL MPI_File_write_at_all
+#define H5FD_MPIO_READ_AT      MPI_File_read_at
+#define H5FD_MPIO_READ_AT_ALL  MPI_File_read_at_all
+#endif /* MSMPI_VER */
+
 /*-------------------------------------------------------------------------
  * Function:    H5FD__mpio_read
  *
@@ -1580,7 +1689,7 @@ H5FD__mpio_read(H5FD_t *_file, H5FD_mem_t H5_ATTR_UNUSED type, hid_t H5_ATTR_UNU
                     /* If MPI_File_read_at fails, push an error, but continue
                      * to participate in following MPI_Bcast */
                     if (MPI_SUCCESS !=
-                        (mpi_code = MPI_File_read_at(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                        (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                         HMPI_DONE_ERROR(FAIL, "MPI_File_read_at failed", mpi_code)
                 }
 
@@ -1590,7 +1699,7 @@ H5FD__mpio_read(H5FD_t *_file, H5FD_mem_t H5_ATTR_UNUSED type, hid_t H5_ATTR_UNU
             else
                 /* Perform collective read operation */
                 if (MPI_SUCCESS !=
-                    (mpi_code = MPI_File_read_at_all(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                    (mpi_code = H5FD_MPIO_READ_AT_ALL(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                     HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at_all failed", mpi_code)
         } /* end if */
         else {
@@ -1601,7 +1710,7 @@ H5FD__mpio_read(H5FD_t *_file, H5FD_mem_t H5_ATTR_UNUSED type, hid_t H5_ATTR_UNU
 
             /* Perform independent read operation */
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_read_at(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at failed", mpi_code)
         } /* end else */
 
@@ -1644,7 +1753,7 @@ H5FD__mpio_read(H5FD_t *_file, H5FD_mem_t H5_ATTR_UNUSED type, hid_t H5_ATTR_UNU
 
             /* Perform independent read operation */
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_read_at(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at failed", mpi_code)
         }
     } /* end else */
@@ -1839,7 +1948,7 @@ H5FD__mpio_write(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, h
 #endif
             /* Perform collective write operation */
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_write_at_all(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_WRITE_AT_ALL(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at_all failed", mpi_code)
 
             /* Do MPI_File_sync when needed by underlying ROMIO driver */
@@ -1859,7 +1968,7 @@ H5FD__mpio_write(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, h
 #endif
             /* Perform independent write operation */
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_write_at(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_WRITE_AT(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at failed", mpi_code)
         } /* end else */
 
@@ -1900,7 +2009,7 @@ H5FD__mpio_write(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, h
 
             /* Perform independent write operation */
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_write_at(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_WRITE_AT(file->f, mpi_off, buf, size_i, buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at failed", mpi_code)
         }
     } /* end else */
@@ -2466,14 +2575,14 @@ H5FD__mpio_read_vector(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, uint32_t cou
 
                 /* Read on rank 0 Bcast to other ranks */
                 if (file->mpi_rank == 0)
-                    if (MPI_SUCCESS != (mpi_code = MPI_File_read_at(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                                    buf_type, &mpi_stat)))
+                    if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                                     buf_type, &mpi_stat)))
                         HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at_all failed", mpi_code)
                 if (MPI_SUCCESS != (mpi_code = MPI_Bcast(mpi_bufs_base, size_i, buf_type, 0, file->comm)))
                     HMPI_GOTO_ERROR(FAIL, "MPI_Bcast failed", mpi_code)
             } /* end if */
-            else if (MPI_SUCCESS != (mpi_code = MPI_File_read_at_all(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                                     buf_type, &mpi_stat)))
+            else if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_READ_AT_ALL(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                                      buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at_all failed", mpi_code)
         } /* end if */
         else if (size_i > 0) {
@@ -2483,7 +2592,7 @@ H5FD__mpio_read_vector(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, uint32_t cou
 #endif
 
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_read_at(file->f, mpi_off, mpi_bufs_base, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, mpi_bufs_base, size_i, buf_type, &mpi_stat)))
 
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at failed", mpi_code)
 
@@ -2624,8 +2733,8 @@ H5FD__mpio_read_vector(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, uint32_t cou
                     memset(&mpi_stat, 0, sizeof(mpi_stat));
 
                     /* Issue read */
-                    if (MPI_SUCCESS !=
-                        (mpi_code = MPI_File_read_at(file->f, mpi_off, bufs[i], size_i, buf_type, &mpi_stat)))
+                    if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, bufs[i], size_i,
+                                                                     buf_type, &mpi_stat)))
 
                         HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at failed", mpi_code)
 
@@ -2858,8 +2967,8 @@ H5FD__mpio_write_vector(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, uint32_t co
                 fprintf(stdout, "%s: doing MPI collective IO\n", __func__);
 #endif
 
-            if (MPI_SUCCESS != (mpi_code = MPI_File_write_at_all(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                                 buf_type, &mpi_stat)))
+            if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_WRITE_AT_ALL(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                                  buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at_all failed", mpi_code)
 
             /* Do MPI_File_sync when needed by underlying ROMIO driver */
@@ -2875,7 +2984,7 @@ H5FD__mpio_write_vector(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, uint32_t co
 #endif
 
             if (MPI_SUCCESS !=
-                (mpi_code = MPI_File_write_at(file->f, mpi_off, mpi_bufs_base, size_i, buf_type, &mpi_stat)))
+                (mpi_code = H5FD_MPIO_WRITE_AT(file->f, mpi_off, mpi_bufs_base, size_i, buf_type, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at failed", mpi_code)
         } /* end else */
 
@@ -2953,7 +3062,7 @@ H5FD__mpio_write_vector(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, uint32_t co
             {
                 /* Perform write */
                 if (MPI_SUCCESS !=
-                    (mpi_code = MPI_File_write_at(file->f, mpi_off, bufs[i], size_i, buf_type, &mpi_stat)))
+                    (mpi_code = H5FD_MPIO_WRITE_AT(file->f, mpi_off, bufs[i], size_i, buf_type, &mpi_stat)))
 
                     HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at failed", mpi_code)
             }
@@ -3445,8 +3554,8 @@ H5FD__mpio_read_selection(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED d
                 if (file->mpi_rank == 0) {
                     /* If MPI_File_read_at fails, push an error, but continue
                      * to participate in following MPI_Bcast */
-                    if (MPI_SUCCESS != (mpi_code = MPI_File_read_at(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                                    final_mtype, &mpi_stat)))
+                    if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                                     final_mtype, &mpi_stat)))
                         HMPI_DONE_ERROR(FAIL, "MPI_File_read_at failed", mpi_code);
                 }
 
@@ -3455,8 +3564,8 @@ H5FD__mpio_read_selection(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED d
             } /* end if */
             else
                 /* Perform collective read operation */
-                if (MPI_SUCCESS != (mpi_code = MPI_File_read_at_all(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                                    final_mtype, &mpi_stat)))
+                if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_READ_AT_ALL(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                                     final_mtype, &mpi_stat)))
                     HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at_all failed", mpi_code);
         } /* end if */
         else {
@@ -3466,8 +3575,8 @@ H5FD__mpio_read_selection(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED d
 #endif
 
             /* Perform independent read operation */
-            if (MPI_SUCCESS != (mpi_code = MPI_File_read_at(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                            final_mtype, &mpi_stat)))
+            if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_READ_AT(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                             final_mtype, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_read_at failed", mpi_code);
         } /* end else */
 
@@ -3791,8 +3900,8 @@ H5FD__mpio_write_selection(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED 
 #endif
 
             /* Perform collective write operation */
-            if (MPI_SUCCESS != (mpi_code = MPI_File_write_at_all(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                                 final_mtype, &mpi_stat)))
+            if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_WRITE_AT_ALL(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                                  final_mtype, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at_all failed", mpi_code);
 
             /* Do MPI_File_sync when needed by underlying ROMIO driver */
@@ -3808,8 +3917,8 @@ H5FD__mpio_write_selection(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED 
                 fprintf(stderr, "%s: (%d) doing MPI independent IO\n", __func__, file->mpi_rank);
 #endif
             /* Perform independent write operation */
-            if (MPI_SUCCESS != (mpi_code = MPI_File_write_at(file->f, mpi_off, mpi_bufs_base, size_i,
-                                                             final_mtype, &mpi_stat)))
+            if (MPI_SUCCESS != (mpi_code = H5FD_MPIO_WRITE_AT(file->f, mpi_off, mpi_bufs_base, size_i,
+                                                              final_mtype, &mpi_stat)))
                 HMPI_GOTO_ERROR(FAIL, "MPI_File_write_at failed", mpi_code);
         } /* end else */
 

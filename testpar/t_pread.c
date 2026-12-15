@@ -388,7 +388,7 @@ generate_test_file(MPI_Comm comm, int mpi_rank, int group_id)
 
         if (pass) {
             HDlseek(header, 0, SEEK_SET);
-            if (HDwrite(header, text_to_write, bytes_to_write) < 0) {
+            if (HDwrite(header, text_to_write, (h5_posix_io_t)bytes_to_write) < 0) {
                 pass         = false;
                 failure_mssg = "Unable to write user text into file.\n";
             }

@@ -1129,16 +1129,21 @@ H5G_get_name_by_addr(H5F_t *f, const H5O_loc_t *loc, char *name, size_t size, si
         len = strlen(udata.path) + 1; /* Length of path + 1 (for "/") */
 
         /* If there's a buffer provided, copy into it, up to the limit of its size */
-        if (name) {
-            /* Copy the initial path separator */
-            strncpy(name, "/", (size_t)2);
+        if (name && size > 0) {
+            if (size > 1) {
+                /* Copy the initial path separator */
+                name[0] = '/';
+                name[1] = '\0';
 
-            /* Append the rest of the path */
-            /* (less one character, for the initial path separator) */
-            strncat(name, udata.path, (size - 2));
-            if (len >= size)
-                name[size - 1] = '\0';
+                /* Append the rest of the path, leaving room for the */
+                /* initial path separator and the null terminator */
+                strncat(name, udata.path, (size - 2));
+            } /* end if */
+            else
+                /* Only room for the null terminator */
+                name[0] = '\0';
         } /* end if */
+
     }     /* end if */
     else
         len = 0;

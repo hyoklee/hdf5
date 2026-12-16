@@ -656,6 +656,20 @@ test_reference_obj(void)
     VERIFY(namelen, strlen(DS1_REF_OBJ), "H5Rget_obj_name");
     VERIFY(strcmp(non_null_buf, NON_NULL_BUF), 0, "H5Rget_obj_name");
 
+    /* Test that a buffer smaller than the name is never written past its size */
+    for (size_t small_size = 1; small_size <= 2; small_size++) {
+        char small_buf[8];
+
+        memset(small_buf, 'x', sizeof(small_buf));
+        namelen = H5Rget_obj_name(&rbuf[0], H5P_DEFAULT, small_buf, small_size);
+        CHECK(namelen, FAIL, "H5Rget_obj_name");
+        VERIFY(namelen, strlen(DS1_REF_OBJ), "H5Rget_obj_name");
+        VERIFY(strlen(small_buf), small_size - 1, "H5Rget_obj_name");
+        VERIFY(strncmp(small_buf, DS1_REF_OBJ, small_size - 1), 0, "H5Rget_obj_name");
+        for (size_t u = small_size; u < sizeof(small_buf); u++)
+            VERIFY(small_buf[u], 'x', "H5Rget_obj_name");
+    }
+
     /* Getting the name of the referenced object and verify it */
     namelen = H5Rget_obj_name(&rbuf[0], H5P_DEFAULT, NULL, 0);
     CHECK(namelen, FAIL, "H5Rget_obj_name");

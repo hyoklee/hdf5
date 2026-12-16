@@ -87,6 +87,15 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed a buffer overflow in `H5Rget_obj_name()` with a buffer of one byte
+
+   When the name of a referenced object was requested with a buffer size of 1,
+   the library wrote the whole object name into the buffer instead of only a
+   null terminator, overflowing it. The Fortran wrapper `h5rget_obj_name_f`
+   always calls `H5Rget_obj_name()` this way when `name_len` is present, which
+   crashed with allocators that detect heap overflows, such as musl's on Alpine
+   Linux. The name is now always truncated to the given buffer size.
+
 ### Fixed `_Float16`-to-integer conversions skipping range and truncation checks
 
    Conversions from `_Float16` to `unsigned short`, `int`, `unsigned int`, `long`,

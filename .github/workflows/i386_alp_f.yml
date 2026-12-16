@@ -3,7 +3,7 @@ name: i386 alp f
 on:
   push:
     branches:
-      - develop-
+      - develop
 
 permissions: read-all
 
@@ -29,14 +29,12 @@ jobs:
           mkdir build
           cd build
           cmake -DSITE:STRING=alp.i386 \
-            -DBUILDNAME:STRING="r/f" \
+            -DBUILDNAME:STRING="hk/f" \
             -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
             -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
             -DHDF5_BUILD_FORTRAN=ON \
              ..
-          # ctest -D Experimental -C Release
-          ctest -T Build
-          ctest -T Test
+          ctest -D Experimental -C Release
         shell: alpine.sh --root {0}
 
 concurrency:

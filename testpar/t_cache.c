@@ -6065,7 +6065,7 @@ trace_file_check(int metadata_write_strategy)
 {
     bool success = true;
 
-    const char *((*expected_output)[])      = NULL;
+    const char        **expected_output     = NULL;
     const char         *expected_output_0[] = {"### HDF5 metadata cache trace file version 1 ###\n",
                                                "H5AC_set_cache_auto_resize_config",
                                                "H5AC_insert_entry",
@@ -6136,7 +6136,7 @@ trace_file_check(int metadata_write_strategy)
 
         case H5AC_METADATA_WRITE_STRATEGY__PROCESS_0_ONLY:
 
-            expected_output = &expected_output_0;
+            expected_output = expected_output_0;
 
             if (world_mpi_rank == 0)
                 TESTING("trace file collection -- process 0 only md write strategy");
@@ -6144,7 +6144,7 @@ trace_file_check(int metadata_write_strategy)
 
         case H5AC_METADATA_WRITE_STRATEGY__DISTRIBUTED:
 
-            expected_output = &expected_output_1;
+            expected_output = expected_output_1;
 
             if (world_mpi_rank == 0)
                 TESTING("trace file collection -- distributed md write strategy");
@@ -6155,7 +6155,7 @@ trace_file_check(int metadata_write_strategy)
             /* this will almost certainly cause a failure, but it keeps us
              * from de-referenceing a NULL pointer.
              */
-            expected_output = &expected_output_0;
+            expected_output = expected_output_0;
 
             if (world_mpi_rank == 0)
                 TESTING("trace file collection -- unknown md write strategy");
@@ -6320,10 +6320,10 @@ trace_file_check(int metadata_write_strategy)
         i = 0;
         while ((nerrors == 0) && (!done)) {
             /* Get lines of actual and expected data */
-            if ((*expected_output)[i] == NULL)
+            if (expected_output[i] == NULL)
                 expected_line_len = (size_t)0;
             else
-                expected_line_len = strlen((*expected_output)[i]);
+                expected_line_len = strlen(expected_output[i]);
 
             if (fgets(buffer, 255, trace_file_ptr) != NULL)
                 actual_line_len = strlen(buffer);
@@ -6351,7 +6351,7 @@ trace_file_check(int metadata_write_strategy)
                         }
                         if (actual_line_len == 0) {
                             fprintf(stdout, "%d:%s: expected = \"%s\" %zu\n", world_mpi_rank, __func__,
-                                    (*expected_output)[i], expected_line_len);
+                                    expected_output[i], expected_line_len);
                             fprintf(stdout, "%d:%s: actual   = \"%s\" %zu\n", world_mpi_rank, __func__,
                                     "<EMPTY>", actual_line_len);
                         }
@@ -6361,14 +6361,14 @@ trace_file_check(int metadata_write_strategy)
             }
             /* We directly compare the header line (line 0) */
             else if (0 == i) {
-                if ((actual_line_len != expected_line_len) || (strcmp(buffer, (*expected_output)[i]) != 0)) {
+                if ((actual_line_len != expected_line_len) || (strcmp(buffer, expected_output[i]) != 0)) {
 
                     nerrors++;
                     if (verbose) {
                         fprintf(stdout, "%d:%s: Unexpected data in trace file line %d.\n", world_mpi_rank,
                                 __func__, i);
                         fprintf(stdout, "%d:%s: expected = \"%s\" %zu\n", world_mpi_rank, __func__,
-                                (*expected_output)[i], expected_line_len);
+                                expected_output[i], expected_line_len);
                         fprintf(stdout, "%d:%s: actual   = \"%s\" %zu\n", world_mpi_rank, __func__, buffer,
                                 actual_line_len);
                     }
@@ -6382,14 +6382,14 @@ trace_file_check(int metadata_write_strategy)
 
                 tok = strtok(buffer, " ");
 
-                if (strcmp(tok, (*expected_output)[i]) != 0) {
+                if (strcmp(tok, expected_output[i]) != 0) {
 
                     nerrors++;
                     if (verbose) {
                         fprintf(stdout, "%d:%s: Unexpected data in trace file line %d.\n", world_mpi_rank,
                                 __func__, i);
                         fprintf(stdout, "%d:%s: expected = \"%s\"\n", world_mpi_rank, __func__,
-                                (*expected_output)[i]);
+                                expected_output[i]);
                         fprintf(stdout, "%d:%s: actual   = \"%s\"\n", world_mpi_rank, __func__, tok);
                     }
                 }

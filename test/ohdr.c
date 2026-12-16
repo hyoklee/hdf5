@@ -274,7 +274,7 @@ test_bad_cont_chunk_size(char *filename, hid_t fapl)
         TEST_ERROR;
     if (HDlseek(fd, (HDoff_t)size_addr, SEEK_SET) < 0)
         TEST_ERROR;
-    if (HDwrite(fd, size_buf, sizeof_size) != (ssize_t)sizeof_size)
+    if (HDwrite(fd, size_buf, (h5_posix_io_t)sizeof_size) != (ssize_t)sizeof_size)
         TEST_ERROR;
     if (HDclose(fd) < 0)
         TEST_ERROR;

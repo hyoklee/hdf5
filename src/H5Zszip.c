@@ -64,13 +64,15 @@ static H5Z_class3_t H5Z_SZIP[1] = {{
 herr_t
 H5Z__szip_register(void)
 {
-    int    encoder_enabled;     /* Whether the szip encoder is available */
+    int    encoder_enabled = 0; /* Whether the szip encoder is available */
     herr_t ret_value = SUCCEED; /* Return value */
 
     FUNC_ENTER_PACKAGE
 
+#ifdef H5_HAVE_SZIP_ENCODER
     if ((encoder_enabled = SZ_encoder_enabled()) < 0)
         HGOTO_ERROR(H5E_PLINE, H5E_CANTINIT, FAIL, "check for szip encoder failed");
+#endif
 
     H5Z_SZIP->encoder_present = (unsigned)encoder_enabled;
     if (H5Z_register(H5Z_SZIP) < 0)

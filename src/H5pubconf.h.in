@@ -137,6 +137,9 @@
 /* Define if support for szip filter is enabled */
 #cmakedefine H5_HAVE_FILTER_SZIP @H5_HAVE_FILTER_SZIP@
 
+/* Define if encoding with the szip filter is enabled */
+#cmakedefine H5_HAVE_SZIP_ENCODER @H5_HAVE_SZIP_ENCODER@
+
 /* Determine if _Float16 is available */
 #cmakedefine H5_HAVE__FLOAT16 @H5_HAVE__FLOAT16@
 

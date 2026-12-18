@@ -87,6 +87,12 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Honored the SZIP encoding option when registering the filter
+
+   When `HDF5_ENABLE_SZIP_ENCODING` was disabled, the SZIP filter could still
+   advertise its encoder if the linked libaec library supported encoding. The
+   filter now registers as decode-only when encoding is disabled.
+
 ### Fixed a buffer overflow in `H5Rget_obj_name()` with a buffer of one byte
 
    When the name of a referenced object was requested with a buffer size of 1,

@@ -24,7 +24,7 @@ if (HDF5_PROVIDES_ZLIB_SUPPORT)
   )
 endif ()
 
-if (HDF5_PROVIDES_SZIP_SUPPORT)
+if (HDF5_PROVIDES_SZIP_SUPPORT AND HDF5_PROVIDES_SZIP_ENCODING)
   set (common_examples ${common_examples}
       h5ex_d_szip
   )

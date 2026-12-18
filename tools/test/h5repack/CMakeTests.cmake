@@ -1354,10 +1354,10 @@ set (last_test "H5REPACK-testh5repack_detect_szip")
 # don't have).  Do this by searching H5pubconf.h to see which
 # filters are defined.
 
-# detect whether the encoder is present.
-#  set (USE_FILTER_SZIP_ENCODER 0)
+# detect whether encoding is enabled.
+set (USE_FILTER_SZIP_ENCODER 0)
 if (HDF5_ENABLE_SZIP_ENCODING)
-  set (USE_FILTER_SZIP_ENCODER ${testh5repack_detect_szip})
+  set (USE_FILTER_SZIP_ENCODER 1)
 endif ()
 
 if (H5_HAVE_FILTER_DEFLATE)
@@ -1404,20 +1404,16 @@ ADD_H5_TEST (gzip_all TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 # szip with individual object
 set (arg ${FILE4} -f dset2:SZIP=8,EC  -l dset2:CHUNK=20x10)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP_ENCODER OR NOT USE_FILTER_SZIP)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (szip_individual TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
 # szip for all
 set (arg ${FILE4} -f SZIP=8,NN)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP_ENCODER OR NOT USE_FILTER_SZIP)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (szip_all TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
@@ -1440,10 +1436,8 @@ ADD_H5_TEST (fletcher_all TEST_TYPE "TEST" TEST_FILE ${arg} ERROR_STACK)
 # all filters
 set (arg ${FILE4} -f dset2:SHUF -f dset2:FLET -f dset2:SZIP=8,NN -f dset2:GZIP=1 -l dset2:CHUNK=20x10)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP_ENCODER OR NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (all_filters TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
@@ -1463,20 +1457,16 @@ ADD_H5_TEST (gzip_verbose_filters TEST_TYPE ${TESTTYPE} RESULT_CODE 0 TEST_FILE 
 # szip copy
 set (arg ${FILE7})
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (szip_copy TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
 # szip remove
 set (arg ${FILE7} --filter=dset_szip:NONE)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (szip_remove TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
@@ -1539,29 +1529,23 @@ ADD_H5_TEST (scale_remove TEST_TYPE "TEST" TEST_FILE ${arg} ERROR_STACK)
 # remove all  filters
 set (arg ${FILE11} -f NONE)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (remove_all TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
 #filter conversions
 set (arg ${FILE8} -f dset_deflate:SZIP=8,NN)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP_ENCODER OR NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (deflate_convert TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 
 set (arg ${FILE7} -f dset_szip:GZIP=1)
 set (TESTTYPE "TEST")
-if (NOT USE_FILTER_SZIP_ENCODER)
-  if (NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
-    set (TESTTYPE "SKIP")
-  endif ()
+if (NOT USE_FILTER_SZIP OR NOT USE_FILTER_DEFLATE)
+  set (TESTTYPE "SKIP")
 endif ()
 ADD_H5_TEST (szip_convert TEST_TYPE ${TESTTYPE} TEST_FILE ${arg} ERROR_STACK)
 

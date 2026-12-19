@@ -8162,8 +8162,10 @@ test_failed_close_removes_id(void)
     hid_t  semi_fapl_id = H5I_INVALID_HID;
     hid_t  fid          = H5I_INVALID_HID;
     hid_t  gid          = H5I_INVALID_HID;
+    hid_t  vol_id       = H5I_INVALID_HID;
+    hid_t  native_id    = H5I_INVALID_HID;
+    int    vol_cmp      = 0;
     htri_t is_valid;
-    bool   vol_is_native;
     herr_t ret;
 #ifndef H5_HAVE_WIN32_API
     void   *handle = NULL;
@@ -8187,10 +8189,19 @@ test_failed_close_removes_id(void)
 
     /* Check that the top-most VOL connector is the native one.  A
      * pass-through connector stacked on the native connector keeps a file's
-     * ID after a failed close, so the stack as a whole is not checked. */
-    ret = h5_using_native_vol(fapl_id, H5I_INVALID_HID, &vol_is_native);
-    CHECK(ret, FAIL, "h5_using_native_vol");
-    if (!vol_is_native) {
+     * ID after a failed close, so h5_using_native_vol(), which resolves the
+     * stack, can't be used here. */
+    ret = H5Pget_vol_id(fapl_id, &vol_id);
+    CHECK(ret, FAIL, "H5Pget_vol_id");
+    native_id = H5VLget_connector_id_by_value(H5VL_NATIVE_VALUE);
+    CHECK(native_id, H5I_INVALID_HID, "H5VLget_connector_id_by_value");
+    ret = H5VLcmp_connector_cls(&vol_cmp, vol_id, native_id);
+    CHECK(ret, FAIL, "H5VLcmp_connector_cls");
+    ret = H5VLclose(native_id);
+    CHECK(ret, FAIL, "H5VLclose");
+    ret = H5VLclose(vol_id);
+    CHECK(ret, FAIL, "H5VLclose");
+    if (0 != vol_cmp) {
         MESSAGE(5, (" -- SKIPPED: requires the native VOL connector --\n"));
         goto cleanup;
     }

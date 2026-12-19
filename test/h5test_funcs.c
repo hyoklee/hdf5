@@ -21,13 +21,14 @@
 static int
 test_h5_using_native_vol(void)
 {
-    H5VL_class_t *vol_cls = NULL;
-    hid_t         file_id = H5I_INVALID_HID;
-    hid_t         fapl_id = H5I_INVALID_HID;
-    hid_t         vol_id  = H5I_INVALID_HID;
-    bool          is_native;
-    char          filename[256];
-    herr_t        ret;
+    H5VL_class_t            *vol_cls = NULL;
+    H5VL_pass_through_info_t passthru_info;
+    hid_t                    file_id = H5I_INVALID_HID;
+    hid_t                    fapl_id = H5I_INVALID_HID;
+    hid_t                    vol_id  = H5I_INVALID_HID;
+    bool                     is_native;
+    char                     filename[256];
+    herr_t                   ret;
 
     TESTING("h5_using_native_vol()");
 
@@ -57,6 +58,26 @@ test_h5_using_native_vol(void)
         TEST_ERROR;
     if (!is_native)
         TEST_ERROR;
+
+    /* A pass-through connector stacked on the native VOL resolves to native */
+    if ((vol_id = H5VLget_connector_id_by_value(H5VL_NATIVE_VALUE)) < 0)
+        TEST_ERROR;
+    passthru_info.under_vol_id   = vol_id;
+    passthru_info.under_vol_info = NULL;
+    if ((fapl_id = H5Pcreate(H5P_FILE_ACCESS)) < 0)
+        TEST_ERROR;
+    if (H5Pset_vol(fapl_id, H5VL_PASSTHRU, &passthru_info) < 0)
+        TEST_ERROR;
+    if (h5_using_native_vol(fapl_id, H5I_INVALID_HID, &is_native) < 0)
+        TEST_ERROR;
+    if (!is_native)
+        TEST_ERROR;
+    if (H5Pclose(fapl_id) < 0)
+        TEST_ERROR;
+    fapl_id = H5I_INVALID_HID;
+    if (H5VLclose(vol_id) < 0)
+        TEST_ERROR;
+    vol_id = H5I_INVALID_HID;
 
     /* Check a non-native VOL */
     vol_cls = h5_get_dummy_vol_class();

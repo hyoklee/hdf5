@@ -6307,24 +6307,17 @@ test_misc37(void)
         return;
     }
 
-    /* The file has an illegal metadata cache image address and size.
-     * The library rejects it either when opening the file or, if the
-     * image is not loaded at open, when closing the file.  Either way it
-     * must fail gracefully and not seg fault.
-     */
+    fid = H5Fopen(testfile, H5F_ACC_RDONLY, H5P_DEFAULT);
+    CHECK(fid, FAIL, "H5Fopen");
+
+    /* This should fail due to the illegal file size.
+       It should fail gracefully and not seg fault */
     H5E_BEGIN_TRY
     {
-        fid = H5Fopen(testfile, H5F_ACC_RDONLY, H5P_DEFAULT);
+        ret = H5Fclose(fid);
     }
     H5E_END_TRY
-    if (fid >= 0) {
-        H5E_BEGIN_TRY
-        {
-            ret = H5Fclose(fid);
-        }
-        H5E_END_TRY
-        VERIFY(ret, FAIL, "H5Fclose");
-    }
+    VERIFY(ret, FAIL, "H5Fclose");
 
 } /* end test_misc37() */
 

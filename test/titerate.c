@@ -1059,6 +1059,13 @@ test_links(hid_t fapl)
     CHECK(ret, FAIL, "H5Fclose");
 } /* test_links() */
 
+static herr_t
+test_corrupted_attnamelen_iter_op(hid_t H5_ATTR_UNUSED location_id, const char H5_ATTR_UNUSED *attr_name,
+                                  const H5A_info_t H5_ATTR_UNUSED *ainfo, void H5_ATTR_UNUSED *op_data)
+{
+    return H5_ITER_CONT;
+}
+
 /*-------------------------------------------------------------------------
  * Function:    find_err_msg_cb
  *
@@ -1087,14 +1094,6 @@ find_err_msg_cb(unsigned H5_ATTR_UNUSED n, const H5E_error2_t *err_desc, void *_
 
     return status;
 } /* end find_err_msg_cb() */
-
-/* Attribute iteration callback for test_corrupted_attnamelen() */
-static herr_t
-corrupted_attnamelen_cb(hid_t H5_ATTR_UNUSED loc_id, const char H5_ATTR_UNUSED *name,
-                        const H5A_info_t H5_ATTR_UNUSED *ainfo, void H5_ATTR_UNUSED *op_data)
-{
-    return H5_ITER_CONT;
-}
 
 /**************************************************************************
 **
@@ -1147,8 +1146,8 @@ test_corrupted_attnamelen(void)
     CHECK(did, FAIL, "H5Dopen2");
 
     /* Call H5Aiterate2 to trigger the failure in HDFFV-10588.  Failure should
-       occur in the decoding stage, before the callback is called. */
-    err_status = H5Aiterate2(did, H5_INDEX_NAME, H5_ITER_INC, NULL, corrupted_attnamelen_cb, NULL);
+       occur in the decoding stage, so some arguments are not needed. */
+    err_status = H5Aiterate2(did, H5_INDEX_NAME, H5_ITER_INC, NULL, test_corrupted_attnamelen_iter_op, NULL);
     VERIFY(err_status, FAIL, "H5Aiterate2");
 
     /* Make sure the intended error was caught */

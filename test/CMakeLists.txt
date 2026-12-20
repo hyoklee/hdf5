@@ -462,6 +462,7 @@ set (H5_EXPRESS_TESTS
 
 set (H5_TESTS
     testhdf5 # multiple source
+    h5test_funcs
     cache_tagging
     lheap
     malformed

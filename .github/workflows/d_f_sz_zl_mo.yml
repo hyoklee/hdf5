@@ -21,7 +21,7 @@ jobs:
             version: '8.0'
             host: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -32,8 +32,11 @@ jobs:
           operating_system: ${{ matrix.os.name }}
           architecture: ${{ matrix.os.architecture }}
           version: '${{ matrix.os.version }}'
-          shell: cpa.sh {0}
-          run: |
+          shell: bash
+          
+      - name: test
+        shell: cpa.sh {0}
+        run: |
             sudo pkg_add cmake
             sudo pkg_add gfortran
             sudo pkg_add git

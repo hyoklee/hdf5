@@ -3,6 +3,7 @@ name: d f sz zl mo
 on:
   push:
     branches: develop
+  pull_request:
 
 permissions:
   contents: read

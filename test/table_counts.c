@@ -473,6 +473,69 @@ error:
     return 1;
 }
 
+static int
+test_attr_table_extend(void)
+{
+    H5A_attr_table_t atable       = {0, 0, NULL};
+    size_t           max_capacity = (SIZE_MAX - sizeof(H5FL_blk_list_t)) / sizeof(*atable.attrs);
+    herr_t           status;
+
+    TESTING("attribute table growth in H5A__attr_table_extend");
+
+    /* Growing from empty allocates the initial capacity, then doubles it. */
+    if (H5A__attr_table_extend(&atable) < 0)
+        TEST_ERROR;
+    if (atable.attrs == NULL || atable.max_attrs != H5A_ATTR_TABLE_INIT_SIZE || atable.num_attrs != 0)
+        TEST_ERROR;
+    if (H5A__attr_table_extend(&atable) < 0)
+        TEST_ERROR;
+    if (atable.attrs == NULL || atable.max_attrs != 2 * H5A_ATTR_TABLE_INIT_SIZE || atable.num_attrs != 0)
+        TEST_ERROR;
+
+    /* An allocated table always holds an entry; release skips a NULL one. */
+    atable.attrs[0]  = NULL;
+    atable.num_attrs = 1;
+    if (H5A__attr_release_table(&atable) < 0)
+        TEST_ERROR;
+    if (atable.attrs != NULL || atable.num_attrs != 0 || atable.max_attrs != 0)
+        TEST_ERROR;
+
+    /* Verify overflow rejection leaves the table untouched. */
+    atable.max_attrs = max_capacity;
+    if (H5Eclear2(H5E_DEFAULT) < 0) {
+        atable.max_attrs = 0;
+        TEST_ERROR;
+    }
+    H5E_BEGIN_TRY
+    {
+        status = H5A__attr_table_extend(&atable);
+    }
+    H5E_END_TRY
+    if (status >= 0 || !error_stack_has_msg("attribute table is too large") || atable.attrs != NULL ||
+        atable.max_attrs != max_capacity) {
+        atable.max_attrs = 0;
+        TEST_ERROR;
+    }
+    atable.max_attrs = 0;
+    if (H5Eclear2(H5E_DEFAULT) < 0)
+        TEST_ERROR;
+    PASSED();
+    return 0;
+
+error:
+    H5Eprint2(H5E_DEFAULT, stdout);
+    H5E_BEGIN_TRY
+    {
+        if (atable.attrs) {
+            atable.attrs[0]  = NULL;
+            atable.num_attrs = 1;
+            H5A__attr_release_table(&atable);
+        }
+    }
+    H5E_END_TRY
+    return 1;
+}
+
 int
 main(void)
 {
@@ -498,6 +561,7 @@ main(void)
     nerrors += test_compact_attr_table(H5A_ATTR_TABLE_INIT_SIZE + 1, fapl);
     nerrors += test_compact_attr_table(NRECORDS, fapl);
     nerrors += test_link_append_capacity();
+    nerrors += test_attr_table_extend();
 
     h5_cleanup(FILENAME, fapl);
     if (nerrors)

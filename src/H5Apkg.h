@@ -232,6 +232,7 @@ H5_DLL herr_t H5A__dense_build_table(H5F_t *f, const H5O_ainfo_t *ainfo, H5_inde
                                      H5_iter_order_t order, H5A_attr_table_t *atable);
 H5_DLL herr_t H5A__attr_iterate_table(const H5A_attr_table_t *atable, hsize_t skip, hsize_t *last_attr,
                                       hid_t loc_id, const H5A_attr_iter_op_t *attr_op, void *op_data);
+H5_DLL herr_t H5A__attr_table_extend(H5A_attr_table_t *atable);
 H5_DLL herr_t H5A__attr_release_table(H5A_attr_table_t *atable);
 
 /* Attribute operations */

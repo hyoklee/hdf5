@@ -76,7 +76,6 @@ static herr_t H5A__close_cb(void *attr_vol_obj, void **request, bool *released);
 static herr_t H5A__compact_build_table_cb(H5O_t *oh, H5O_mesg_t *mesg /*in,out*/, unsigned sequence,
                                           void *_udata /*in,out*/);
 static herr_t H5A__dense_build_table_cb(const H5A_t *attr, void *_udata);
-static herr_t H5A__attr_table_extend(H5A_attr_table_t *atable);
 static int    H5A__attr_cmp_name_inc(const void *attr1, const void *attr2);
 static int    H5A__attr_cmp_name_dec(const void *attr1, const void *attr2);
 static int    H5A__attr_cmp_corder_inc(const void *attr1, const void *attr2);
@@ -1490,7 +1489,7 @@ done:
  *
  *-------------------------------------------------------------------------
  */
-static herr_t
+herr_t
 H5A__attr_table_extend(H5A_attr_table_t *atable)
 {
     H5A_t **new_table;

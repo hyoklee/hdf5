@@ -36,7 +36,7 @@ jobs:
       - name: Build and test
         shell: cpa.sh {0}
         run: |
-          sudo pkg_add cmake libaec
+          sudo pkg_add cmake git libaec
           mkdir build
           cd build
           cmake \
@@ -51,7 +51,7 @@ jobs:
           -DPLUGIN_USE_EXTERNAL:BOOL=ON \
           -DHDF5_ALLOW_EXTERNAL_SUPPORT=GIT \
           -DHDF5_FILTER_PLUGINS_GIT_URL=https://github.com/hyoklee/hdf5_plugins.git \
-           -DHDF5_FILTER_PLUGINS_GIT_TAG=cygwin \
+          -DHDF5_FILTER_PLUGINS_GIT_TAG=cygwin \
           ..
           ctest -D Experimental
 concurrency:

@@ -355,6 +355,8 @@ validate_platform_classifiers() {
         "macos-aarch64"
         "openbsd-x86_64"
         "openbsd-aarch64"
+        "freebsd-x86_64"
+        "freebsd-aarch64"
     )
 
     for jar_file in "${jar_files[@]}"; do

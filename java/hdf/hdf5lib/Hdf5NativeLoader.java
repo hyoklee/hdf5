@@ -141,6 +141,8 @@ public final class Hdf5NativeLoader {
             os = "linux";
         else if (OS_NAME.startsWith("openbsd"))
             os = "openbsd";
+        else if (OS_NAME.startsWith("freebsd"))
+            os = "freebsd";
         else
             return null;
 

@@ -250,6 +250,19 @@ if (_HDF5_ZLIB_NATIVE_TARGET)
                          "cannot be loaded by Hdf5NativeLoader; build zlib-ng in zlib-compatible mode")
   endif ()
 endif ()
+# NetBSD JDKs load the base system libz.so.1 at startup, so the bundled libhdf5's
+# libz.so.1 dependency binds to that copy. The base libz has no symbol versions
+# and NetBSD's ld.elf_so refuses a library that requires a version the provider
+# does not define, so a zlib built from source must not be linked with zlib.map.
+if (_HDF5_ZLIB_NATIVE_TARGET AND HDF5_MAVEN_PLATFORM STREQUAL "netbsd")
+  get_target_property (_zlib_imported ${_HDF5_ZLIB_NATIVE_TARGET} IMPORTED)
+  get_target_property (_zlib_link_flags ${_HDF5_ZLIB_NATIVE_TARGET} LINK_FLAGS)
+  if (NOT _zlib_imported AND _zlib_link_flags MATCHES "--version-script")
+    string (REGEX REPLACE "-Wl,--version-script,\"?[^\" ]*\"?" "" _zlib_link_flags "${_zlib_link_flags}")
+    set_target_properties (${_HDF5_ZLIB_NATIVE_TARGET} PROPERTIES LINK_FLAGS "${_zlib_link_flags}")
+    message (STATUS "hdf5-native: building zlib without symbol versions on NetBSD")
+  endif ()
+endif ()
 if (_HDF5_AEC_NATIVE_TARGET AND NOT _HDF5_SZ_NATIVE_TARGET OR _HDF5_SZ_NATIVE_TARGET AND NOT _HDF5_AEC_NATIVE_TARGET)
   message (FATAL_ERROR "hdf5-native: only one of libaec/libsz is a shared library target")
 endif ()

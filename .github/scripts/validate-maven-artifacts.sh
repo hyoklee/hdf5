@@ -353,6 +353,8 @@ validate_platform_classifiers() {
         "windows-x86_64"
         "macos-x86_64"
         "macos-aarch64"
+        "openbsd-x86_64"
+        "openbsd-aarch64"
     )
 
     for jar_file in "${jar_files[@]}"; do

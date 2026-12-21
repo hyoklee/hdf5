@@ -61,7 +61,7 @@ fi
 # Bundled libraries must not keep runtime search paths into the build tree
 while IFS= read -r lib; do
   case "$(uname -s)" in
-    Linux)
+    Linux|OpenBSD)
       if command -v readelf >/dev/null 2>&1 && readelf -d "$lib" | grep -E '\((RPATH|RUNPATH)\)'; then
         echo "ERROR: $(basename "$lib") still has RPATH/RUNPATH" >&2
         exit 1

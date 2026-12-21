@@ -17,7 +17,7 @@ jobs:
         os:
           - name: openbsd
             architecture: x86-64
-            version: '7.8'
+            version: '8.0'
             host: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,10 +28,7 @@ jobs:
       - name: ${{ matrix.os.name }}
         uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:
-          operating_system: ${{ matrix.os.name }}
-          architecture: ${{ matrix.os.architecture }}
-          version: '${{ matrix.os.version }}'
-          shell: bash
+          shell: cpa.sh {0}
           run: |
             sudo pkg_add git
             sudo pkg_add cmake
@@ -47,6 +44,9 @@ jobs:
             -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
             -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON \
             -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
-            -DSITE:STRING=obsd-7.8 \
+            -DSITE:STRING=obsd-8.0 \
             ..
             ctest -D Experimental -C Debug
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

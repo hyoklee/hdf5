@@ -20,6 +20,19 @@ else ()
 endif ()
 
 #-----------------------------------------------------------------------------
+# FindJNI does not search include/netbsd for jni_md.h
+#-----------------------------------------------------------------------------
+if (CMAKE_SYSTEM_NAME STREQUAL "NetBSD" AND NOT JAVA_INCLUDE_PATH2 AND Java_JAVA_EXECUTABLE)
+  get_filename_component (_hdf5_java_bin "${Java_JAVA_EXECUTABLE}" DIRECTORY)
+  unset (JAVA_INCLUDE_PATH2 CACHE)
+  find_path (JAVA_INCLUDE_PATH2 NAMES jni_md.h
+      PATHS "$ENV{JAVA_HOME}/include/netbsd" "${_hdf5_java_bin}/../include/netbsd"
+      NO_DEFAULT_PATH
+  )
+  unset (_hdf5_java_bin)
+endif ()
+
+#-----------------------------------------------------------------------------
 # Include the main src and config directories
 #-----------------------------------------------------------------------------
 set (HDF5_JAVA_INCLUDE_DIRECTORIES

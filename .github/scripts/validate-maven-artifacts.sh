@@ -357,6 +357,8 @@ validate_platform_classifiers() {
         "openbsd-aarch64"
         "freebsd-x86_64"
         "freebsd-aarch64"
+        "netbsd-x86_64"
+        "netbsd-aarch64"
     )
 
     for jar_file in "${jar_files[@]}"; do

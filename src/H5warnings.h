@@ -332,6 +332,17 @@
 #define H5_WARN_SIGN_CONVERSION_ON
 #endif
 
+/* Suppress warnings about undefined macros used in #if. For third-party
+ * headers that we can't change, like zlib's zconf.h.
+ */
+#if defined(__clang__) || defined(__GNUC__)
+#define H5_WARN_UNDEFINED_MACRO_OFF H5_WARN_OFF("undef")
+#define H5_WARN_UNDEFINED_MACRO_ON  H5_WARN_ON("undef")
+#else
+#define H5_WARN_UNDEFINED_MACRO_OFF
+#define H5_WARN_UNDEFINED_MACRO_ON
+#endif
+
 /* Suppress warnings about unused parameters */
 #if defined(__clang__) || defined(__GNUC__)
 #define H5_WARN_UNUSED_PARAMETER_OFF H5_WARN_OFF("unused-parameter")

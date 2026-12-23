@@ -23,7 +23,9 @@
 #define H5_ZLIB_HEADER "zlib.h"
 #endif
 #if defined(H5_ZLIB_HEADER)
+H5_WARN_UNDEFINED_MACRO_OFF
 #include H5_ZLIB_HEADER /* "zlib.h" */
+H5_WARN_UNDEFINED_MACRO_ON
 #endif
 
 /* Local function prototypes */

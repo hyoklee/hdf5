@@ -596,13 +596,6 @@ jobs:
                 build_maven
               fi
               echo "jextract used for the build: $JX"
-              # TEMPORARY: who refers to libm's compatibility cabs()?
-              for so in "$BUILD_ROOT"/bin/libhdf5.so "$BUILD_ROOT"/bin/libhdf5_hl.so "$BUILD_ROOT"/bin/libhdf5_java.so; do
-                echo "== cabs in $so"; nm -D "$so" | grep -i "cabs" || true
-              done
-              find "$BUILD_ROOT" -name '*.o' | while read -r o; do
-                if nm "$o" 2> /dev/null | grep " U cabs" > /dev/null; then echo "refers to cabs: $o"; fi
-              done
               grep "^CMAKE_C_COMPILER" "$BUILD_ROOT/CMakeCache.txt" || true
 
               # Collect Maven artifacts

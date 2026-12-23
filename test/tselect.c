@@ -14303,6 +14303,68 @@ test_hyper_regular(void)
 
 /****************************************************************
 **
+**  test_hyper_regular_gap(): Tests that OR'ing a block which is detached
+**      from a regular (strided) hyperslab, but has the same block size
+**      and is in phase with its stride, makes the selection irregular.
+**
+****************************************************************/
+static void
+test_hyper_regular_gap(void)
+{
+    hid_t         sid;            /* Dataspace ID */
+    const hsize_t dims[1] = {32}; /* Dataspace dimensions */
+    hsize_t       start[1];       /* The start of the hyperslab */
+    hsize_t       stride[1];      /* The stride between block starts for the hyperslab */
+    hsize_t       count[1];       /* The number of blocks for the hyperslab */
+    hsize_t       block[1];       /* The size of each block for the hyperslab */
+    hssize_t      npoints;        /* Number of elements selected */
+    htri_t        is_regular;     /* Whether a hyperslab selection is regular */
+    herr_t        ret;            /* Generic return value */
+
+    /* Output message about test being performed */
+    MESSAGE(6, ("Testing regular hyperslab OR'ed with a detached block\n"));
+
+    /* Create dataspace */
+    sid = H5Screate_simple(1, dims, NULL);
+    CHECK(sid, FAIL, "H5Screate_simple");
+
+    /* Select blocks of 2 elements at 0, 4 and 8 */
+    start[0]  = 0;
+    stride[0] = 4;
+    count[0]  = 3;
+    block[0]  = 2;
+    ret       = H5Sselect_hyperslab(sid, H5S_SELECT_SET, start, stride, count, block);
+    CHECK(ret, FAIL, "H5Sselect_hyperslab");
+
+    /* Query if 'hyperslab' selection is regular hyperslab (should be true) */
+    is_regular = H5Sis_regular_hyperslab(sid);
+    VERIFY(is_regular, true, "H5Sis_regular_hyperslab");
+
+    /* 'OR' in a block of 2 elements at 20: same block size and in phase with
+     * the stride, but past where the next block of the hyperslab would be (12)
+     */
+    start[0]  = 20;
+    stride[0] = 1;
+    count[0]  = 1;
+    block[0]  = 2;
+    ret       = H5Sselect_hyperslab(sid, H5S_SELECT_OR, start, stride, count, block);
+    CHECK(ret, FAIL, "H5Sselect_hyperslab");
+
+    /* Query if 'hyperslab' selection is regular hyperslab (should be false) */
+    is_regular = H5Sis_regular_hyperslab(sid);
+    VERIFY(is_regular, false, "H5Sis_regular_hyperslab");
+
+    /* Verify the number of elements selected */
+    npoints = H5Sget_select_npoints(sid);
+    VERIFY(npoints, 8, "H5Sget_select_npoints");
+
+    /* Close the dataspace */
+    ret = H5Sclose(sid);
+    CHECK(ret, FAIL, "H5Sclose");
+} /* test_hyper_regular_gap() */
+
+/****************************************************************
+**
 **  test_hyper_unlim(): Tests unlimited hyperslab selections
 **
 ****************************************************************/
@@ -16538,6 +16600,7 @@ test_select(void H5_ATTR_UNUSED *params)
 
     /* Test 'regular' hyperslab query routines */
     test_hyper_regular();
+    test_hyper_regular_gap();
 
     /* Test unlimited hyperslab selections */
     test_hyper_unlim();

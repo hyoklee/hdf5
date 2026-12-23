@@ -1108,6 +1108,93 @@ error:
 } /* end test_array_offset_n_calc() */
 
 /*-------------------------------------------------------------------------
+ * Function:    test_memcpyvv
+ *
+ * Purpose:     Tests H5VM_memcpyvv() with source and destination sequences
+ *              of different lengths, so that the routine has to switch
+ *              between its "source sequence is smaller", "destination
+ *              sequence is smaller" and "sequences are equal" states.
+ *
+ * Return:      Success:    SUCCEED
+ *
+ *              Failure:    FAIL
+ *
+ *-------------------------------------------------------------------------
+ */
+static herr_t
+test_memcpyvv(void)
+{
+    uint8_t  src[16];      /* Source buffer */
+    uint8_t  dst[16];      /* Destination buffer */
+    size_t   short_len[2]; /* Sequence lengths: short sequence first */
+    hsize_t  short_off[2]; /* Sequence offsets: short sequence first */
+    size_t   even_len[2];  /* Sequence lengths: two equal sequences */
+    hsize_t  even_off[2];  /* Sequence offsets: two equal sequences */
+    size_t   src_seq;      /* Current source sequence */
+    size_t   dst_seq;      /* Current destination sequence */
+    ssize_t  ncopied;      /* Number of bytes copied */
+    unsigned pass;         /* Which buffer has the short sequence first */
+    size_t   u;            /* Local index variable */
+
+    TESTING("vector memory copy with uneven sequences");
+
+    for (u = 0; u < sizeof(src); u++)
+        src[u] = (uint8_t)(u + 1);
+
+    /* Pass 0: source sequences {2, 6}, destination sequences {4, 4}
+     * Pass 1: source sequences {4, 4}, destination sequences {2, 6}
+     */
+    for (pass = 0; pass < 2; pass++) {
+        short_len[0] = 2;
+        short_len[1] = 6;
+        short_off[0] = 0;
+        short_off[1] = 2;
+        even_len[0]  = 4;
+        even_len[1]  = 4;
+        even_off[0]  = 0;
+        even_off[1]  = 4;
+        src_seq      = 0;
+        dst_seq      = 0;
+        memset(dst, 0xff, sizeof(dst));
+
+        if (0 == pass)
+            ncopied = H5VM_memcpyvv(dst, (size_t)2, &dst_seq, even_len, even_off, src, (size_t)2, &src_seq,
+                                    short_len, short_off);
+        else
+            ncopied = H5VM_memcpyvv(dst, (size_t)2, &dst_seq, short_len, short_off, src, (size_t)2, &src_seq,
+                                    even_len, even_off);
+
+        if (ncopied != 8) {
+            H5_FAILED();
+            printf("    pass %u: copied %ld bytes instead of 8\n", pass, (long)ncopied);
+            goto error;
+        }
+        if (src_seq != 2 || dst_seq != 2) {
+            H5_FAILED();
+            printf("    pass %u: sequences not used up\n", pass);
+            goto error;
+        }
+        if (memcmp(dst, src, (size_t)8) != 0) {
+            H5_FAILED();
+            printf("    pass %u: wrong data copied\n", pass);
+            goto error;
+        }
+        for (u = 8; u < sizeof(dst); u++)
+            if (dst[u] != 0xff) {
+                H5_FAILED();
+                printf("    pass %u: copied past the end of the sequences\n", pass);
+                goto error;
+            }
+    }
+
+    PASSED();
+    return SUCCEED;
+
+error:
+    return FAIL;
+} /* end test_memcpyvv() */
+
+/*-------------------------------------------------------------------------
  * Function:    main
  *
  * Purpose:     Test various hyperslab operations.  Give the words
@@ -1320,6 +1407,15 @@ main(int argc, char *argv[])
     } /* end if */
     if (size_of_test & TEST_MEDIUM) {
         status = test_sub_super((size_t)480, (size_t)640);
+        nerrors += status < 0 ? 1 : 0;
+    } /* end if */
+
+    /*------------------------
+     * TEST VECTOR MEMORY COPY
+     *------------------------
+     */
+    if (size_of_test & TEST_SMALL) {
+        status = test_memcpyvv();
         nerrors += status < 0 ? 1 : 0;
     } /* end if */
 

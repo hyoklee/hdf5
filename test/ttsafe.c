@@ -141,6 +141,8 @@ main(int argc, char *argv[])
             "recursive R/W lock smoke check 3 -- mob of writers");
     AddTest("rec_rwlock_4", tts_rec_rwlock_smoke_check_4, NULL, NULL, NULL, 0,
             "recursive R/W lock smoke check 4 -- mixed mob");
+    AddTest("rec_rwlock_5", tts_rec_rwlock_smoke_check_5, NULL, NULL, NULL, 0,
+            "recursive R/W lock smoke check 5 -- reader waits for writer");
 #endif /* !H5_HAVE_WIN_THREADS */
     AddTest("semaphore", tts_semaphore, NULL, NULL, NULL, 0, "lightweight system semaphores");
 

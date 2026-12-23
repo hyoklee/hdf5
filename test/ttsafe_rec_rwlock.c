@@ -1133,5 +1133,112 @@ tts_rec_rwlock_smoke_check_4(void H5_ATTR_UNUSED *params)
         free(udata);
 } /* end tts_rec_rwlock_smoke_check_4() */
 
+/* User data for tts_rec_rwlock_reader_wait_thread() */
+typedef struct tts_rec_rwlock_reader_wait_udata_t {
+    H5TS_rec_rwlock_t *lock;  /* Lock under test */
+    H5TS_semaphore_t   ready; /* Signalled just before the read lock is requested */
+} tts_rec_rwlock_reader_wait_udata_t;
+
+/*
+ **********************************************************************
+ * tts_rec_rwlock_reader_wait_thread
+ *
+ * Reader thread for tts_rec_rwlock_smoke_check_5(): tells the main
+ * thread that it is about to ask for a read lock, then obtains and
+ * drops the read lock.
+ *
+ **********************************************************************
+ */
+static H5TS_THREAD_RETURN_TYPE
+tts_rec_rwlock_reader_wait_thread(void *_udata)
+{
+    tts_rec_rwlock_reader_wait_udata_t *udata = (tts_rec_rwlock_reader_wait_udata_t *)_udata;
+    herr_t                              result;
+
+    result = H5TS_semaphore_signal(&udata->ready);
+    CHECK_I(result, "H5TS_semaphore_signal");
+
+    result = H5TS__rec_rwlock_rdlock(udata->lock);
+    CHECK_I(result, "H5TS__rec_rwlock_rdlock");
+
+    result = H5TS__rec_rwlock_rdunlock(udata->lock);
+    CHECK_I(result, "H5TS__rec_rwlock_rdunlock");
+
+    return (H5TS_thread_ret_t)0;
+} /* end tts_rec_rwlock_reader_wait_thread() */
+
+/*
+ **********************************************************************
+ * tts_rec_rwlock_smoke_check_5 -- reader waits for a writer
+ *
+ * Checks that a reader which asks for the lock while another thread
+ * holds a write lock waits, and gets the lock once the write lock is
+ * dropped.  Test proceeds as follows:
+ *
+ *  1) Initialize an instance of the recursive R/W lock.
+ *
+ *  2) Obtain a write lock.
+ *
+ *  3) Create a reader thread, and wait until it is about to ask for
+ *     a read lock.
+ *
+ *  4) Give the reader time to block on the lock, then drop the write
+ *     lock.
+ *
+ *  5) Wait for the reader thread to complete.
+ *
+ *  6) Shut down the recursive R/W lock.
+ *
+ **********************************************************************
+ */
+void
+tts_rec_rwlock_smoke_check_5(void H5_ATTR_UNUSED *params)
+{
+    tts_rec_rwlock_reader_wait_udata_t udata;
+    H5TS_rec_rwlock_t                  lock;
+    H5TS_thread_t                      thread;
+    herr_t                             result;
+
+    /* 1) Initialize an instance of the recursive R/W lock. */
+    result = H5TS__rec_rwlock_init(&lock);
+    CHECK_I(result, "H5TS__rec_rwlock_init");
+
+    udata.lock = &lock;
+    result     = H5TS_semaphore_init(&udata.ready, 0);
+    CHECK_I(result, "H5TS_semaphore_init");
+
+    /* 2) Obtain a write lock. */
+    result = H5TS__rec_rwlock_wrlock(&lock);
+    CHECK_I(result, "H5TS__rec_rwlock_wrlock");
+
+    /* 3) Create a reader thread, and wait until it is about to ask for
+     *    a read lock.
+     */
+    result = H5TS_thread_create(&thread, tts_rec_rwlock_reader_wait_thread, &udata);
+    CHECK_I(result, "H5TS_thread_create");
+
+    result = H5TS_semaphore_wait(&udata.ready);
+    CHECK_I(result, "H5TS_semaphore_wait");
+
+    /* 4) Give the reader time to block on the lock (0.2 seconds), then drop
+     *    the write lock.
+     */
+    H5_nanosleep((uint64_t)200 * 1000 * 1000);
+
+    result = H5TS__rec_rwlock_wrunlock(&lock);
+    CHECK_I(result, "H5TS__rec_rwlock_wrunlock");
+
+    /* 5) Wait for the reader thread to complete. */
+    result = H5TS_thread_join(thread, NULL);
+    CHECK_I(result, "H5TS_thread_join");
+
+    /* 6) Shut down the recursive R/W lock. */
+    result = H5TS_semaphore_destroy(&udata.ready);
+    CHECK_I(result, "H5TS_semaphore_destroy");
+
+    result = H5TS__rec_rwlock_destroy(&lock);
+    CHECK_I(result, "H5TS__rec_rwlock_destroy");
+} /* end tts_rec_rwlock_smoke_check_5() */
+
 #endif /* H5_HAVE_WIN_THREADS */
 #endif /* H5_HAVE_THREADS */

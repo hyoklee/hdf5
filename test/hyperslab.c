@@ -1187,6 +1187,58 @@ test_memcpyvv(void)
             }
     }
 
+    /* Pass 0: one source sequence {8}, destination sequences {2, 2}
+     * Pass 1: source sequences {2, 2}, one destination sequence {8}
+     *
+     * The buffer with the short sequences runs out first, which leaves the
+     * other buffer's sequence half used.
+     */
+    for (pass = 0; pass < 2; pass++) {
+        short_len[0] = 2;
+        short_len[1] = 2;
+        short_off[0] = 0;
+        short_off[1] = 2;
+        even_len[0]  = 8;
+        even_off[0]  = 0;
+        src_seq      = 0;
+        dst_seq      = 0;
+        memset(dst, 0xff, sizeof(dst));
+
+        if (0 == pass)
+            ncopied = H5VM_memcpyvv(dst, (size_t)2, &dst_seq, short_len, short_off, src, (size_t)1, &src_seq,
+                                    even_len, even_off);
+        else
+            ncopied = H5VM_memcpyvv(dst, (size_t)1, &dst_seq, even_len, even_off, src, (size_t)2, &src_seq,
+                                    short_len, short_off);
+
+        if (ncopied != 4) {
+            H5_FAILED();
+            printf("    short pass %u: copied %ld bytes instead of 4\n", pass, (long)ncopied);
+            goto error;
+        }
+        if ((0 == pass ? dst_seq : src_seq) != 2 || (0 == pass ? src_seq : dst_seq) != 0) {
+            H5_FAILED();
+            printf("    short pass %u: wrong current sequences\n", pass);
+            goto error;
+        }
+        if (even_len[0] != 4 || even_off[0] != 4) {
+            H5_FAILED();
+            printf("    short pass %u: long sequence not updated\n", pass);
+            goto error;
+        }
+        if (memcmp(dst, src, (size_t)4) != 0) {
+            H5_FAILED();
+            printf("    short pass %u: wrong data copied\n", pass);
+            goto error;
+        }
+        for (u = 4; u < sizeof(dst); u++)
+            if (dst[u] != 0xff) {
+                H5_FAILED();
+                printf("    short pass %u: copied past the end of the sequences\n", pass);
+                goto error;
+            }
+    }
+
     PASSED();
     return SUCCEED;
 

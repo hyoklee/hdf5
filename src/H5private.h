@@ -814,23 +814,48 @@ H5_DLL int HDvasprintf(char **bufp, const char *fmt, va_list _ap);
  * can't be used directly on variables of complex number types. These macros
  * abstract away the construction of complex numbers across platforms.
  *
- * Note that the use of _Complex_I means that an imaginary part of -0 may
- * be converted to +0. If the minimum required C standard is moved to C11
- * or later, these can be simplified to the standard CMPLXF/CMPLX/CMPLXL
- * macros, which don't have this problem.
+ * The standard C11 CMPLXF/CMPLX/CMPLXL macros are used where <complex.h>
+ * has them, or else the compiler builtin they are made of (OpenBSD's
+ * <complex.h> has no CMPLX macros). Otherwise _Complex_I is used, which
+ * means that an imaginary part of -0 may be converted to +0, and which
+ * clang warns about where _Complex_I is an imaginary constant such as
+ * 1.0fi (-Wc2y-extensions).
  */
 #ifdef H5_HAVE_COMPLEX_NUMBERS
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_complex)
+#define H5_HAVE_BUILTIN_COMPLEX
+#endif
+#endif
 #ifndef H5_CMPLXF
+#if defined(CMPLXF)
+#define H5_CMPLXF(real, imag) ((H5_float_complex)CMPLXF((float)(real), (float)(imag)))
+#elif defined(H5_HAVE_BUILTIN_COMPLEX)
+#define H5_CMPLXF(real, imag) ((H5_float_complex)__builtin_complex((float)(real), (float)(imag)))
+#else
 #define H5_CMPLXF(real, imag)                                                                                \
     ((H5_float_complex)((float)(real) + (float)(imag) * (H5_float_complex)_Complex_I))
 #endif
+#endif
 #ifndef H5_CMPLX
+#if defined(CMPLX)
+#define H5_CMPLX(real, imag) ((H5_double_complex)CMPLX((double)(real), (double)(imag)))
+#elif defined(H5_HAVE_BUILTIN_COMPLEX)
+#define H5_CMPLX(real, imag) ((H5_double_complex)__builtin_complex((double)(real), (double)(imag)))
+#else
 #define H5_CMPLX(real, imag)                                                                                 \
     ((H5_double_complex)((double)(real) + (double)(imag) * (H5_double_complex)_Complex_I))
 #endif
+#endif
 #ifndef H5_CMPLXL
+#if defined(CMPLXL)
+#define H5_CMPLXL(real, imag) ((H5_ldouble_complex)CMPLXL((long double)(real), (long double)(imag)))
+#elif defined(H5_HAVE_BUILTIN_COMPLEX)
+#define H5_CMPLXL(real, imag) ((H5_ldouble_complex)__builtin_complex((long double)(real), (long double)(imag)))
+#else
 #define H5_CMPLXL(real, imag)                                                                                \
     ((H5_ldouble_complex)((long double)(real) + (long double)(imag) * (H5_ldouble_complex)_Complex_I))
+#endif
 #endif
 #endif
 

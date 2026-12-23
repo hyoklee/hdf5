@@ -1,7 +1,7 @@
 #-----------------------------------------------------------------------------
 # HDF5JavaStripRpath.cmake - Adjust runtime search paths of a staged native library
 #
-# Usage: cmake -DFILE=<library> -DPLATFORM=<linux|macos> -P HDF5JavaStripRpath.cmake
+# Usage: cmake -DFILE=<library> -DPLATFORM=<linux|openbsd|freebsd|netbsd|macos> -P HDF5JavaStripRpath.cmake
 #
 # Build-tree libraries carry RPATH/RUNPATH (ELF) or LC_RPATH (Mach-O) entries that
 # point into the build directory; these are removed from the copies placed in the
@@ -19,7 +19,7 @@ if (NOT FILE OR NOT EXISTS "${FILE}")
   message (FATAL_ERROR "HDF5JavaStripRpath.cmake: FILE '${FILE}' does not exist")
 endif ()
 
-if (PLATFORM STREQUAL "linux")
+if (PLATFORM MATCHES "^(linux|openbsd|freebsd|netbsd)$")
   file (RPATH_REMOVE FILE "${FILE}")
 elseif (PLATFORM STREQUAL "macos")
   set (_changed FALSE)

@@ -353,6 +353,12 @@ validate_platform_classifiers() {
         "windows-x86_64"
         "macos-x86_64"
         "macos-aarch64"
+        "openbsd-x86_64"
+        "openbsd-aarch64"
+        "freebsd-x86_64"
+        "freebsd-aarch64"
+        "netbsd-x86_64"
+        "netbsd-aarch64"
     )
 
     for jar_file in "${jar_files[@]}"; do

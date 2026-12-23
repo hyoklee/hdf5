@@ -43,6 +43,10 @@ set (CTEST_CUSTOM_WARNING_EXCEPTION
     ".*disabling jobserver mode.*"
     ".*warning.*implicit declaration of function.*"
     ".*note: expanded from macro.*"
+    # OpenBSD's linker reports every use of these libc functions
+    "warning: rand\\(\\) may return deterministic values"
+    "warning: (strcpy|strcat)\\(\\) is almost always misused"
+    "warning: (sprintf|vsprintf)\\(\\) is often misused"
 )
 
 set (CTEST_CUSTOM_MEMCHECK_IGNORE

@@ -15063,6 +15063,132 @@ error:
 } /* test_filtered_man_root_indirect() */
 
 /*-------------------------------------------------------------------------
+ * Function:  test_filtered_man_root_halve
+ *
+ * Purpose:   Test filling several rows of the root indirect block of a
+ *              heap with I/O filters with 'managed' objects, then
+ *              removing them in reverse order, so that the root indirect
+ *              block is reduced in size repeatedly.
+ *
+ * Return:    Success:    0
+ *
+ *            Failure:    1
+ *
+ *-------------------------------------------------------------------------
+ */
+static unsigned
+test_filtered_man_root_halve(hid_t fapl, H5HF_create_t *cparam, fheap_test_param_t *tparam)
+{
+    hid_t              file = H5I_INVALID_HID;       /* File ID */
+    char               filename[FHEAP_FILENAME_LEN]; /* Filename to use */
+    H5F_t             *f  = NULL;                    /* Internal file object pointer */
+    H5HF_t            *fh = NULL;                    /* Fractal heap wrapper */
+    haddr_t            fh_addr;                      /* Address of fractal heap */
+    H5HF_create_t      tmp_cparam;                   /* Local heap creation parameters */
+    size_t             id_len;                       /* Size of fractal heap IDs */
+    fheap_heap_ids_t   keep_ids;                     /* Structure to retain heap IDs */
+    h5_stat_size_t     empty_size;                   /* Size of a file with an empty heap */
+    size_t             obj_size;                     /* Size of object */
+    size_t             nobjs;                        /* Number of objects to insert */
+    fheap_heap_state_t state;                        /* State of fractal heap */
+    unsigned           deflate_level;                /* Deflation level */
+    unsigned           row;                          /* Row of the root indirect block */
+    size_t             u;                            /* Local index variable */
+
+    /* Initialize the heap ID structure */
+    memset(&keep_ids, 0, sizeof(fheap_heap_ids_t));
+
+    /* Copy heap creation properties */
+    memcpy(&tmp_cparam, cparam, sizeof(H5HF_create_t));
+
+    /* Set an I/O filter for heap data */
+    deflate_level = 6;
+    if (H5Z_append(&tmp_cparam.pline, H5Z_FILTER_DEFLATE, H5Z_FLAG_OPTIONAL, (size_t)1, &deflate_level) < 0)
+        FAIL_STACK_ERROR;
+
+    /* Perform common file & heap open operations */
+    if (open_heap(filename, fapl, &tmp_cparam, tparam, &file, &f, &fh, &fh_addr, &state, &empty_size) < 0)
+        TEST_ERROR;
+
+    /* Get information about heap ID lengths */
+    if (H5HF_get_id_len(fh, &id_len) < 0)
+        TEST_ERROR;
+    if (id_len > MAX_HEAP_ID_LEN)
+        TEST_ERROR;
+
+    TESTING("filling rows of root indirect block in heap with I/O filters, then remove in reverse order");
+
+    /* Insert enough objects to use (at least) the first five rows of direct
+     * blocks, which makes the root indirect block grow to eight rows
+     */
+    obj_size = (size_t)DBLOCK_SIZE(fh, 0) / 4;
+    nobjs    = 0;
+    for (row = 0; row < 5; row++)
+        nobjs += (tmp_cparam.managed.width * (size_t)DBLOCK_SIZE(fh, row)) / obj_size;
+    for (u = 0; u < nobjs; u++) {
+        /* Insert object */
+        if (add_obj(fh, (size_t)0, obj_size, NULL, &keep_ids))
+            TEST_ERROR;
+
+        /* Check for closing & re-opening the heap */
+        if (reopen_heap(f, &fh, fh_addr, tparam) < 0)
+            TEST_ERROR;
+    } /* end for */
+
+    /* Remove the objects, last one first, so that the rows of the root
+     * indirect block empty from the end
+     */
+    for (u = keep_ids.num_ids; u > 0; u--) {
+        /* Remove object from heap */
+        if (H5HF_remove(fh, &keep_ids.ids[id_len * (u - 1)]) < 0)
+            FAIL_STACK_ERROR;
+
+        /* Check for closing & re-opening the heap */
+        if (reopen_heap(f, &fh, fh_addr, tparam) < 0)
+            TEST_ERROR;
+    } /* end for */
+
+    /* Check up on heap... */
+    if (check_stats(fh, &state))
+        TEST_ERROR;
+
+    /* Close the fractal heap */
+    if (H5HF_close(fh) < 0)
+        FAIL_STACK_ERROR;
+    fh = NULL;
+
+    /* Close the file */
+    if (H5Fclose(file) < 0)
+        TEST_ERROR;
+
+    /* Free resources */
+    H5O_msg_reset(H5O_PLINE_ID, &tmp_cparam.pline); /* Release the I/O pipeline filter information */
+    H5MM_xfree(keep_ids.ids);
+    H5MM_xfree(keep_ids.lens);
+    H5MM_xfree(keep_ids.offs);
+
+    /* All tests passed */
+    PASSED();
+
+    return (0);
+
+error:
+    H5E_BEGIN_TRY
+    {
+        H5MM_xfree(keep_ids.ids);
+        H5MM_xfree(keep_ids.lens);
+        H5MM_xfree(keep_ids.offs);
+
+        H5O_msg_reset(H5O_PLINE_ID, &tmp_cparam.pline); /* Release the I/O pipeline filter information */
+        if (fh)
+            H5HF_close(fh);
+        H5Fclose(file);
+    }
+    H5E_END_TRY
+    return (1);
+} /* test_filtered_man_root_halve() */
+
+/*-------------------------------------------------------------------------
  * Function:  test_random
  *
  * Purpose:   Test inserting random sized objects into a heap, and read
@@ -16415,6 +16541,7 @@ main(void)
                      * space tracking working */
                     nerrors += test_filtered_man_root_direct(fapl, &small_cparam, &tparam);
                     nerrors += test_filtered_man_root_indirect(fapl, &small_cparam, &tparam);
+                    nerrors += test_filtered_man_root_halve(fapl, &small_cparam, &tparam);
 
                     /* Random tests, with compressed blocks */
                     tparam.comp = FHEAP_TEST_COMPRESS;

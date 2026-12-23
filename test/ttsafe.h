@@ -48,6 +48,7 @@ void tts_rec_rwlock_smoke_check_1(void *);
 void tts_rec_rwlock_smoke_check_2(void *);
 void tts_rec_rwlock_smoke_check_3(void *);
 void tts_rec_rwlock_smoke_check_4(void *);
+void tts_rec_rwlock_smoke_check_5(void *);
 #endif /* !H5_HAVE_WIN_THREADS */
 #ifdef H5_HAVE_THREADSAFE_API
 void tts_dcreate(void *);

@@ -859,6 +859,11 @@ H5_DLL int HDvasprintf(char **bufp, const char *fmt, va_list _ap);
  * imaginary part of -0 may be converted to +0 with _Complex_I).
  */
 #ifdef H5_HAVE_COMPLEX_NUMBERS
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_complex)
+#define H5_HAVE_BUILTIN_COMPLEX
+#endif
+#endif
 #ifndef H5_CMPLXF
 #if defined(__GNUC__)
 #define H5_CMPLXF(real, imag) __builtin_complex((float)(real), (float)(imag))

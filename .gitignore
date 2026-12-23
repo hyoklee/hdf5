@@ -14,6 +14,7 @@
 /build*
 /install*
 src/H5config.h.in
+target/
 
 # Python bytecode
 __pycache__/

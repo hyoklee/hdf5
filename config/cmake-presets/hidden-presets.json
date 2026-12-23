@@ -88,9 +88,9 @@
         "CMAKE_TOOLCHAIN_FILE": "config/toolchain/gcc.cmake"
       },
       "condition": {
-        "type": "equals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Linux"
+        "type": "inList",
+        "string": "${hostSystemName}",
+        "list": ["Linux", "NetBSD"]
       }
     },
     {

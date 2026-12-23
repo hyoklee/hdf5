@@ -474,6 +474,7 @@ set (H5_TESTS
     hyperslab
     istore
     bittests
+    byte_cursor
     dt_arith
     page_buffer
     dtypes

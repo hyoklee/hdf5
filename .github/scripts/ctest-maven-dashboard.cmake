@@ -26,7 +26,13 @@ set (CTEST_BUILD_NAME "${BUILDNAME}")
 set (CTEST_DROP_SITE_INIT "my.cdash.org")
 set (CTEST_DROP_LOCATION_INIT "/submit.php?project=HDF5")
 
-set (CTEST_CONFIGURE_COMMAND "\"${CMAKE_COMMAND}\" -S \"${SRC}\" --preset ${PRESET} --fresh")
+# The Release presets turn HDF5_BUILD_DOC on, which warns where Doxygen is
+# not installed; the Maven artifacts have no Doxygen documentation.  The
+# presets also set variables for external (TGZ) zlib that these builds do not
+# read, hence --no-warn-unused-cli.
+set (CTEST_CONFIGURE_COMMAND
+     "\"${CMAKE_COMMAND}\" -S \"${SRC}\" --preset ${PRESET} --fresh -DHDF5_BUILD_DOC:BOOL=OFF --no-warn-unused-cli"
+)
 set (CTEST_BUILD_COMMAND "\"${CMAKE_COMMAND}\" --build \"${BIN}\" --verbose")
 
 file (MAKE_DIRECTORY "${BIN}")

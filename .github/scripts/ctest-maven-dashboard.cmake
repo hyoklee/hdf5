@@ -10,6 +10,9 @@
 #   ctest -DPRESET=<preset> -DSITE=<site> -DBUILDNAME=<build name> \
 #         -DSRC=<source dir> -DBIN=<binary dir of the preset> \
 #         -S .github/scripts/ctest-maven-dashboard.cmake -VV
+#
+# Add -DSUBMIT_FAILURE=OFF for an attempt that the caller will repeat if it
+# fails: a failed configure or build is then not submitted.
 
 foreach (var PRESET SITE BUILDNAME SRC BIN)
   if (NOT DEFINED ${var} OR "${${var}}" STREQUAL "")
@@ -44,10 +47,17 @@ if (configure_result EQUAL 0)
   ctest_build (RETURN_VALUE build_result)
 endif ()
 
-# A CDash outage should not fail the job.
-ctest_submit (RETURN_VALUE submit_result)
-if (NOT submit_result EQUAL 0)
-  message (WARNING "CDash submission failed (${submit_result})")
+if (NOT DEFINED SUBMIT_FAILURE)
+  set (SUBMIT_FAILURE ON)
+endif ()
+if (SUBMIT_FAILURE OR build_result EQUAL 0)
+  # A CDash outage should not fail the job.
+  ctest_submit (RETURN_VALUE submit_result)
+  if (NOT submit_result EQUAL 0)
+    message (WARNING "CDash submission failed (${submit_result})")
+  endif ()
+else ()
+  message (STATUS "Failed attempt not submitted to CDash")
 endif ()
 
 if (NOT configure_result EQUAL 0)

@@ -292,6 +292,7 @@ jobs:
               build_maven() {
                 ctest -DPRESET="$PRESET" -DSITE="$SITE" \
                   -DBUILDNAME="$BUILDNAME" -DSRC="$(pwd)" -DBIN="$BUILD_ROOT" \
+                  -DSUBMIT_FAILURE="${1:-ON}" \
                   -S .github/scripts/ctest-maven-dashboard.cmake -VV &&
                   cpack --preset "$PRESET"
               }
@@ -302,7 +303,10 @@ jobs:
               # the build is tried up to three times.
               built=0
               for try in 1 2 3; do
-                if build_maven; then
+                # A failure that is tried again is not sent to CDash.
+                last=ON
+                if [ $JX = port ] || [ $try -lt 3 ]; then last=OFF; fi
+                if build_maven $last; then
                   built=1
                   break
                 fi
@@ -583,12 +587,16 @@ jobs:
               build_maven() {
                 ctest -DPRESET="$PRESET" -DSITE="$SITE" \
                   -DBUILDNAME="$BUILDNAME" -DSRC="$(pwd)" -DBIN="$BUILD_ROOT" \
+                  -DSUBMIT_FAILURE="${1:-ON}" \
                   -S .github/scripts/ctest-maven-dashboard.cmake -VV &&
                   cpack --preset "$PRESET"
               }
 
               # Build HDF5 with Maven support
-              if ! build_maven; then
+              # A failure that is tried again is not sent to CDash.
+              last=ON
+              if [ $JX = port ]; then last=OFF; fi
+              if ! build_maven $last; then
                 [ $JX = port ] || exit 1
                 echo "HDF5 build failed with the package's jextract; using the fork"
                 JX=fork

@@ -2,7 +2,12 @@ name: sol
 
 on:
   push:
-    branches: develop-
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+
 defaults:
   run:
     shell: bash
@@ -30,22 +35,121 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Resolve the latest CMake and libaec releases on the host so they can
+      # be used both as the cache key and inside the VM.
+      - name: versions
+        id: ver
+        env:
+          RELEASE: ${{ matrix.release }}
+          NAME: ${{ matrix.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          CMAKE_VER=$(curl -s -o /dev/null -L -w '%{url_effective}' https://github.com/Kitware/CMake/releases/latest | sed 's|.*/v||')
+          AEC_VER=$(curl -s -o /dev/null -L -w '%{url_effective}' https://github.com/MathisRosenhauer/libaec/releases/latest | sed 's|.*/v||')
+          echo "CMake $CMAKE_VER, libaec $AEC_VER"
+          test -n "$CMAKE_VER" && test -n "$AEC_VER"
+          echo "CMAKE_VER=$CMAKE_VER" >> "$GITHUB_ENV"
+          echo "AEC_VER=$AEC_VER" >> "$GITHUB_ENV"
+          echo "key=sol-$RELEASE-cmake-$CMAKE_VER-libaec-$AEC_VER-v1" >> "$GITHUB_OUTPUT"
+          # CDash build name; PR runs carry the PR number.
+          if [ -n "$PR_NUMBER" ]; then
+            BUILDNAME="hk/pr$PR_NUMBER/r/$NAME"
+          else
+            BUILDNAME="hk/$NAME/r"
+          fi
+          echo "BUILDNAME=$BUILDNAME" >> "$GITHUB_ENV"
+
+      # HDF5 needs a newer CMake than the Solaris 11.4 system one (3.24), and
+      # libaec is not in the Solaris repository, so both are built from source
+      # into ./opt inside the VM. The workspace is rsynced into the VM and
+      # copied back afterwards, at the same path, so ./opt can be cached on
+      # the host between runs.
+      - name: restore opt
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: opt
+          key: ${{ steps.ver.outputs.key }}
+
       - name: test
         uses: vmactions/solaris-vm@1c166978f5a2c1f87f1c9d4d8dd85ae3d1eff6f7 # v1.4.2
         with:
           release: "${{ matrix.release }}"
           usesh: true
-          copyback: false
+          copyback: true
+          envs: 'CMAKE_VER AEC_VER BUILDNAME'
           run: |
-            ${{ matrix.cc }} --version
-            ${{ matrix.cxx }} --version
-            find . -name "CMakeLists.txt" -print0 | xargs -0 perl -pi.bak -e 's/VERSION 3\.26/VERSION 3\.24/g'
-            mkdir build
-            cd build
-            cmake -DSITE:STRING="sol" -DBUILDNAME:STRING="hk/r/${{ matrix.name }}" -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" -DCMAKE_BUILD_TYPE=Release  ..
+            set -e
+            export CC=${{ matrix.cc }}
+            export CXX=${{ matrix.cxx }}
+            $CC --version
+            $CXX --version
+            SRC=$(pwd)
+            OPT=$SRC/opt
+            # Build trees live outside the workspace so they are not copied back.
+            WORK=/tmp/work
+            mkdir -p "$WORK" "$OPT"
+
+            # zlib ships with Solaris; make sure the package is there.
+            pkg install library/zlib || true
+            ls -l /usr/include/zlib.h
+
+            # Kitware ships no Solaris binaries, so build the latest CMake
+            # release from source with the system cmake.
+            if [ ! -x "$OPT/cmake/bin/cmake" ]; then
+              cd "$WORK"
+              curl -s -O -L https://github.com/Kitware/CMake/releases/download/v$CMAKE_VER/cmake-$CMAKE_VER.tar.gz
+              gtar zxf cmake-$CMAKE_VER.tar.gz
+              mkdir cmake-build
+              cd cmake-build
+              # OpenSSL and the Solaris CA store are needed for the https CDash upload.
+              cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_USE_OPENSSL=ON -DCURL_CA_BUNDLE=/etc/certs/ca-certificates.crt -DCURL_CA_PATH=/etc/certs/CA -DCMAKE_INSTALL_PREFIX="$OPT/cmake" ../cmake-$CMAKE_VER
+              cmake --build . -j 4
+              cmake --install .
+            else
+              echo "Using cached CMake"
+            fi
+            export PATH=$OPT/cmake/bin:$PATH
+            export SSL_CERT_FILE=/etc/certs/ca-certificates.crt
+            export SSL_CERT_DIR=/etc/certs/CA
+            cmake --version
+
+            # libaec (szip) is not in the Solaris repository; build it from source.
+            if [ ! -f "$OPT/libaec/include/szlib.h" ]; then
+              cd "$WORK"
+              curl -s -L -o libaec-$AEC_VER.tar.gz https://github.com/MathisRosenhauer/libaec/archive/refs/tags/v$AEC_VER.tar.gz
+              gtar zxf libaec-$AEC_VER.tar.gz
+              mkdir libaec-build
+              cd libaec-build
+              cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$OPT/libaec" ../libaec-$AEC_VER
+              cmake --build . -j 4
+              cmake --install .
+            else
+              echo "Using cached libaec"
+            fi
+            export LD_LIBRARY_PATH=$OPT/libaec/lib:${LD_LIBRARY_PATH:-}
+            AEC_CFG=$(find "$OPT/libaec" -name 'libaec-config.cmake' | head -1)
+            AEC_DIR=$(dirname "$AEC_CFG")
+            echo "libaec_DIR=$AEC_DIR"
+
+            mkdir "$WORK/build"
+            cd "$WORK/build"
+            cmake -DSITE:STRING="sol" -DBUILDNAME:STRING="$BUILDNAME" -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" -DCMAKE_BUILD_TYPE=Release -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON -DCMAKE_PREFIX_PATH="$OPT/libaec" -Dlibaec_DIR="$AEC_DIR" "$SRC"
+            # Fail early if either filter did not get enabled.
+            # (Solaris /usr/bin/grep has no -E.)
+            SETTINGS=$(find . -name libhdf5.settings | head -1)
+            grep -i "filters" "$SETTINGS"
+            grep -i "filters" "$SETTINGS" | grep -i deflate
+            grep -i "filters" "$SETTINGS" | grep -i libaec
             ctest -D Experimental -C Release
-            # ctest -T Build
-            # ctest -T Test
+
+      - name: save opt
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('opt/cmake/bin/cmake', 'opt/libaec/include/szlib.h') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: opt
+          key: ${{ steps.ver.outputs.key }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

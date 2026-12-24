@@ -22,15 +22,18 @@
 /* Report the failure with the seed needed to replay it, then abort. The ranks
  * run the same random sequence of collective operations, so a rank that
  * carried on after an error would leave the others waiting in the next
- * collective call until the test timed out. */
+ * collective call until the test timed out. The details go to stderr because
+ * MS-MPI drops a rank's pending stdout when it aborts. */
 #define T_PMD_ERROR                                                                                          \
     do {                                                                                                     \
         nerrors++;                                                                                           \
         H5_FAILED();                                                                                         \
         AT();                                                                                                \
         printf("seed = %u (rank %d)\n", seed, mpi_rank);                                                     \
-        H5Eprint2(H5E_DEFAULT, stdout);                                                                      \
         fflush(stdout);                                                                                      \
+        fprintf(stderr, "t_pmulti_dset failed at line %d, seed = %u, rank %d\n", __LINE__, seed, mpi_rank);  \
+        H5Eprint2(H5E_DEFAULT, stderr);                                                                      \
+        fflush(stderr);                                                                                      \
         MPI_Abort(MPI_COMM_WORLD, 1);                                                                        \
     } while (0)
 

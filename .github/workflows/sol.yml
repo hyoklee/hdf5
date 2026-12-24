@@ -101,6 +101,10 @@ jobs:
               cd "$WORK"
               curl -s -O -L https://github.com/Kitware/CMake/releases/download/v$CMAKE_VER/cmake-$CMAKE_VER.tar.gz
               gtar zxf cmake-$CMAKE_VER.tar.gz
+              # cmCTest.cxx forward-declares "struct tm;", which clang rejects on
+              # Solaris because <wchar.h> already has "using std::tm;". <ctime>
+              # provides the type, so the forward declaration can go.
+              perl -ni -e 'print unless /^struct tm;\s*$/' cmake-$CMAKE_VER/Source/cmCTest.cxx
               mkdir cmake-build
               cd cmake-build
               # OpenSSL and the Solaris CA store are needed for the https CDash upload.

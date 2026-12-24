@@ -1905,6 +1905,8 @@ if (BUILD_SHARED_LIBS)
   # check for a declared cd_nelmts with no values following it (filter 250 does no
   # internal cd_values validation, so this only fails if parse_filter() catches it itself)
   ADD_H5_UD_TEST (plugin_test_nelmts_no_values 1 h5repack_layout.h5 --enable-error-stack -v -f UD=250,0,1)
+  # check for a filter flag that is not a number
+  ADD_H5_UD_TEST (plugin_test_flag_not_digit 1 h5repack_layout.h5 --enable-error-stack -v -f UD=257,x,1,9)
 endif ()
 
 ##############################################################################

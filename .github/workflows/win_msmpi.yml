@@ -1,0 +1,269 @@
+name: win msmpi
+
+# Builds and tests HDF5 on Windows with MSVC, MS-MPI and Intel ifx
+# (parallel + Fortran + szip + zlib) and reports to my.cdash.org.
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+
+defaults:
+  run:
+    shell: pwsh
+
+permissions: read-all
+
+jobs:
+  msmpi:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every x64 Windows image GitHub hosts. windows-latest is an alias of
+        # windows-2025, and windows-11-arm is left out on purpose: MS-MPI has
+        # no arm64 build.
+        os: [windows-2022, windows-2025, windows-2025-vs2026]
+    env:
+      # MS-MPI 10.1.3 (Microsoft Download Center): runtime and SDK.
+      MSMPI_URL: https://download.microsoft.com/download/7/2/7/72731ebb-b63c-4170-ade7-836966263a8f
+      # Intel oneAPI toolkit 2026.3.0; only the Fortran compiler (ifx)
+      # component is installed.
+      ONEAPI_URL: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/e228267d-affe-4f42-b1f6-dabb789fe8f3/intel-oneapi-toolkit-2026.3.0.487_offline.exe
+      ONEAPI_COMPONENTS: intel.oneapi.win.ifort-compiler
+      ONEAPI_ROOT_DIR: C:\Program Files (x86)\Intel\oneAPI
+      IFX_VERSION: 2026.3.0
+      VCPKG_TRIPLET: x64-windows
+      VCPKG_BINARY_CACHE: C:\vcpkg-bincache
+      CACHE_NUMBER: 1
+      SITE_NAME: ${{ matrix.os }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install MS-MPI runtime and SDK
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest "$env:MSMPI_URL/msmpisetup.exe" -OutFile "$env:RUNNER_TEMP\msmpisetup.exe"
+          Invoke-WebRequest "$env:MSMPI_URL/msmpisdk.msi" -OutFile "$env:RUNNER_TEMP\msmpisdk.msi"
+
+          $p = Start-Process "$env:RUNNER_TEMP\msmpisetup.exe" -ArgumentList '-unattend', '-force' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "msmpisetup.exe exited with $($p.ExitCode)" }
+          $p = Start-Process msiexec.exe -ArgumentList '/i', "$env:RUNNER_TEMP\msmpisdk.msi", '/quiet', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "msmpisdk.msi exited with $($p.ExitCode)" }
+
+          # The installers set machine-level variables, which this already
+          # running job does not see. Export them for the following steps.
+          foreach ($name in 'MSMPI_BIN', 'MSMPI_INC', 'MSMPI_LIB32', 'MSMPI_LIB64') {
+            $value = [Environment]::GetEnvironmentVariable($name, 'Machine')
+            if (-not $value) { throw "$name is not set after installation" }
+            Write-Host "$name=$value"
+            "$name=$value" >> $env:GITHUB_ENV
+          }
+          [Environment]::GetEnvironmentVariable('MSMPI_BIN', 'Machine') >> $env:GITHUB_PATH
+
+      - name: Show MS-MPI installation
+        run: |
+          Get-Command mpiexec | Format-List Source, Version
+          mpiexec -n 2 cmd /c "echo hello from %COMPUTERNAME%"
+          if ($LASTEXITCODE -ne 0) { throw "mpiexec exited with $LASTEXITCODE" }
+
+      # The oneAPI install directory is the same on every runner, so one cache
+      # entry serves all three.
+      - name: Restore oneAPI
+        id: cache-oneapi
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.ONEAPI_ROOT_DIR }}
+          key: oneapi-${{ env.CACHE_NUMBER }}-${{ env.ONEAPI_URL }}-${{ env.ONEAPI_COMPONENTS }}
+
+      - name: Install oneAPI Fortran
+        if: steps.cache-oneapi.outputs.cache-hit != 'true'
+        shell: cmd
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl.exe --output webimage.exe --url %ONEAPI_URL% --retry 5 --retry-delay 5
+          if errorlevel 1 exit /b 1
+          start /b /wait webimage.exe -s -x -f webimage_extracted --log extract.log
+          del webimage.exe
+          webimage_extracted\bootstrapper.exe -s --action install --components=%ONEAPI_COMPONENTS% --eula=accept -p=NEED_VS2017_INTEGRATION=0 -p=NEED_VS2019_INTEGRATION=0 -p=NEED_VS2022_INTEGRATION=0 --log-dir=.
+          set installer_exit_code=%ERRORLEVEL%
+          rd /s/q webimage_extracted
+          exit /b %installer_exit_code%
+
+      # Save right after install so a later test failure doesn't skip caching.
+      - name: Save oneAPI
+        if: steps.cache-oneapi.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.ONEAPI_ROOT_DIR }}
+          key: ${{ steps.cache-oneapi.outputs.cache-primary-key }}
+
+      # zlib and libaec (szip) come from the runner's vcpkg. It changes with
+      # the image, so key the binary cache on the image version.
+      - name: vcpkg cache key
+        id: vcpkg-key
+        shell: bash
+        run: echo "key=vcpkg-$CACHE_NUMBER-$VCPKG_TRIPLET-zlib-libaec-$SITE_NAME-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Restore vcpkg
+        id: cache-vcpkg
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.VCPKG_BINARY_CACHE }}
+          key: ${{ steps.vcpkg-key.outputs.key }}
+          restore-keys: vcpkg-${{ env.CACHE_NUMBER }}-${{ env.VCPKG_TRIPLET }}-zlib-libaec-${{ matrix.os }}-
+
+      - name: Install zlib and libaec
+        shell: cmd
+        env:
+          VCPKG_BINARY_SOURCES: clear;files,${{ env.VCPKG_BINARY_CACHE }},readwrite
+        run: |
+          if not exist "%VCPKG_BINARY_CACHE%" mkdir "%VCPKG_BINARY_CACHE%"
+          "%VCPKG_INSTALLATION_ROOT%\vcpkg" install zlib:%VCPKG_TRIPLET% libaec:%VCPKG_TRIPLET%
+          if errorlevel 1 exit /b 1
+          echo %VCPKG_INSTALLATION_ROOT%\installed\%VCPKG_TRIPLET%\bin>> %GITHUB_PATH%
+
+      - name: Save vcpkg
+        if: steps.cache-vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.VCPKG_BINARY_CACHE }}
+          key: ${{ steps.vcpkg-key.outputs.key }}
+
+      # Replacement "mpi" module for MS-MPI + Intel Fortran. The MS-MPI SDK
+      # mpi.f90 has no interfaces for MPI_FINALIZE or for the choice-buffer
+      # routines, so calls to them draw ifx warning #8889 under /warn:all.
+      # This fixed-form file re-exports the SDK modules and adds them.
+      - name: Write msmpi_mpi_ext.f90
+        run: |
+          @'
+                MODULE MPI
+                USE MPI_CONSTANTS
+                USE MPI_SIZEOFS
+                USE MPI_BASE
+                INTERFACE
+                  SUBROUTINE MPI_FINALIZE(ierror)
+                  INTEGER ierror
+                  END SUBROUTINE MPI_FINALIZE
+
+                  SUBROUTINE MPI_REDUCE(sendbuf,recvbuf,count,datatype,op,root,   &
+               &                        comm,ierror)
+                  !DIR$ ATTRIBUTES NO_ARG_CHECK :: sendbuf, recvbuf
+                  INTEGER sendbuf(*), recvbuf(*)
+                  INTEGER count, datatype, op, root, comm
+                  INTEGER ierror
+                  END SUBROUTINE MPI_REDUCE
+
+                  SUBROUTINE MPI_ALLREDUCE(sendbuf,recvbuf,count,datatype,op,     &
+               &                           comm,ierror)
+                  !DIR$ ATTRIBUTES NO_ARG_CHECK :: sendbuf, recvbuf
+                  INTEGER sendbuf(*), recvbuf(*)
+                  INTEGER count, datatype, op, comm
+                  INTEGER ierror
+                  END SUBROUTINE MPI_ALLREDUCE
+                END INTERFACE
+                END MODULE MPI
+          '@ | Set-Content "$env:RUNNER_TEMP\msmpi_mpi_ext.f90"
+
+      - name: Build and test HDF5
+        shell: cmd
+        run: |
+          set BUILD_MODE=Release
+
+          if not exist "%MSMPI_INC%mpi.h" (
+            echo mpi.h not found under "%MSMPI_INC%"
+            exit /b 1
+          )
+
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSROOT=%%i"
+          echo Visual Studio: %VSROOT%
+          call "%VSROOT%\VC\Auxiliary\Build\vcvarsall.bat" x64
+          if errorlevel 1 exit /b 1
+          for /f "tokens=1,2 delims=." %%a in ("%VCToolsVersion%") do set MSVC_VER=%%a.%%b
+          echo MSVC: %VCToolsVersion%
+
+          rem MSVC has no Fortran compiler: use Intel ifx, which links with the
+          rem MSVC link.exe. Only the compiler's bin and lib are added, because
+          rem setvars.bat would also load the toolkit's Intel MPI, whose
+          rem mpiexec, mpif.h and libraries shadow MS-MPI.
+          set "IFX_ROOT=%ONEAPI_ROOT_DIR%\compiler\latest"
+          if not exist "%IFX_ROOT%\bin\ifx.exe" (
+            echo ifx.exe not found under "%IFX_ROOT%"
+            exit /b 1
+          )
+          set "LIB=%IFX_ROOT%\lib;%LIB%"
+          set "PATH=%MSMPI_BIN%;%IFX_ROOT%\bin;%PATH%"
+          ifx --version
+          cmake --version
+          ninja --version
+
+          rem CDash build name; PR runs carry the PR number right after hk/.
+          set "PR_PART="
+          if defined PR_NUMBER set "PR_PART=pr%PR_NUMBER%/"
+          set "BUILD_NAME=hk/%PR_PART%msvc-%MSVC_VER%/msmpi-10.1/ifx-%IFX_VERSION%/sz/zl/p"
+          echo Build name: %BUILD_NAME%
+
+          mkdir msmpi
+          cd msmpi
+          rem The MS-MPI SDK ships mpi.f90 as source only: build mpi.mod for ifx,
+          rem then replace it with msmpi_mpi_ext.f90, which adds the interfaces
+          rem the SDK omits.
+          mkdir msmpi_mod
+          ifx /nologo /c /I"%MSMPI_INC%." /I"%MSMPI_INC%x64" /module:msmpi_mod /Fomsmpi_mod\mpi.obj "%MSMPI_INC%mpi.f90"
+          if errorlevel 1 exit /b 1
+          ifx /nologo /c /fixed /Imsmpi_mod /module:msmpi_mod /Fomsmpi_mod\mpi_ext.obj "%RUNNER_TEMP%\msmpi_mpi_ext.f90"
+          if errorlevel 1 exit /b 1
+          set "MSMPI_MOD=%CD:\=/%/msmpi_mod"
+
+          rem VCPKG_USE_LEGACY_APPLOCAL works around the parallel z-applocal
+          rem race in vcpkg (microsoft/vcpkg-tool#2076).
+          cmake -G Ninja --log-level=VERBOSE ^
+            -DBUILDNAME="%BUILD_NAME%" ^
+            -DSITE="%SITE_NAME%" ^
+            -DCMAKE_BUILD_TYPE=%BUILD_MODE% ^
+            -DCMAKE_C_COMPILER=cl ^
+            -DCMAKE_CXX_COMPILER=cl ^
+            -DCMAKE_Fortran_COMPILER=ifx ^
+            -DCMAKE_Fortran_FLAGS="/I%MSMPI_MOD%" ^
+            -DCMAKE_TOOLCHAIN_FILE="%VCPKG_INSTALLATION_ROOT:\=/%/scripts/buildsystems/vcpkg.cmake" ^
+            -DVCPKG_TARGET_TRIPLET=%VCPKG_TRIPLET% ^
+            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" ^
+            -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" ^
+            -DCTEST_TEST_TIMEOUT=300 ^
+            -DDART_TESTING_TIMEOUT=300 ^
+            -DHDF5_BUILD_JAVA:BOOL=OFF ^
+            -DHDF5_BUILD_CPP_LIB:BOOL=OFF ^
+            -DHDF5_BUILD_FORTRAN:BOOL=ON ^
+            -DHDF5_ENABLE_PARALLEL:BOOL=ON ^
+            -DHDF5_ENABLE_SUBFILING_VFD:BOOL=OFF ^
+            -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON ^
+            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON ^
+            -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON ^
+            -DHDF5_ENABLE_PLUGIN_SUPPORT:BOOL=OFF ^
+            -DLIBAEC_USE_LOCALCONTENT:BOOL=OFF ^
+            -DMPIEXEC_EXECUTABLE:FILEPATH="%MSMPI_BIN:\=/%mpiexec.exe" ^
+            -DMPIEXEC_NUMPROC_FLAG:STRING=-n ^
+            -DMPIEXEC_MAX_NUMPROCS:STRING=2 ^
+            -DPLUGIN_USE_LOCALCONTENT:BOOL=OFF ^
+            -DVCPKG_USE_LEGACY_APPLOCAL:BOOL=ON ^
+            -DZLIB_USE_LOCALCONTENT:BOOL=OFF ^
+            ..
+          if errorlevel 1 (
+            echo CMake configure failed, skipping ctest.
+            exit /b 1
+          )
+          ctest -D Experimental
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

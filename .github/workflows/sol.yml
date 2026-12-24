@@ -139,7 +139,7 @@ jobs:
 
             mkdir "$WORK/build"
             cd "$WORK/build"
-            cmake -DSITE:STRING="sol" -DBUILDNAME:STRING="$BUILDNAME" -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" -DCMAKE_BUILD_TYPE=Release -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON -DCMAKE_PREFIX_PATH="$OPT/libaec" -Dlibaec_DIR="$AEC_DIR" "$SRC"
+            cmake -DSITE:STRING="sol-11.4" -DBUILDNAME:STRING="$BUILDNAME" -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" -DCMAKE_BUILD_TYPE=Release -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON -DCMAKE_PREFIX_PATH="$OPT/libaec" -Dlibaec_DIR="$AEC_DIR" "$SRC"
             # Fail early if either filter did not get enabled.
             # (Solaris /usr/bin/grep has no -E.)
             SETTINGS=$(find . -name libhdf5.settings | head -1)

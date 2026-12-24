@@ -1,0 +1,321 @@
+name: fbsd-15.2 j
+
+# Tests Java (JNI, FFM and the Maven native artifacts) on FreeBSD 15.2
+# (JDK 25, 27), for pull requests to develop and commits on develop:
+#   jni, ffm - the bindings, build and ctest.
+#   maven-jni, maven-ffm - the Maven artifacts, built and checked.
+# See j.yml and nbsd_j.yml for the same steps on OpenBSD and NetBSD.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ develop ]
+  push:
+    branches: [ develop ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The steps of j.yml on FreeBSD, with JDK 25 and 27; the Maven artifact steps
+  # are for the freebsd-<arch> part of the fix.  The ffm jobs use the FreeBSD java/jextract
+  # port if it works and hyoklee/jextract otherwise.  The port (g20260826,
+  # libclang 19) fails the unnamed record test, so they end up on the fork.
+  freebsd:
+    name: fbsd-15.2 x86_64 jdk${{ matrix.jdk }} ${{ matrix.impl }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        impl: [jni, ffm, maven-jni, maven-ffm]
+        jdk: [25, 27]
+    steps:
+      - name: h5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: test
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "15.2"
+          arch: x86_64
+          prepare: |
+            pkg install -y cmake git openjdk${{ matrix.jdk }}
+            # The FreeBSD JDK needs these.
+            mount -t fdescfs fdesc /dev/fd
+            mount -t procfs proc /proc
+          run: |
+            JOB=${{ matrix.impl }}
+            IMPL=${JOB#maven-}
+            SITE="fbsd-$(uname -r | cut -d- -f1)"
+            PR="${{ github.event.pull_request.number }}"
+            PREFIX="hk/${PR:+pr$PR/}"
+            JDK=${{ matrix.jdk }}
+            cc --version
+            export JAVA_HOME=/usr/local/openjdk${{ matrix.jdk }}
+            export PATH="$JAVA_HOME/bin:$PATH"
+            java -version
+
+            # ---- jextract built from hyoklee/jextract ----
+            build_fork_jextract() {
+              # jextract needs libclang, which the base system LLVM lacks.
+              for v in 21 20 19 22 18; do
+                pkg install -y llvm$v && break
+              done
+              LLVM="$(ls -d /usr/local/llvm* | tail -1)"
+              LIBCLANG="$(ls "$LLVM"/lib/libclang.so.* | head -1)"
+              CLANG_INC="$(ls -d "$LLVM"/lib/clang/*/include | head -1)"
+              echo "LLVM=$LLVM LIBCLANG=$LIBCLANG CLANG_INC=$CLANG_INC"
+              ls -l "$LIBCLANG"
+              ls "$CLANG_INC" | head -20
+
+              # Same steps as jextract's build.gradle (jar, jmod, jlink) but
+              # without gradle: 8.11 can't run on JDK 25, and the gradle
+              # script expects the Linux name libclang.so.<clang version>.
+              # hyoklee/jextract#1: jextract fix for new libclang (21), which
+              # names unnamed records "struct (unnamed at file:line:col)"
+              # instead of "".  Upstream jextract writes that name into the
+              # generated Java, which then does not compile.
+              git clone https://github.com/hyoklee/jextract /tmp/jextract-src
+              cd /tmp/jextract-src
+              git checkout 7071d02d068b3d0b7fa38a1db2dc8c05b6b6a82b
+              J=/tmp/jextract-build
+              mkdir -p $J/classes $J/libs $J/conf/jextract $J/jmods
+              find src/main/java -name '*.java' > $J/sources.txt
+              javac -d $J/classes @$J/sources.txt
+              cp -R src/main/resources/* $J/classes/
+              # System.loadLibrary("clang") looks for the unversioned name.
+              cp "$LIBCLANG" $J/libs/libclang.so
+              cp "$CLANG_INC"/*.h $J/conf/jextract/
+              # jextract --version reads the module version.
+              jmod create --module-version=25 \
+                --class-path $J/classes --libs $J/libs \
+                --conf $J/conf $J/jmods/org.openjdk.jextract.jmod
+              export JEXTRACT_HOME=/usr/local/jextract
+              jlink --module-path $J/jmods --add-modules org.openjdk.jextract \
+                --output $JEXTRACT_HOME/runtime \
+                --strip-debug --no-man-pages --no-header-files \
+                --add-options="--enable-native-access=org.openjdk.jextract"
+              mkdir -p $JEXTRACT_HOME/bin
+              cp src/main/jextract $JEXTRACT_HOME/bin/jextract
+              chmod +x $JEXTRACT_HOME/bin/jextract
+              cd -
+              # libclang's own dependencies (libLLVM, ...) live here.
+              export LD_LIBRARY_PATH="$LLVM/lib"
+              $JEXTRACT_HOME/bin/jextract --version
+            }
+
+            # The FreeBSD java/jextract port is tried first, on a header with
+            # unnamed nested records, which is where upstream jextract with a
+            # new libclang writes Java that does not compile.  If the port
+            # fails that, or the HDF5 build with it fails later, the fork is
+            # built and used instead.
+            JX=none
+            if [ "$IMPL" = ffm ]; then
+              JX=fork
+              if pkg install -y jextract; then
+                T=/tmp/jextract-port-test
+                mkdir -p $T
+                printf '%s\n' \
+                  'struct outer { int a; struct { int x; } in; union { int i; float f; } u; };' \
+                  'int f(struct outer *o);' > $T/t.h
+                if /usr/local/bin/jextract --version &&
+                   /usr/local/bin/jextract --output $T/src -t t $T/t.h &&
+                   javac -d $T/classes $(find $T/src -name '*.java'); then
+                  JX=port
+                  export JEXTRACT_HOME=/usr/local
+                fi
+              fi
+              echo "jextract after the port test: $JX"
+              if [ $JX != port ]; then
+                build_fork_jextract
+              fi
+              # HDF5_ENABLE_JNI defaults to ON, so FFM has to be asked for.
+              # Ninja: jextract writes files such as H5Aiterate1$op.java, and
+              # BSD make expands the $$ that cmake puts in prerequisite
+              # lists a second time ("don't know how to make
+              # H5Aiterate1p.java").
+              pkg install -y ninja
+              JAVA_OPTS="-G Ninja -DHDF5_ENABLE_JNI:BOOL=OFF"
+              EXPECT=FFM
+              BUILDNAME="${PREFIX}jdk-$JDK/ffm/sz/zl"
+            else
+              # HDF5_ENABLE_JNI keeps JDK 25 from selecting FFM.
+              JAVA_OPTS="-DHDF5_ENABLE_JNI:BOOL=ON"
+              BUILDNAME="${PREFIX}jdk-$JDK/sz/zl"
+              EXPECT=JNI
+            fi
+
+            if [ "$JOB" != "$IMPL" ]; then
+              # ---- Maven artifacts ----
+              # The steps of the build-maven-artifacts job in the PR's
+              # .github/workflows/maven-staging.yml, with its presets and
+              # scripts.  Pull requests use the -Snapshot presets there.
+              pkg install -y ninja bash maven libxml2
+
+              # Set preset name
+              if [ "$IMPL" = ffm ]; then
+                PRESET=ci-MinShar-Clang-Maven-FFM-Snapshot
+                POM_DIR=java/hdf/hdf5lib
+                WANT=org/hdfgroup/javahdf5/hdf5_h.class
+              else
+                PRESET=ci-MinShar-Clang-Maven-Snapshot
+                POM_DIR=java/src-jni/hdf/hdf5lib
+                WANT=hdf/hdf5lib/H5.class
+              fi
+              WS="$(cd .. && pwd)"
+              BUILD_ROOT="$WS/build/$PRESET"
+              ART="$WS/maven-artifacts"
+
+              # CDash: configure and build results; the Maven presets have
+              # no tests.  build_maven does the steps of the preset workflow
+              # (configure, build, package) and submits the first two.
+              BUILDNAME="$BUILDNAME/maven"
+              build_maven() {
+                ctest -DPRESET="$PRESET" -DSITE="$SITE" \
+                  -DBUILDNAME="$BUILDNAME" -DSRC="$(pwd)" -DBIN="$BUILD_ROOT" \
+                  -S .github/scripts/ctest-maven-dashboard.cmake -VV &&
+                  cpack --preset "$PRESET"
+              }
+
+              # Build HDF5 with Maven support
+              if ! build_maven; then
+                [ $JX = port ] || exit 1
+                echo "HDF5 build failed with the port's jextract; using the fork"
+                JX=fork
+                build_fork_jextract
+                build_maven
+              fi
+              echo "jextract used for the build: $JX"
+
+              # Collect Maven artifacts
+              mkdir -p "$ART"
+              find "$BUILD_ROOT" -name "*.jar" ! -name "*test*" \
+                ! -name "*H5Ex_*" -exec cp {} "$ART/" \;
+              for p in pom.xml pom-hdf5-native.xml pom-hdf5-jni-native.xml; do
+                find "$BUILD_ROOT" -path "*/$POM_DIR/$p" -exec cp {} "$ART/" \;
+              done
+              ls -la "$ART"
+
+              # The checks below all run, so one failure doesn't hide the
+              # others; the job fails at the end if any of them failed.
+              fail=0
+
+              # Validate artifacts
+              n=$(find "$ART" -name pom.xml | wc -l)
+              [ $n -eq 1 ] || { echo "FAIL: $n pom.xml, expected 1"; fail=1; }
+
+              # Verify JAR contents
+              HDF5_JAR=$(find "$ART" -name "jarhdf5*.jar" ! -name "*sources*" \
+                ! -name "*javadoc*" | head -1)
+              echo "HDF5 JAR: $HDF5_JAR"
+              jar tf "$HDF5_JAR" | grep "$WANT" > /dev/null ||
+                { echo "FAIL: no $WANT in $HDF5_JAR"; fail=1; }
+              for NATIVE_JAR in "$ART"/hdf5-*native-*.jar; do
+                echo "== $NATIVE_JAR"
+                jar tf "$NATIVE_JAR"
+                unzip -p "$NATIVE_JAR" META-INF/MANIFEST.MF
+              done
+              NATIVE_JAR=$(find "$ART" -name "hdf5-native-*.jar" | head -1)
+              for lib in libhdf5.so libz.so libaec.so libsz.so; do
+                jar tf "$NATIVE_JAR" | grep "^natives/hdf5/[^/]*/$lib\$" > /dev/null ||
+                  { echo "FAIL: hdf5-native has no $lib"; fail=1; }
+              done
+
+              # What ld.so has to resolve between the bundled libraries.
+              for f in libz.so libaec.so libsz.so libhdf5.so libhdf5_java.so; do
+                [ -e "$BUILD_ROOT/bin/$f" ] || continue
+                echo "== $f"
+                readelf -d "$BUILD_ROOT/bin/$f" | grep -E "NEEDED|SONAME|RPATH|RUNPATH"
+              done
+
+              # Run validation script
+              bash .github/scripts/validate-maven-artifacts.sh "$ART" ||
+                { echo "FAIL: validate-maven-artifacts.sh"; fail=1; }
+
+              # Load native libraries from the Maven JARs
+              bash .github/scripts/test-native-bundles.sh "$ART" ||
+                { echo "FAIL: test-native-bundles.sh"; fail=1; }
+              # The VM is only copied back when this script succeeds, so
+              # pass the result to the "check maven result" step instead.
+              echo $fail > "$WS/maven.rc"
+              rm -rf "$WS/build"
+              exit 0
+            fi
+
+            # ---- build and ctest ----
+            pkg install -y libaec
+            configure() {
+              rm -rf build
+              mkdir build
+              (cd build && cmake \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+                -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+                -DHDF5_BUILD_JAVA:BOOL=ON \
+                $JAVA_OPTS \
+                -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+                -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+                -DSITE:STRING="$SITE" \
+                -DBUILDNAME:STRING="$BUILDNAME" \
+                ..)
+            }
+            # cmake runs jextract on the HDF5 headers.  If that fails with
+            # the packaged jextract the fork is built and used instead, and
+            # the fork is tried again, as in the Maven steps.
+            ok=0
+            for try in 1 2 3; do
+              if configure; then
+                ok=1
+                break
+              fi
+              echo "configure attempt $try failed"
+              if [ $JX = port ]; then
+                JX=fork
+                build_fork_jextract
+              elif [ $JX != fork ]; then
+                break
+              fi
+            done
+            [ $ok = 1 ] || exit 1
+            echo "jextract used for the build: $JX"
+            cd build
+            # Fail if cmake picked the other implementation.
+            grep "^HDF5_JAVA_IMPLEMENTATION:STRING=$EXPECT$" CMakeCache.txt
+            grep "^CMAKE_C_COMPILER:" CMakeCache.txt
+            if [ "$IMPL" = ffm ]; then
+              # Compile the generated bindings first, so a jextract problem
+              # shows up before the long C build and with its output.
+              if ! cmake --build . --target javahdf5 > javahdf5.log 2>&1; then
+                grep -B2 -A6 -m 12 "error:" javahdf5.log || tail -60 javahdf5.log
+                exit 1
+              fi
+            fi
+            rc=0
+            ctest -D Experimental -C Release -j2 --timeout 2400 || rc=$?
+            if [ $rc -ne 0 ]; then
+              # -D Experimental hides the build log; build again to show
+              # what stopped it.
+              cmake --build . 2>&1 | tail -150 || true
+              # The output of the first tests that failed.
+              ctest -C Release --rerun-failed --output-on-failure \
+                --timeout 600 2>&1 | head -300 || true
+            fi
+            exit $rc
+
+      - name: upload maven artifacts
+        if: always() && startsWith(matrix.impl, 'maven-')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fbsd-15.2-jdk${{ matrix.jdk }}-${{ matrix.impl }}
+          path: ${{ runner.workspace }}/maven-artifacts
+          if-no-files-found: warn
+
+      - name: check maven result
+        if: startsWith(matrix.impl, 'maven-')
+        run: exit "$(cat "${{ runner.workspace }}/maven.rc")"

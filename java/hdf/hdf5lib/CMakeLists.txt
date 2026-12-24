@@ -119,6 +119,7 @@ set (HDF5_JAVA_HDF_HDF5_SOURCES
     HDF5Constants.java
     HDFNativeData.java
     H5.java
+    Hdf5NativeLoader.java
     ${CMAKE_CURRENT_BINARY_DIR}/H5Version.java
     VLDataConverter.java
 )
@@ -142,6 +143,10 @@ if (HDF5_ENABLE_MAVEN_DEPLOY)
     set (HDF5_MAVEN_PLATFORM "windows")
   elseif (APPLE)
     set (HDF5_MAVEN_PLATFORM "macos")
+  elseif (CMAKE_SYSTEM_NAME MATCHES "^(OpenBSD|FreeBSD|NetBSD)$")
+    # BSD libraries are not Linux libraries: without this the artifacts would
+    # be classified linux-<arch> and Hdf5NativeLoader would not load them
+    string (TOLOWER "${CMAKE_SYSTEM_NAME}" HDF5_MAVEN_PLATFORM)
   else ()
     set (HDF5_MAVEN_PLATFORM "linux")
   endif ()
@@ -233,6 +238,10 @@ if (HDF5_ENABLE_MAVEN_DEPLOY)
 
   # Set HDF5_JAVA_LIBRARY for examples to depend on
   SET_GLOBAL_VARIABLE (HDF5_JAVA_LIBRARY ${HDF5_JAVA_UNIVERSAL_TARGET})
+
+  # Native shared libraries as Maven JARs (FFM: libhdf5 only)
+  set (HDF5JAVA_MAVEN_NATIVE_JNI FALSE)
+  include (${HDF5_SOURCE_DIR}/java/cmake/HDF5JavaNativeBundles.cmake)
 else ()
   # Standard JAR creation without Maven classifiers
   # Include FFM bindings if this is an FFM build

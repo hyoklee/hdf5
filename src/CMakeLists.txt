@@ -1322,6 +1322,9 @@ if (BUILD_SHARED_LIBS)
   target_link_libraries (${HDF5_LIBSH_TARGET}
       PRIVATE ${LINK_LIBS} ${LINK_COMP_LIBS}
       PUBLIC ${LINK_PUB_LIBS}
+      # On NetBSD, ld reports libm's compatibility cabs() for anything that
+      # only finds libm through libhdf5, so what links libhdf5 links libm too.
+      INTERFACE "$<$<PLATFORM_ID:NetBSD>:m>"
   )
   set_global_variable (HDF5_LIBRARIES_TO_EXPORT "${HDF5_LIBRARIES_TO_EXPORT};${HDF5_LIBSH_TARGET}")
   H5_SET_LIB_OPTIONS (${HDF5_LIBSH_TARGET} ${HDF5_LIB_NAME} SHARED "LIB")

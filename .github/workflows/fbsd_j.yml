@@ -302,6 +302,9 @@ jobs:
               # -D Experimental hides the build log; build again to show
               # what stopped it.
               cmake --build . 2>&1 | tail -150 || true
+              # The output of the first tests that failed.
+              ctest -C Release --rerun-failed --output-on-failure \
+                --timeout 600 2>&1 | head -300 || true
             fi
             exit $rc
 

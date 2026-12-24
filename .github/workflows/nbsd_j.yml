@@ -389,6 +389,9 @@ jobs:
             # cc is the base gcc; the Maven steps of this job use clang.
             export CC=clang CXX=clang++
             /usr/sbin/pkg_add libaec
+            # The run-time linker does not search /usr/pkg/lib, where libaec
+            # is, and the binaries get no run path to it.
+            export LD_LIBRARY_PATH=/usr/pkg/lib
             configure() {
               rm -rf build
               mkdir build
@@ -441,6 +444,9 @@ jobs:
               # -D Experimental hides the build log; build again to show
               # what stopped it.
               cmake --build . 2>&1 | tail -150 || true
+              # The output of the first tests that failed.
+              ctest -C Release --rerun-failed --output-on-failure \
+                --timeout 600 2>&1 | head -300 || true
             fi
             exit $rc
 
@@ -728,6 +734,9 @@ jobs:
               export CC=clang CXX=clang++
             fi
             /usr/sbin/pkg_add libaec
+            # The run-time linker does not search /usr/pkg/lib, where libaec
+            # is, and the binaries get no run path to it.
+            export LD_LIBRARY_PATH=/usr/pkg/lib
             BUILDNAME="$BUILDNAME/${{ matrix.cc }}"
             configure() {
               rm -rf build
@@ -781,6 +790,9 @@ jobs:
               # -D Experimental hides the build log; build again to show
               # what stopped it.
               cmake --build . 2>&1 | tail -150 || true
+              # The output of the first tests that failed.
+              ctest -C Release --rerun-failed --output-on-failure \
+                --timeout 600 2>&1 | head -300 || true
             fi
             exit $rc
 

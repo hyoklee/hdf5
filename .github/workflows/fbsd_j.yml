@@ -1,7 +1,9 @@
 name: fbsd-15.2 j
 
-# Tests the Java Maven native artifacts on FreeBSD 15.2 (JDK 25, 27), for
-# pull requests to develop and commits on develop: maven-jni, maven-ffm.
+# Tests Java (JNI, FFM and the Maven native artifacts) on FreeBSD 15.2
+# (JDK 25, 27), for pull requests to develop and commits on develop:
+#   jni, ffm - the bindings, build and ctest.
+#   maven-jni, maven-ffm - the Maven artifacts, built and checked.
 # See j.yml and nbsd_j.yml for the same steps on OpenBSD and NetBSD.
 on:
   workflow_dispatch:
@@ -18,8 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The Maven artifact steps of j.yml on FreeBSD, for the freebsd-<arch> part of
-  # the fix, with JDK 25 and 27.  The ffm jobs use the FreeBSD java/jextract
+  # The steps of j.yml on FreeBSD, with JDK 25 and 27; the Maven artifact steps
+  # are for the freebsd-<arch> part of the fix.  The ffm jobs use the FreeBSD java/jextract
   # port if it works and hyoklee/jextract otherwise.  The port (g20260826,
   # libclang 19) fails the unnamed record test, so they end up on the fork.
   freebsd:
@@ -29,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        impl: [maven-jni, maven-ffm]
+        impl: [jni, ffm, maven-jni, maven-ffm]
         jdk: [25, 27]
     steps:
       - name: h5
@@ -246,8 +248,65 @@ jobs:
               exit 0
             fi
 
+            # ---- build and ctest ----
+            pkg install -y libaec
+            configure() {
+              rm -rf build
+              mkdir build
+              (cd build && cmake \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+                -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+                -DHDF5_BUILD_JAVA:BOOL=ON \
+                $JAVA_OPTS \
+                -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+                -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+                -DSITE:STRING="$SITE" \
+                -DBUILDNAME:STRING="$BUILDNAME" \
+                ..)
+            }
+            # cmake runs jextract on the HDF5 headers.  If that fails with
+            # the packaged jextract the fork is built and used instead, and
+            # the fork is tried again, as in the Maven steps.
+            ok=0
+            for try in 1 2 3; do
+              if configure; then
+                ok=1
+                break
+              fi
+              echo "configure attempt $try failed"
+              if [ $JX = port ]; then
+                JX=fork
+                build_fork_jextract
+              elif [ $JX != fork ]; then
+                break
+              fi
+            done
+            [ $ok = 1 ] || exit 1
+            echo "jextract used for the build: $JX"
+            cd build
+            # Fail if cmake picked the other implementation.
+            grep "^HDF5_JAVA_IMPLEMENTATION:STRING=$EXPECT$" CMakeCache.txt
+            grep "^CMAKE_C_COMPILER:" CMakeCache.txt
+            if [ "$IMPL" = ffm ]; then
+              # Compile the generated bindings first, so a jextract problem
+              # shows up before the long C build and with its output.
+              if ! cmake --build . --target javahdf5 > javahdf5.log 2>&1; then
+                grep -B2 -A6 -m 12 "error:" javahdf5.log || tail -60 javahdf5.log
+                exit 1
+              fi
+            fi
+            rc=0
+            ctest -D Experimental -C Release -j2 --timeout 2400 || rc=$?
+            if [ $rc -ne 0 ]; then
+              # -D Experimental hides the build log; build again to show
+              # what stopped it.
+              cmake --build . 2>&1 | tail -150 || true
+            fi
+            exit $rc
+
       - name: upload maven artifacts
-        if: always()
+        if: always() && startsWith(matrix.impl, 'maven-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fbsd-15.2-jdk${{ matrix.jdk }}-${{ matrix.impl }}
@@ -255,4 +314,5 @@ jobs:
           if-no-files-found: warn
 
       - name: check maven result
+        if: startsWith(matrix.impl, 'maven-')
         run: exit "$(cat "${{ runner.workspace }}/maven.rc")"

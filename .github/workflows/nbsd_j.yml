@@ -1,14 +1,15 @@
 name: nbsd-11.1 j
-# Tests the Java Maven native artifacts on NetBSD 11.1, for pull requests to
-# develop and commits on develop.
-#   test-openjdk21 - maven-jni with the openjdk21 binary package (pkgsrc
-#          clang and newest packaged pkgsrc gcc).
+# Tests Java (JNI, FFM and the Maven native artifacts) on NetBSD 11.1, for
+# pull requests to develop and commits on develop.
+#   test-openjdk21 - jni (build and ctest) and maven-jni with the openjdk21
+#          binary package (pkgsrc clang and newest packaged pkgsrc gcc).
 # NetBSD 11.1 has no native JDK 25 binary package (openjdk21 is the newest;
 # oracle-jdk25 is a Linux JDK), so FFM cannot be tested with packages.
 # pkgsrc trunk has lang/openjdk25, which is built here from source:
 #   jdk  - builds the openjdk25 package with pkgsrc and caches it.
 #   test - installs that package, builds jextract from hyoklee/jextract
-#          and runs the Maven FFM build and checks of j.yml.
+#          and runs ffm (build and ctest) and the Maven FFM build and
+#          checks of j.yml.
 on:
   workflow_dispatch:
   pull_request:
@@ -117,7 +118,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        impl: [maven-ffm]
+        impl: [ffm, maven-ffm]
     steps:
       - name: h5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -384,8 +385,67 @@ jobs:
               exit 0
             fi
 
+            # ---- build and ctest ----
+            # cc is the base gcc; the Maven steps of this job use clang.
+            export CC=clang CXX=clang++
+            /usr/sbin/pkg_add libaec
+            configure() {
+              rm -rf build
+              mkdir build
+              (cd build && cmake \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+                -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+                -DHDF5_BUILD_JAVA:BOOL=ON \
+                $JAVA_OPTS \
+                -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+                -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+                -DSITE:STRING="$SITE" \
+                -DBUILDNAME:STRING="$BUILDNAME" \
+                ..)
+            }
+            # cmake runs jextract on the HDF5 headers.  If that fails with
+            # the packaged jextract the fork is built and used instead, and
+            # the fork is tried again, as in the Maven steps.
+            ok=0
+            for try in 1 2 3; do
+              if configure; then
+                ok=1
+                break
+              fi
+              echo "configure attempt $try failed"
+              if [ $JX = port ]; then
+                JX=fork
+                build_fork_jextract
+              elif [ $JX != fork ]; then
+                break
+              fi
+            done
+            [ $ok = 1 ] || exit 1
+            echo "jextract used for the build: $JX"
+            cd build
+            # Fail if cmake picked the other implementation.
+            grep "^HDF5_JAVA_IMPLEMENTATION:STRING=$EXPECT$" CMakeCache.txt
+            grep "^CMAKE_C_COMPILER:" CMakeCache.txt
+            if [ "$IMPL" = ffm ]; then
+              # Compile the generated bindings first, so a jextract problem
+              # shows up before the long C build and with its output.
+              if ! cmake --build . --target javahdf5 > javahdf5.log 2>&1; then
+                grep -B2 -A6 -m 12 "error:" javahdf5.log || tail -60 javahdf5.log
+                exit 1
+              fi
+            fi
+            rc=0
+            ctest -D Experimental -C Release -j2 --timeout 2400 || rc=$?
+            if [ $rc -ne 0 ]; then
+              # -D Experimental hides the build log; build again to show
+              # what stopped it.
+              cmake --build . 2>&1 | tail -150 || true
+            fi
+            exit $rc
+
       - name: upload maven artifacts
-        if: always()
+        if: always() && startsWith(matrix.impl, 'maven-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nbsd-11.1-clang-openjdk25-${{ matrix.impl }}
@@ -393,9 +453,10 @@ jobs:
           if-no-files-found: warn
 
       - name: check maven result
+        if: startsWith(matrix.impl, 'maven-')
         run: exit "$(cat "${{ runner.workspace }}/maven.rc")"
 
-  # The Maven JNI steps of j.yml with the JDK and (if there is one) jextract
+  # The JNI steps of j.yml with the JDK and (if there is one) jextract
   # from pkgsrc, for the netbsd-<arch> part of the fix.
   test-openjdk21:
     name: nbsd-11.1 x86_64 ${{ matrix.cc }} ${{ matrix.jdk }} ${{ matrix.impl }}
@@ -408,7 +469,7 @@ jobs:
         # NetBSD 11.1 (pkgsrc has lang/openjdk25, but no package of it is
         # published), and there is no jextract package.  FFM and the
         # jextract fork both need JDK 25, so only JNI can be tested here.
-        impl: [maven-jni]
+        impl: [jni, maven-jni]
         jdk: [openjdk21]
         # clang: pkgsrc clang with the PR's Clang presets.
         # gcc: the newest pkgsrc gcc with a binary package (gcc14; the
@@ -661,8 +722,70 @@ jobs:
               exit 0
             fi
 
+            # ---- build and ctest ----
+            if [ $TC = Clang ]; then
+              # cc is the base gcc; the Maven steps of this job use clang.
+              export CC=clang CXX=clang++
+            fi
+            /usr/sbin/pkg_add libaec
+            BUILDNAME="$BUILDNAME/${{ matrix.cc }}"
+            configure() {
+              rm -rf build
+              mkdir build
+              (cd build && cmake \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+                -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+                -DHDF5_BUILD_JAVA:BOOL=ON \
+                $JAVA_OPTS \
+                -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+                -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+                -DSITE:STRING="$SITE" \
+                -DBUILDNAME:STRING="$BUILDNAME" \
+                ..)
+            }
+            # cmake runs jextract on the HDF5 headers.  If that fails with
+            # the packaged jextract the fork is built and used instead, and
+            # the fork is tried again, as in the Maven steps.
+            ok=0
+            for try in 1 2 3; do
+              if configure; then
+                ok=1
+                break
+              fi
+              echo "configure attempt $try failed"
+              if [ $JX = port ]; then
+                JX=fork
+                build_fork_jextract
+              elif [ $JX != fork ]; then
+                break
+              fi
+            done
+            [ $ok = 1 ] || exit 1
+            echo "jextract used for the build: $JX"
+            cd build
+            # Fail if cmake picked the other implementation.
+            grep "^HDF5_JAVA_IMPLEMENTATION:STRING=$EXPECT$" CMakeCache.txt
+            grep "^CMAKE_C_COMPILER:" CMakeCache.txt
+            if [ "$IMPL" = ffm ]; then
+              # Compile the generated bindings first, so a jextract problem
+              # shows up before the long C build and with its output.
+              if ! cmake --build . --target javahdf5 > javahdf5.log 2>&1; then
+                grep -B2 -A6 -m 12 "error:" javahdf5.log || tail -60 javahdf5.log
+                exit 1
+              fi
+            fi
+            rc=0
+            ctest -D Experimental -C Release -j2 --timeout 2400 || rc=$?
+            if [ $rc -ne 0 ]; then
+              # -D Experimental hides the build log; build again to show
+              # what stopped it.
+              cmake --build . 2>&1 | tail -150 || true
+            fi
+            exit $rc
+
       - name: upload maven artifacts
-        if: always()
+        if: always() && startsWith(matrix.impl, 'maven-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nbsd-11.1-${{ matrix.cc }}-${{ matrix.jdk }}-${{ matrix.impl }}
@@ -670,4 +793,5 @@ jobs:
           if-no-files-found: warn
 
       - name: check maven result
+        if: startsWith(matrix.impl, 'maven-')
         run: exit "$(cat "${{ runner.workspace }}/maven.rc")"

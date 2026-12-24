@@ -1083,8 +1083,11 @@ H5FD_stdio_lock(H5FD_t *_file, bool rw)
             H5Epush_ret(__func__, H5E_ERR_CLS, H5E_VFL, H5E_CANTLOCKFILE, "file lock failed", -1);
     } /* end if */
 
-    /* Flush the stream */
-    if (fflush(file->fp) < 0)
+    /* Flush the stream. A stream that is open for reading only has nothing
+     * to flush, and fflush() fails with EBADF for one on some systems
+     * (NetBSD).
+     */
+    if (file->write_access && fflush(file->fp) < 0)
         H5Epush_ret(__func__, H5E_ERR_CLS, H5E_IO, H5E_WRITEERROR, "fflush failed", -1);
 
 #endif /* H5_HAVE_FLOCK */
@@ -1116,8 +1119,11 @@ H5FD_stdio_unlock(H5FD_t *_file)
 
     assert(file);
 
-    /* Flush the stream */
-    if (fflush(file->fp) < 0)
+    /* Flush the stream. A stream that is open for reading only has nothing
+     * to flush, and fflush() fails with EBADF for one on some systems
+     * (NetBSD).
+     */
+    if (file->write_access && fflush(file->fp) < 0)
         H5Epush_ret(__func__, H5E_ERR_CLS, H5E_IO, H5E_WRITEERROR, "fflush failed", -1);
 
     /* Place a non-blocking lock on the file */

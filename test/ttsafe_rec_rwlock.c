@@ -35,6 +35,13 @@
 #define MAX_NUM_THREADS 32
 #define MAX_LOCK_CYCLES (1000 * 1000)
 
+/* A random choice between two things. The high bit of rand() is used: with
+ * some C libraries (NetBSD) the low bit alternates, and a thread that runs
+ * alone would then lock and unlock forever without getting back to a
+ * recursive lock depth of 0.
+ */
+#define COIN_FLIP() (rand() > RAND_MAX / 2)
+
 /* structure used to configure test threads in the recursive
  * R/W/ lock tests.
  */
@@ -136,7 +143,7 @@ tts_rec_rwlock_smoke_check_test_thread(void *_udata)
         else if (rd_locks_remaining == 0)
             read = false;
         else {
-            if ((rand() % 2) == 0)
+            if (COIN_FLIP())
                 read = true;
             else
                 read = false;
@@ -152,7 +159,7 @@ tts_rec_rwlock_smoke_check_test_thread(void *_udata)
             rec_lock_depth = 1;
 
             while (rec_lock_depth > 0) {
-                if (rec_lock_depth >= max_rec_lock_depth || (rand() % 2) == 0) {
+                if (rec_lock_depth >= max_rec_lock_depth || COIN_FLIP()) {
                     result = H5TS__rec_rwlock_rdunlock(lock);
                     CHECK_I(result, "H5TS__rec_rwlock_rdunlock");
 
@@ -180,7 +187,7 @@ tts_rec_rwlock_smoke_check_test_thread(void *_udata)
             rec_lock_depth = 1;
 
             while (rec_lock_depth > 0) {
-                if (rec_lock_depth >= max_rec_lock_depth || (rand() % 2) == 0) {
+                if (rec_lock_depth >= max_rec_lock_depth || COIN_FLIP()) {
                     result = H5TS__rec_rwlock_wrunlock(lock);
                     CHECK_I(result, "H5TS__rec_rwlock_wrunlock");
 

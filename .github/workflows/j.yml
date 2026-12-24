@@ -260,4 +260,6 @@ jobs:
 
       - name: check maven result
         if: startsWith(matrix.impl, 'maven-')
-        run: exit "$(cat "${{ runner.workspace }}/maven.rc")"
+        env:
+          MAVEN_RC: ${{ runner.workspace }}/maven.rc
+        run: exit "$(cat "$MAVEN_RC")"

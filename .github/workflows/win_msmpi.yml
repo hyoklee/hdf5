@@ -88,7 +88,7 @@ jobs:
 
       - name: Install oneAPI Fortran
         if: steps.cache-oneapi.outputs.cache-hit != 'true'
-        shell: cmd
+        shell: cmd # zizmor: ignore[misfeature]
         working-directory: ${{ runner.temp }}
         run: |
           curl.exe --output webimage.exe --url %ONEAPI_URL% --retry 5 --retry-delay 5
@@ -124,7 +124,7 @@ jobs:
           restore-keys: vcpkg-${{ env.CACHE_NUMBER }}-${{ env.VCPKG_TRIPLET }}-zlib-libaec-${{ matrix.os }}-
 
       - name: Install zlib and libaec
-        shell: cmd
+        shell: cmd # zizmor: ignore[misfeature]
         env:
           VCPKG_BINARY_SOURCES: clear;files,${{ env.VCPKG_BINARY_CACHE }},readwrite
         run: |
@@ -176,7 +176,7 @@ jobs:
           '@ | Set-Content "$env:RUNNER_TEMP\msmpi_mpi_ext.f90"
 
       - name: Build and test HDF5
-        shell: cmd
+        shell: cmd # zizmor: ignore[misfeature]
         run: |
           set BUILD_MODE=Release
 

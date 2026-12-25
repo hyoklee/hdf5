@@ -422,6 +422,14 @@ Fixes GitHub issue #6919.
 
 ## Fortran High-Level APIs
 
+### Fixed `h5dsget_label_f` returning a wrong label length on 32-bit platforms
+
+   The interface to the C function `H5DSget_label()` declared its `ssize_t`
+   return value as `INTEGER(HSSIZE_T)`, which is 64 bits wide. On platforms
+   with a 32-bit `ssize_t` the upper half of the result was undefined, so
+   `h5dsget_label_f` could fail or leave the `size` argument unchanged. The
+   return value is now declared as `INTEGER(SIZE_T)`.
+
 ## Documentation
 
 ## F90 APIs

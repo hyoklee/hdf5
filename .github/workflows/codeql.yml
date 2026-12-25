@@ -214,6 +214,9 @@ jobs:
           #   - Tools-only rules: cpp/path-injection, cpp/uncontrolled-allocation-size,
           #     and cpp/world-writable-file-creation are excluded for CLI tools and
           #     benchmarks but remain enforced for the core library (src/, hl/src/).
+          #   - cpp/equality-on-floats is excluded only for the float type-conversion and
+          #     float-detection sources, where exact comparisons against representable
+          #     limits are required and already guarded by H5_WARN_FLOAT_EQUAL_OFF.
           patterns: |
             -**/test/**
             -**/testpar/**
@@ -224,6 +227,8 @@ jobs:
             -hl/tools/**:cpp/path-injection
             -hl/tools/**:cpp/uncontrolled-allocation-size
             -hl/tools/**:cpp/world-writable-file-creation
+            -src/H5Tconv_float.c:cpp/equality-on-floats
+            -src/H5Tinit_float.c:cpp/equality-on-floats
           input: sarif-results/cpp.sarif
           output: sarif-results/cpp.sarif
 

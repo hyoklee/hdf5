@@ -189,7 +189,7 @@ jobs:
                 echo "HDF5 build failed with the port's jextract; using the fork"
                 JX=fork
                 build_fork_jextract
-                build_maven
+                build_maven || exit 1
               fi
               echo "jextract used for the build: $JX"
 
@@ -318,4 +318,6 @@ jobs:
 
       - name: check maven result
         if: startsWith(matrix.impl, 'maven-')
-        run: exit "$(cat "${{ runner.workspace }}/maven.rc")"
+        env:
+          MAVEN_RC: ${{ runner.workspace }}/maven.rc
+        run: exit "$(cat "$MAVEN_RC")"

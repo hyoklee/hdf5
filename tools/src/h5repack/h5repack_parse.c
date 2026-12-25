@@ -141,7 +141,9 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                  */
                 if (strcmp(scomp, "SZIP") == 0) {
                     l = -1; /* mask index check */
-                    for (m = 0, u = i + 1; u < len; u++, m++) {
+                    m = 0;
+                    u = i + 1;
+                    while (u < len) {
                         if (str[u] == ',') {
                             stype[m] = '\0'; /* end digit of szip */
                             l        = 0;    /* start EC or NN search */
@@ -172,6 +174,8 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                                 goto done_filter_params;
                             }
                         }
+                        u++;
+                        m++;
                     } /* u */
                 }     /*if */
 
@@ -191,7 +195,9 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                  */
                 else if (strcmp(scomp, "SOFF") == 0) {
                     l = -1; /* mask index check */
-                    for (m = 0, u = i + 1; u < len; u++, m++) {
+                    m = 0;
+                    u = i + 1;
+                    while (u < len) {
                         if (str[u] == ',') {
                             stype[m] = '\0'; /* end digit */
                             l        = 0;    /* start 'IN' , 'DS', or 'ES' search */
@@ -222,6 +228,8 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                                 goto done_filter_params;
                             }
                         }
+                        u++;
+                        m++;
                     } /* u */
                 }     /*if */
 
@@ -236,7 +244,10 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                     l = -1; /* filter number index check */
                     f = -1; /* filter flag index check */
                     p = -1; /* CD_VAL count check */
-                    for (m = 0, q = 0, u = i + 1; u < len; u++, m++, q++) {
+                    m = 0;
+                    q = 0;
+                    u = i + 1;
+                    while (u < len) {
                         if (str[u] == ',') {
                             stype[q] = '\0'; /* end digit */
                             if (l == -1) {
@@ -272,7 +283,10 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                             exit(EXIT_FAILURE);
                         }
                         PARSE_BUF_WRITE(stype, sizeof(stype), q, c, obj_list, str);
-                    } /* for u */
+                        u++;
+                        m++;
+                        q++;
+                    } /* while u */
                     stype[q] = '\0';
                 } /*if */
 

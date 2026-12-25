@@ -159,7 +159,7 @@ jobs:
               }
 
               # Build HDF5 with Maven support
-              build_maven
+              build_maven || exit 1
 
               # Collect Maven artifacts
               mkdir -p "$ART"
@@ -260,4 +260,6 @@ jobs:
 
       - name: check maven result
         if: startsWith(matrix.impl, 'maven-')
-        run: exit "$(cat "${{ runner.workspace }}/maven.rc")"
+        env:
+          MAVEN_RC: ${{ runner.workspace }}/maven.rc
+        run: exit "$(cat "$MAVEN_RC")"

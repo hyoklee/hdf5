@@ -251,7 +251,10 @@ SUBROUTINE test_h5s_encode(total_error)
   CALL check("H5Sencode_f", error, total_error)
   CALL verify("H5Sencode_f", INT(new_size), 101, total_error)
 
-  !  Try decoding bogus buffer
+  !  Try decoding bogus buffer. The size queries above do not write to
+  !  sbuf, and H5Sdecode has no buffer length to stop at, so give it
+  !  contents that are rejected at the first byte.
+  sbuf = ' '
   CALL H5Sdecode_f(sbuf, decoded_sid1, error)
   CALL verify("H5Sdecode", error, -1, total_error)
 

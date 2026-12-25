@@ -508,10 +508,12 @@ h5oget_comment_c(hid_t_f *object_id, _fcd comment, size_t_f *commentsize, hssize
     c_commentsize = (size_t)*commentsize + 1;
 
     /*
-     * Allocate buffer to hold comment name
+     * Allocate buffer to hold comment name. It is zeroed because
+     * H5Oget_comment* does not always NUL-terminate what it returns, and
+     * HD5packFstring() needs a NUL to stop at.
      */
 
-    if (NULL == (c_comment = (char *)malloc(c_commentsize)))
+    if (NULL == (c_comment = (char *)calloc(c_commentsize, 1)))
         HGOTO_DONE(FAIL);
 
     /*
@@ -524,9 +526,7 @@ h5oget_comment_c(hid_t_f *object_id, _fcd comment, size_t_f *commentsize, hssize
     /*
      * Convert C name to FORTRAN and place it in the given buffer
      */
-    if (c_comment)
-        HD5packFstring(c_comment, _fcdtocp(comment), c_commentsize - 1);
-    return ret_value;
+    HD5packFstring(c_comment, _fcdtocp(comment), c_commentsize - 1);
 
 done:
     if (c_comment)
@@ -570,10 +570,12 @@ h5oget_comment_by_name_c(hid_t_f *loc_id, _fcd name, size_t_f *name_size, _fcd c
     c_commentsize = (size_t)*commentsize + 1;
 
     /*
-     * Allocate buffer to hold comment name
+     * Allocate buffer to hold comment name. It is zeroed because
+     * H5Oget_comment* does not always NUL-terminate what it returns, and
+     * HD5packFstring() needs a NUL to stop at.
      */
 
-    if (NULL == (c_comment = (char *)malloc(c_commentsize)))
+    if (NULL == (c_comment = (char *)calloc(c_commentsize, 1)))
         HGOTO_DONE(FAIL);
 
     /*

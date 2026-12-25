@@ -19,12 +19,22 @@
 #include "h5test.h"
 #include "testpar.h"
 
+/* Report the failure with the seed needed to replay it, then abort. The ranks
+ * run the same random sequence of collective operations, so a rank that
+ * carried on after an error would leave the others waiting in the next
+ * collective call until the test timed out. The details go to stderr because
+ * MS-MPI drops a rank's pending stdout when it aborts. */
 #define T_PMD_ERROR                                                                                          \
     do {                                                                                                     \
         nerrors++;                                                                                           \
         H5_FAILED();                                                                                         \
         AT();                                                                                                \
-        printf("seed = %u\n", seed);                                                                         \
+        printf("seed = %u (rank %d)\n", seed, mpi_rank);                                                     \
+        fflush(stdout);                                                                                      \
+        fprintf(stderr, "t_pmulti_dset failed at line %d, seed = %u, rank %d\n", __LINE__, seed, mpi_rank);  \
+        H5Eprint2(H5E_DEFAULT, stderr);                                                                      \
+        fflush(stderr);                                                                                      \
+        MPI_Abort(MPI_COMM_WORLD, 1);                                                                        \
     } while (0)
 
 #define FILENAME          "pmulti_dset.h5"
@@ -657,9 +667,15 @@ main(int argc, char *argv[])
 
     h5_test_init();
 
-    /* Generate random number seed, if rank 0 */
-    if (MAINPROCESS)
-        seed = (unsigned)time(NULL);
+    /* Generate random number seed, if rank 0. Set HDF5_PMULTI_DSET_SEED to
+     * replay the sequence of a failed run. */
+    if (MAINPROCESS) {
+        const char *seed_env = getenv("HDF5_PMULTI_DSET_SEED");
+
+        seed = (seed_env && *seed_env) ? (unsigned)strtoul(seed_env, NULL, 0) : (unsigned)time(NULL);
+        printf("seed = %u\n", seed);
+        fflush(stdout);
+    }
 
     /* Broadcast seed from rank 0 (other ranks will receive rank 0's seed) */
     if (MPI_SUCCESS != MPI_Bcast(&seed, 1, MPI_UNSIGNED, 0, MPI_COMM_WORLD))

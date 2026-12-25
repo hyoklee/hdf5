@@ -451,6 +451,13 @@ test_H5_bcursor_memcmp(void)
     if (0 != memcmp_ret)
         FAIL_STACK_ERROR;
 
+    /* Comparing zero bytes always compares equal */
+    memcmp_ret = -1;
+    if (H5_bcursor_memcmp(&byte_cursor, ref_buf, 0, &memcmp_ret) < 0)
+        FAIL_STACK_ERROR;
+    if (0 != memcmp_ret)
+        FAIL_STACK_ERROR;
+
     if (H5_bcursor_skip(&byte_cursor, BYTE_CURSOR_TEST_COMMON_SIZE / 2) < 0)
         FAIL_STACK_ERROR;
     if (H5_bcursor_skip(&byte_cursor_size_unknown, BYTE_CURSOR_TEST_COMMON_SIZE / 2) < 0)

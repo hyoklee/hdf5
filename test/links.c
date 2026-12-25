@@ -880,6 +880,7 @@ long_links(hid_t fapl, bool new_format)
     char  *objname = NULL;            /* Name of object [Long] */
     size_t u;                         /* Local index variable */
     char   filename[NAME_BUF_SIZE];
+    char   midname[301]; /* Name whose length needs two bytes to store */
 
     if (new_format)
         TESTING("long names for objects & links (w/new group format)");
@@ -911,6 +912,12 @@ long_links(hid_t fapl, bool new_format)
     if (H5Lcreate_soft("grp1", fid, objname, H5P_DEFAULT, H5P_DEFAULT) < 0)
         TEST_ERROR;
 
+    /* Create soft link with a name longer than 255 characters */
+    memset(midname, 'm', sizeof(midname) - 1);
+    midname[sizeof(midname) - 1] = '\0';
+    if (H5Lcreate_soft("grp1", fid, midname, H5P_DEFAULT, H5P_DEFAULT) < 0)
+        TEST_ERROR;
+
     /* Create group with long name in existing group */
     if ((gid2 = H5Gcreate2(gid, objname, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
         TEST_ERROR;
@@ -919,6 +926,21 @@ long_links(hid_t fapl, bool new_format)
     if (H5Gclose(gid2) < 0)
         TEST_ERROR;
     if (H5Gclose(gid) < 0)
+        TEST_ERROR;
+    if (H5Fclose(fid) < 0)
+        TEST_ERROR;
+
+    /* Re-open the file and look the long link names up again, so that they
+     * are decoded from the file
+     */
+    if ((fid = H5Fopen(filename, H5F_ACC_RDONLY, fapl)) < 0)
+        TEST_ERROR;
+    if (H5Lexists(fid, objname, H5P_DEFAULT) != true)
+        TEST_ERROR;
+    if (H5Lexists(fid, midname, H5P_DEFAULT) != true)
+        TEST_ERROR;
+    objname[0] = 'a';
+    if (H5Lexists(fid, objname, H5P_DEFAULT) != true)
         TEST_ERROR;
     if (H5Fclose(fid) < 0)
         TEST_ERROR;

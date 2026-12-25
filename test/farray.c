@@ -1460,6 +1460,23 @@ test_set_elmts(hid_t fapl, H5FA_create_t *cparam, farray_test_param_t *tparam, h
     if (tparam->fiter->term(fiter_info) < 0)
         TEST_ERROR;
 
+    /* Check for closing & re-opening the file, so that the elements are
+     * decoded from the file instead of found in the metadata cache
+     */
+    if (reopen_file(&file, &f, fapl, &fa, fa_addr, tparam) < 0)
+        TEST_ERROR;
+
+    /* Verify the elements, when every element of the array was set */
+    if (nelmts == tparam->nelmts)
+        for (idx = 0; idx < nelmts; idx++) {
+            welmt = (uint64_t)7 + idx;
+            relmt = (uint64_t)0;
+            if (H5FA_get(fa, idx, &relmt) < 0)
+                FAIL_STACK_ERROR;
+            if (check_elmt(&relmt, &welmt))
+                TEST_ERROR;
+        } /* end for */
+
     /* Close array, delete array, close file & verify file is empty */
     if (finish(file, fapl, f, fa, fa_addr) < 0)
         TEST_ERROR;

@@ -1,0 +1,124 @@
+name: i386 nbsd
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions: read-all
+
+# Builds and tests HDF5 with Fortran (gfortran), zlib and szip (libaec) from
+# pkgsrc on 32-bit NetBSD/i386 and reports to my.cdash.org.
+# cross-platform-actions has i386 images for NetBSD 11.0 and 11.1 only (added
+# in v1.9.0).
+jobs:
+  test:
+    name: ${{ matrix.os.name }} ${{ matrix.os.architecture }} ${{ matrix.os.version }}
+    runs-on: ${{ matrix.os.host }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - name: netbsd
+            architecture: i386
+            version: '11.1'
+            host: ubuntu-latest
+    steps:
+      # Checked out on the host; the action syncs the workspace into the VM.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # CDash site and build name; PR runs carry the PR number.
+      - name: names
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OS_VERSION: ${{ matrix.os.version }}
+          OS_ARCH: ${{ matrix.os.architecture }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            BUILDNAME="hk/pr$PR_NUMBER/f/sz/zl"
+          else
+            BUILDNAME="hk/f/sz/zl"
+          fi
+          echo "BUILDNAME=$BUILDNAME" >> "$GITHUB_ENV"
+          echo "SITE=nbsd-$OS_VERSION.$OS_ARCH" >> "$GITHUB_ENV"
+
+      - name: ${{ matrix.os.name }}
+        uses: cross-platform-actions/action@db61eca8a6cb4d8310b1822dc596b86eac820d4e # v1.9.0
+        env:
+          # Used by "cmake --build", which is what ctest runs to build.
+          CMAKE_BUILD_PARALLEL_LEVEL: 2
+        with:
+          environment_variables: CMAKE_BUILD_PARALLEL_LEVEL BUILDNAME SITE
+          operating_system: ${{ matrix.os.name }}
+          architecture: ${{ matrix.os.architecture }}
+          version: ${{ matrix.os.version }}
+          cpu_count: 2
+          # The NetBSD/i386 kernel has no PAE: the action caps memory at 3583M.
+          memory: 3G
+          shell: bash
+          run: |
+            set -e
+            sudo pkgin -y install cmake mozilla-rootcerts mozilla-rootcerts-openssl
+            # pkgsrc installs under /usr/pkg (see CMAKE_PREFIX_PATH below).
+            sudo pkgin -y install libaec zlib
+            # The base system has no Fortran compiler: gfortran comes with a
+            # pkgsrc gcc, under /usr/pkg/gccNN. Try 12 first, then whatever
+            # else the binary repository carries.
+            FC=
+            for v in 12 13 14 15 10; do
+              sudo pkgin -y install gcc$v || true
+              if [ -x /usr/pkg/gcc$v/bin/gfortran ]; then
+                FC=/usr/pkg/gcc$v/bin/gfortran
+                GCC_LIB=/usr/pkg/gcc$v/lib
+                break
+              fi
+            done
+            if [ -z "$FC" ]; then
+              echo "No pkgsrc gcc with gfortran could be installed"
+              pkgin search '^gcc[0-9]' || true
+              exit 1
+            fi
+            export FC
+            # Use the C compiler of the same gcc. The base cc has no
+            # quadmath.h, so HDF5 would get no C type to match gfortran's
+            # REAL(16) and the Fortran R16 tests would fail.
+            export CC=$(dirname $FC)/gcc
+            $CC --version
+            export LD_LIBRARY_PATH=$GCC_LIB:/usr/pkg/lib
+            $FC --version
+            uname -a
+            cmake --version
+            mkdir build
+            cd build
+            cmake \
+              -DSITE:STRING="$SITE" \
+              -DBUILDNAME:STRING="$BUILDNAME" \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_PREFIX_PATH=/usr/pkg \
+              -DHDF5_BUILD_FORTRAN:BOOL=ON \
+              -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+              -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+              -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON \
+              -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+              -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+              -DCTEST_TEST_TIMEOUT=600 \
+              -DDART_TESTING_TIMEOUT=600 \
+              ..
+            # ctest -D hides test output: on failure, run the failed tests
+            # again to get it into the log.
+            if ! ctest -D Experimental -C Release -j 2; then
+              ctest -C Release --rerun-failed --output-on-failure || true
+              exit 1
+            fi
+
+# A new push to the same PR or branch cancels the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

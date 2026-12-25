@@ -75,4 +75,5 @@ There are a few that only get triggered manually.
 - julia.yml configure and build HDF5, then test Julia hdf5 source
 - msys2.yml configure, build, and test HDF5 on mingw32, mingw64, ucrt64, clang64
 - i386.yml configure, build, and test HDF5 on 32-bit Linux
+- i386_nbsd.yml configure, build, and test HDF5 with Fortran, zlib and szip on 32-bit NetBSD
 

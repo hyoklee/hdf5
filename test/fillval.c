@@ -1676,7 +1676,7 @@ test_extend_cases(hid_t file, hid_t _dcpl, const char *dset_name, const hsize_t 
         hs_size[i]   = (start_size[i] + 1) / 2;
         hs_offset[i] = 0;
         hs_stride[i] = 2;
-        nelmts *= hs_size[i];
+        nelmts *= (size_t)hs_size[i];
     } /* end for */
 
     /* Check for overflow */

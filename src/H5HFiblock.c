@@ -1278,7 +1278,7 @@ H5HF__man_iblock_attach(H5HF_indirect_t *iblock, unsigned entry, haddr_t child_a
 
         /* If this is a direct block, set its initial size */
         if (row < iblock->hdr->man_dtable.max_direct_rows)
-            iblock->filt_ents[entry].size = iblock->hdr->man_dtable.row_block_size[row];
+            iblock->filt_ents[entry].size = (size_t)iblock->hdr->man_dtable.row_block_size[row];
     } /* end if */
 
     /* Check for max. entry used */

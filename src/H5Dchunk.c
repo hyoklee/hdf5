@@ -3290,7 +3290,7 @@ H5D__chunk_read(H5D_io_info_t *io_info, H5D_dset_io_info_t *dset_info)
                 threaded_io_info->num_chunks = 0;
 
                 /* Cache chunk size */
-                threaded_io_info->chunk_size = dset_info->dset->shared->layout.u.chunk.size;
+                threaded_io_info->chunk_size = (size_t)dset_info->dset->shared->layout.u.chunk.size;
 
                 /* If a non-default DXPL is set, save the DXPL for the threads to use. Note that this means
                  * that H5CX_get* operations must be protected by a mutex unless we're sure they've been
@@ -3754,7 +3754,7 @@ H5D__chunk_thread_read(void *_threaded_chunk_info)
     /* Read chunk from disk */
     if (H5_UNLIKELY(H5F_shared_block_read(H5F_SHARED(threaded_chunk_info->chk_dset_io_info.dset->oloc.file),
                                           H5FD_MEM_DRAW, threaded_chunk_info->udata.chunk_block.offset,
-                                          threaded_chunk_info->udata.chunk_block.length,
+                                          (size_t)threaded_chunk_info->udata.chunk_block.length,
                                           threaded_chunk_info->chunk) < 0))
         HGOTO_ERROR(H5E_IO, H5E_READERROR, FAIL, "unable to read raw data chunk");
 
@@ -5555,7 +5555,7 @@ H5D__chunk_lock(const H5D_io_info_t H5_ATTR_NDEBUG_UNUSED *io_info, const H5D_ds
 
                     /* Read chunk from disk */
                     if (H5F_shared_block_read(H5F_SHARED(dset->oloc.file), H5FD_MEM_DRAW, chunk_addr,
-                                              chunk_disk_size, chunk) < 0)
+                                              (size_t)chunk_disk_size, chunk) < 0)
                         HGOTO_ERROR(H5E_IO, H5E_READERROR, FAIL, "unable to read raw data chunk");
 
                     /* Unfilter chunk */

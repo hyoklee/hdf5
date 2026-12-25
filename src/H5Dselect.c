@@ -104,7 +104,7 @@ H5D__select_io(const H5D_io_info_t *io_info, const H5D_dset_io_info_t *dset_info
         HGOTO_ERROR(H5E_DATASPACE, H5E_BADVALUE, FAIL, "invalid elmt_size of 0");
 
     /* Initialize nelmts */
-    nelmts = dset_info->nelmts;
+    nelmts = (size_t)dset_info->nelmts;
 
     /* Check for only one element in selection */
     if (nelmts == 1) {

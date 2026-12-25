@@ -52,25 +52,25 @@ H5FD__onion_ingest_history(H5FD_onion_history_t *history_out, H5FD_t *raw_file, 
     if (H5FD_get_eof(raw_file, H5FD_MEM_DRAW) < (addr + size))
         HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "header indicates history beyond EOF");
 
-    if (NULL == (buf = H5MM_malloc(sizeof(char) * size)))
+    if (NULL == (buf = H5MM_malloc(sizeof(char) * (size_t)size)))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate buffer space");
 
     if (H5FD_set_eoa(raw_file, H5FD_MEM_DRAW, (addr + size)) < 0)
         HGOTO_ERROR(H5E_VFL, H5E_CANTSET, FAIL, "can't modify EOA");
 
-    if (H5FD_read(raw_file, H5FD_MEM_DRAW, addr, size, buf) < 0)
+    if (H5FD_read(raw_file, H5FD_MEM_DRAW, addr, (size_t)size, buf) < 0)
         HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "can't read history from file");
 
     if (H5FD__onion_history_decode(buf, history_out) != size)
         HGOTO_ERROR(H5E_VFL, H5E_CANTDECODE, FAIL, "can't decode history (initial)");
 
-    sum = H5_checksum_fletcher32(buf, size - 4);
+    sum = H5_checksum_fletcher32(buf, (size_t)(size - 4));
     if (history_out->checksum != sum)
         HGOTO_ERROR(H5E_VFL, H5E_BADVALUE, FAIL, "checksum mismatch between buffer and stored");
 
     if (history_out->n_revisions > 0)
         if (NULL == (history_out->record_locs =
-                         H5MM_calloc(history_out->n_revisions * sizeof(H5FD_onion_record_loc_t))))
+                         H5MM_calloc((size_t)history_out->n_revisions * sizeof(H5FD_onion_record_loc_t))))
             HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate record pointer list");
 
     if (H5FD__onion_history_decode(buf, history_out) != size)
@@ -105,7 +105,7 @@ H5FD__onion_write_history(H5FD_onion_history_t *history, H5FD_t *file, haddr_t o
     FUNC_ENTER_PACKAGE
 
     if (NULL == (buf = H5MM_malloc(H5FD_ONION_ENCODED_SIZE_HISTORY +
-                                   (H5FD_ONION_ENCODED_SIZE_RECORD_POINTER * history->n_revisions))))
+                                   (size_t)(H5FD_ONION_ENCODED_SIZE_RECORD_POINTER * history->n_revisions))))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, 0, "can't allocate buffer for updated history");
 
     if (0 == (size = H5FD__onion_history_encode(history, buf, &_sum)))
@@ -114,7 +114,7 @@ H5FD__onion_write_history(H5FD_onion_history_t *history, H5FD_t *file, haddr_t o
     if ((size + off_start > filesize_curr) && (H5FD_set_eoa(file, H5FD_MEM_DRAW, off_start + size) < 0))
         HGOTO_ERROR(H5E_VFL, H5E_CANTSET, 0, "can't modify EOA for updated history");
 
-    if (H5FD_write(file, H5FD_MEM_DRAW, off_start, size, buf) < 0)
+    if (H5FD_write(file, H5FD_MEM_DRAW, off_start, (size_t)size, buf) < 0)
         HGOTO_ERROR(H5E_VFL, H5E_WRITEERROR, 0, "can't write history as intended");
 
     ret_value = size;

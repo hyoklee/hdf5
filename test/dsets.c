@@ -4853,7 +4853,7 @@ test_nbit_compound_3(hid_t file)
     for (i = 0; i < (size_t)size[0]; i++) {
         power = pow(2.0, 17.0 - 1.0);
         memset(&orig_data[i], 0, sizeof(orig_data[i]));
-        orig_data[i].i = (int)(arc4random() % (long)power);
+        orig_data[i].i = (int)(arc4random() % (uint32_t)power);
         strlcpy(orig_data[i].str, "fixed-length C string", sizeof(orig_data[i].str));
         orig_data[i].vl_str = strdup("variable-length C string");
 

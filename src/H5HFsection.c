@@ -604,7 +604,7 @@ H5HF__sect_single_dblock_info(H5HF_hdr_t *hdr, const H5HF_free_section_t *sect, 
         /* Retrieve direct block info from parent indirect block */
         *dblock_addr = sect->u.single.parent->ents[sect->u.single.par_entry].addr;
         *dblock_size =
-            hdr->man_dtable.row_block_size[sect->u.single.par_entry / hdr->man_dtable.cparam.width];
+            (size_t)hdr->man_dtable.row_block_size[sect->u.single.par_entry / hdr->man_dtable.cparam.width];
     } /* end else */
 
     FUNC_LEAVE_NOAPI(SUCCEED)

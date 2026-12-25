@@ -4796,7 +4796,7 @@ H5P__facc_mdc_log_location_dec(const void **_pp, void *_value)
 
     /* Decode the value */
     UINT64DECODE_VAR(*pp, enc_value, enc_size);
-    len = enc_value;
+    len = (size_t)enc_value;
 
     if (0 != len) {
         /* Make a copy of the user's prefix string */
@@ -5969,7 +5969,7 @@ H5P__facc_page_buffer_size_dec(const void **_pp, void *_value)
         if (enc_value == H5PB_SIZE_DEFAULT_VALUE)
             *value = H5F_PAGE_BUFFER_SIZE_DEFAULT;
         else
-            H5_CHECKED_ASSIGN(*value, uint64_t, enc_value, size_t);
+            H5_CHECKED_ASSIGN(*value, size_t, enc_value, uint64_t);
     } /* end else */
 
     FUNC_LEAVE_NOAPI(SUCCEED)

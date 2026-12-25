@@ -184,7 +184,7 @@ H5R__encode_token_region_compat(H5F_t *f, const H5O_token_t *obj_token, size_t t
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "invalid location identifier");
 
     if (buf && *nalloc >= buf_size) {
-        ssize_t  data_size;
+        hssize_t data_size;
         uint8_t *p;
 
         /* Pass the correct encoding version for the selection depending on the

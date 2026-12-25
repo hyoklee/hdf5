@@ -4610,7 +4610,7 @@ H5S__hyper_span_blocklist(const H5S_hyper_span_info_t *spans, hsize_t start[], h
                 /* Encode all the previous dimensions starting & ending points */
 
                 /* Copy previous starting points */
-                H5MM_memcpy(*buf, start, rank * sizeof(hsize_t));
+                H5MM_memcpy(*buf, start, (size_t)rank * sizeof(hsize_t));
                 (*buf) += rank;
 
                 /* Copy starting point for this span */
@@ -4618,7 +4618,7 @@ H5S__hyper_span_blocklist(const H5S_hyper_span_info_t *spans, hsize_t start[], h
                 (*buf)++;
 
                 /* Copy previous ending points */
-                H5MM_memcpy(*buf, end, rank * sizeof(hsize_t));
+                H5MM_memcpy(*buf, end, (size_t)rank * sizeof(hsize_t));
                 (*buf) += rank;
 
                 /* Copy ending point for this span */

@@ -61,7 +61,7 @@ H5FD__onion_ingest_revision_record(H5FD_onion_revision_record_t *r_out, H5FD_t *
     high  = history->n_revisions - 1;
     range = high;
     addr  = history->record_locs[high].phys_addr;
-    size  = history->record_locs[high].record_size;
+    size  = (size_t)history->record_locs[high].record_size;
 
     /* Initialize r_out
      *
@@ -87,7 +87,7 @@ H5FD__onion_ingest_revision_record(H5FD_onion_revision_record_t *r_out, H5FD_t *
     while (range > 0) {
         n    = (range / 2) + low;
         addr = history->record_locs[n].phys_addr;
-        size = history->record_locs[n].record_size;
+        size = (size_t)history->record_locs[n].record_size;
 
         if (NULL == (buf = H5MM_malloc(sizeof(char) * size)))
             HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate buffer space");
@@ -121,7 +121,7 @@ H5FD__onion_ingest_revision_record(H5FD_onion_revision_record_t *r_out, H5FD_t *
     if (range == 0) {
         n    = low;
         addr = history->record_locs[n].phys_addr;
-        size = history->record_locs[n].record_size;
+        size = (size_t)history->record_locs[n].record_size;
 
         if (NULL == (buf = H5MM_malloc(sizeof(char) * size)))
             HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate buffer space");
@@ -147,7 +147,7 @@ H5FD__onion_ingest_revision_record(H5FD_onion_revision_record_t *r_out, H5FD_t *
 
     if (r_out->archival_index.n_entries > 0)
         if (NULL == (r_out->archival_index.list =
-                         H5MM_calloc(r_out->archival_index.n_entries * sizeof(H5FD_onion_index_entry_t))))
+                         H5MM_calloc((size_t)r_out->archival_index.n_entries * sizeof(H5FD_onion_index_entry_t))))
             HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate index entry list");
 
     if (H5FD__onion_revision_record_decode(buf, r_out) != size)
@@ -343,7 +343,7 @@ H5FD__onion_revision_index_init(uint32_t page_size)
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, NULL, "cannot allocate index");
 
     if (NULL ==
-        (rix->_hash_table = H5MM_calloc(table_size * sizeof(H5FD_onion_revision_index_hash_chain_node_t *))))
+        (rix->_hash_table = H5MM_calloc((size_t)table_size * sizeof(H5FD_onion_revision_index_hash_chain_node_t *))))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, NULL, "cannot allocate hash table");
 
     rix->version   = H5FD_ONION_REVISION_INDEX_VERSION_CURR;
@@ -394,7 +394,7 @@ H5FD__onion_revision_index_resize(H5FD_onion_revision_index_t *rix)
     assert(H5FD_ONION_REVISION_INDEX_VERSION_CURR == rix->version);
     assert(rix->_hash_table);
 
-    if (NULL == (new_table = H5MM_calloc(new_size * sizeof(H5FD_onion_revision_index_hash_chain_node_t *))))
+    if (NULL == (new_table = H5MM_calloc((size_t)new_size * sizeof(H5FD_onion_revision_index_hash_chain_node_t *))))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "cannot allocate new hash table");
 
     for (uint64_t i = 0; i < rix->_hash_table_size; i++) {
@@ -867,7 +867,7 @@ H5FD__onion_merge_revision_index_into_archival_index(const H5FD_onion_revision_i
     /* Add all revision index entries to new archival list */
     new_aix.page_size_log2 = aix->page_size_log2;
 
-    if (NULL == (new_aix.list = H5MM_calloc(rix->n_entries * sizeof(H5FD_onion_index_entry_t))))
+    if (NULL == (new_aix.list = H5MM_calloc((size_t)rix->n_entries * sizeof(H5FD_onion_index_entry_t))))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "unable to allocate new archival index list");
 
     for (uint64_t i = 0; i < rix->_hash_table_size; i++) {
@@ -881,7 +881,7 @@ H5FD__onion_merge_revision_index_into_archival_index(const H5FD_onion_revision_i
     }
 
     /* Sort the new archival list */
-    qsort(new_aix.list, new_aix.n_entries, sizeof(H5FD_onion_index_entry_t),
+    qsort(new_aix.list, (size_t)new_aix.n_entries, sizeof(H5FD_onion_index_entry_t),
           H5FD__onion_archival_index_list_sort_cmp);
 
     /* Add the old archival index entries to a 'kept' list containing the
@@ -892,7 +892,7 @@ H5FD__onion_merge_revision_index_into_archival_index(const H5FD_onion_revision_i
      * archival list.
      */
     if (aix->n_entries > 0)
-        if (NULL == (kept_list = H5MM_calloc(aix->n_entries * sizeof(H5FD_onion_index_entry_t))))
+        if (NULL == (kept_list = H5MM_calloc((size_t)aix->n_entries * sizeof(H5FD_onion_index_entry_t))))
             HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "unable to allocate larger archival index list");
 
     for (uint64_t i = 0; i < aix->n_entries; i++) {
@@ -909,21 +909,21 @@ H5FD__onion_merge_revision_index_into_archival_index(const H5FD_onion_revision_i
      * the revision list entries and the kept list entries
      */
     H5MM_xfree(aix->list);
-    if (NULL == (aix->list = H5MM_calloc((new_aix.n_entries + n_kept) * sizeof(H5FD_onion_index_entry_t))))
+    if (NULL == (aix->list = H5MM_calloc((size_t)(new_aix.n_entries + n_kept) * sizeof(H5FD_onion_index_entry_t))))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "unable to allocate exact-size archival index list");
 
     /* Copy (new) revision list entries to replacement list */
-    H5MM_memcpy(aix->list, new_aix.list, sizeof(H5FD_onion_index_entry_t) * new_aix.n_entries);
+    H5MM_memcpy(aix->list, new_aix.list, sizeof(H5FD_onion_index_entry_t) * (size_t)new_aix.n_entries);
     aix->n_entries = new_aix.n_entries;
 
     /* Copy (old) kept archival list entries to replacement list */
     if (n_kept > 0) {
-        H5MM_memcpy(&aix->list[aix->n_entries], kept_list, sizeof(H5FD_onion_index_entry_t) * n_kept);
+        H5MM_memcpy(&aix->list[aix->n_entries], kept_list, sizeof(H5FD_onion_index_entry_t) * (size_t)n_kept);
         aix->n_entries += n_kept;
     }
 
     /* Sort this list */
-    qsort(aix->list, aix->n_entries, sizeof(H5FD_onion_index_entry_t),
+    qsort(aix->list, (size_t)aix->n_entries, sizeof(H5FD_onion_index_entry_t),
           H5FD__onion_archival_index_list_sort_cmp);
 
 done:

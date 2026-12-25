@@ -1148,14 +1148,14 @@ test_history_encode_decode(void)
         0,                                  /* checksum */
     };
     size_t exp_size =
-        H5FD_ONION_ENCODED_SIZE_HISTORY + H5FD_ONION_ENCODED_SIZE_RECORD_POINTER * history.n_revisions;
+        (size_t)(H5FD_ONION_ENCODED_SIZE_HISTORY + H5FD_ONION_ENCODED_SIZE_RECORD_POINTER * history.n_revisions);
 
     TESTING("encode/decode history");
 
     if (80 != exp_size)
         TEST_ERROR;
 
-    history.record_locs = calloc(history.n_revisions, sizeof(H5FD_onion_record_loc_t));
+    history.record_locs = calloc((size_t)history.n_revisions, sizeof(H5FD_onion_record_loc_t));
     if (NULL == history.record_locs)
         TEST_ERROR;
 
@@ -1174,7 +1174,7 @@ test_history_encode_decode(void)
         uint64_t ptr_size    = H5FD_ONION_ENCODED_SIZE_RECORD_POINTER;
 
         buf_p                           = exp + history_pre + ptr_size * i;
-        history.record_locs[i].checksum = H5_checksum_fletcher32(buf_p, ptr_pre);
+        history.record_locs[i].checksum = H5_checksum_fletcher32(buf_p, (size_t)ptr_pre);
         buf_p += ptr_pre;
         UINT32ENCODE(buf_p, history.record_locs[i].checksum);
     }
@@ -1211,7 +1211,7 @@ test_history_encode_decode(void)
 
     /* True decode requires allocating space for record pointers */
 
-    history_out.record_locs = calloc(history_out.n_revisions, sizeof(H5FD_onion_record_loc_t));
+    history_out.record_locs = calloc((size_t)history_out.n_revisions, sizeof(H5FD_onion_record_loc_t));
     if (NULL == history_out.record_locs)
         TEST_ERROR;
 
@@ -1327,7 +1327,7 @@ test_revision_record_encode_decode(void)
         0,                                          /* checksum (computed later) */
     };
     size_t exp_size = H5FD_ONION_ENCODED_SIZE_REVISION_RECORD +
-                      (H5FD_ONION_ENCODED_SIZE_INDEX_ENTRY * record.archival_index.n_entries) +
+                      (size_t)(H5FD_ONION_ENCODED_SIZE_INDEX_ENTRY * record.archival_index.n_entries) +
                       strlen("Example comment message.") + 1;
 
     r_out.archival_index.list = NULL;
@@ -1336,7 +1336,7 @@ test_revision_record_encode_decode(void)
     TESTING("encode/decode revision record");
 
     memcpy(record.time_of_creation, "19411207T190643Z", 16);
-    record.archival_index.list = calloc(record.archival_index.n_entries, sizeof(H5FD_onion_index_entry_t));
+    record.archival_index.list = calloc((size_t)record.archival_index.n_entries, sizeof(H5FD_onion_index_entry_t));
     if (NULL == record.archival_index.list)
         TEST_ERROR;
 
@@ -1357,7 +1357,7 @@ test_revision_record_encode_decode(void)
         uint64_t idx_size = H5FD_ONION_ENCODED_SIZE_INDEX_ENTRY;
 
         buf_p    = exp + rec_pre + idx_size * i;
-        checksum = H5_checksum_fletcher32(buf_p, idx_pre);
+        checksum = H5_checksum_fletcher32(buf_p, (size_t)idx_pre);
         buf_p += idx_pre;
         UINT32ENCODE(buf_p, checksum);
     }
@@ -1461,7 +1461,7 @@ test_revision_record_encode_decode(void)
     r_out.comment = calloc(r_out.comment_size, sizeof(char));
     if (NULL == r_out.comment)
         TEST_ERROR;
-    r_out.archival_index.list = calloc(r_out.archival_index.n_entries, sizeof(H5FD_onion_index_entry_t));
+    r_out.archival_index.list = calloc((size_t)r_out.archival_index.n_entries, sizeof(H5FD_onion_index_entry_t));
     if (NULL == r_out.archival_index.list)
         TEST_ERROR;
 
@@ -1620,9 +1620,9 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
     /* Ingest onion header */
 
     readsize = MIN(filesize, H5FD_ONION_ENCODED_SIZE_HEADER);
-    if (NULL == (buf = malloc(readsize * sizeof(unsigned char))))
+    if (NULL == (buf = malloc((size_t)readsize * sizeof(unsigned char))))
         TEST_ERROR;
-    if (H5FDread(raw_file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, readsize, buf) < 0)
+    if (H5FDread(raw_file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)readsize, buf) < 0)
         TEST_ERROR;
 
     readsize = H5FD__onion_header_decode(buf, &hdr_out);
@@ -1635,7 +1635,7 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
     UINT32DECODE(ui8p, buf_checksum);
     if (hdr_out.checksum != buf_checksum)
         TEST_ERROR;
-    if (hdr_out.checksum != H5_checksum_fletcher32(buf, readsize - 4))
+    if (hdr_out.checksum != H5_checksum_fletcher32(buf, (size_t)(readsize - 4)))
         TEST_ERROR;
     if (filter->page_size != hdr_out.page_size)
         TEST_ERROR;
@@ -1650,9 +1650,9 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
     /* Ingest history */
 
     readsize = hdr_out.history_size;
-    if (NULL == (buf = malloc(readsize * sizeof(unsigned char))))
+    if (NULL == (buf = malloc((size_t)readsize * sizeof(unsigned char))))
         TEST_ERROR;
-    if (H5FDread(raw_file, H5FD_MEM_DRAW, H5P_DEFAULT, hdr_out.history_addr, readsize, buf) < 0)
+    if (H5FDread(raw_file, H5FD_MEM_DRAW, H5P_DEFAULT, hdr_out.history_addr, (size_t)readsize, buf) < 0)
         TEST_ERROR;
 
     /* Initial read, get count of revisions */
@@ -1666,13 +1666,13 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
     UINT32DECODE(ui8p, buf_checksum);
     if (history_out.checksum != buf_checksum)
         TEST_ERROR;
-    if (history_out.checksum != H5_checksum_fletcher32(buf, readsize - 4))
+    if (history_out.checksum != H5_checksum_fletcher32(buf, (size_t)(readsize - 4)))
         TEST_ERROR;
     if (filter->n_revisions != history_out.n_revisions)
         TEST_ERROR;
 
     /* Final read, populate pointers to revision records */
-    history_out.record_locs = calloc(history_out.n_revisions, sizeof(H5FD_onion_record_loc_t));
+    history_out.record_locs = calloc((size_t)history_out.n_revisions, sizeof(H5FD_onion_record_loc_t));
     if (NULL == history_out.record_locs)
         TEST_ERROR;
     if (H5FD__onion_history_decode(buf, &history_out) != readsize)
@@ -1723,7 +1723,7 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
         readsize = rpp->record_size;
         if (NULL == (buf = malloc((size_t)rpp->record_size)))
             TEST_ERROR;
-        if (H5FDread(raw_file, H5FD_MEM_DRAW, H5P_DEFAULT, rpp->phys_addr, rpp->record_size, buf) < 0)
+        if (H5FDread(raw_file, H5FD_MEM_DRAW, H5P_DEFAULT, rpp->phys_addr, (size_t)rpp->record_size, buf) < 0)
             TEST_ERROR;
 
         /* Initial revision read -- get fixed components */
@@ -1739,7 +1739,7 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
         UINT32DECODE(ui8p, buf_checksum);
         if (rev_out.checksum != buf_checksum)
             TEST_ERROR;
-        if (rev_out.checksum != H5_checksum_fletcher32(buf, readsize - 4))
+        if (rev_out.checksum != H5_checksum_fletcher32(buf, (size_t)(readsize - 4)))
             TEST_ERROR;
         if (erp->revision_num != rev_out.revision_num)
             TEST_ERROR;
@@ -1752,7 +1752,7 @@ verify_history_as_expected_onion(H5FD_t *raw_file, struct expected_history *filt
         if (NULL == (rev_out.comment = malloc((size_t)rev_out.comment_size)))
             TEST_ERROR;
         rev_out.archival_index.list =
-            calloc(rev_out.archival_index.n_entries, sizeof(H5FD_onion_index_entry_t));
+            calloc((size_t)rev_out.archival_index.n_entries, sizeof(H5FD_onion_index_entry_t));
         if (NULL == rev_out.archival_index.list)
             TEST_ERROR;
 
@@ -1962,7 +1962,7 @@ test_create_oniontarget(bool truncate_canonical, bool with_initial_data)
             TEST_ERROR;
         if (H5FDset_eoa(vfile_raw, H5FD_MEM_DRAW, b_list_size_s) < 0)
             TEST_ERROR;
-        if (H5FDwrite(vfile_raw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, b_list_size_s, b_list_s) < 0)
+        if (H5FDwrite(vfile_raw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)b_list_size_s, b_list_s) < 0)
             TEST_ERROR;
         if (H5FDclose(vfile_raw) < 0)
             TEST_ERROR;
@@ -2047,15 +2047,15 @@ test_create_oniontarget(bool truncate_canonical, bool with_initial_data)
             TEST_ERROR;
         if (H5FDset_eoa(vfile_rw, H5FD_MEM_DRAW, buf_size) < 0)
             TEST_ERROR;
-        if (H5FDwrite(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, buf_size, a_list_s + half_size) < 0)
+        if (H5FDwrite(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)buf_size, a_list_s + half_size) < 0)
             TEST_ERROR;
 
         /* Verify logical file contents. */
-        if (NULL == (buf = malloc(buf_size * sizeof(char))))
+        if (NULL == (buf = malloc((size_t)buf_size * sizeof(char))))
             TEST_ERROR;
-        if (H5FDread(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, buf_size, buf) < 0)
+        if (H5FDread(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)buf_size, buf) < 0)
             TEST_ERROR;
-        if (memcmp(a_list_s + half_size, buf, buf_size) != 0)
+        if (memcmp(a_list_s + half_size, buf, (size_t)(buf_size)) != 0)
             TEST_ERROR;
         free(buf);
         buf = NULL;
@@ -2063,15 +2063,15 @@ test_create_oniontarget(bool truncate_canonical, bool with_initial_data)
         /* Overwrite existing data with entire buffer at addr 0 */
         if (H5FDset_eoa(vfile_rw, H5FD_MEM_DRAW, a_list_size_s) < 0)
             TEST_ERROR;
-        if (H5FDwrite(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, a_list_size_s, a_list_s) < 0)
+        if (H5FDwrite(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)a_list_size_s, a_list_s) < 0)
             TEST_ERROR;
 
         /* Verify logical file contents. */
-        if (NULL == (buf = malloc(a_list_size_s * sizeof(char))))
+        if (NULL == (buf = malloc((size_t)a_list_size_s * sizeof(char))))
             TEST_ERROR;
-        if (H5FDread(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, a_list_size_s, buf) < 0)
+        if (H5FDread(vfile_rw, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)a_list_size_s, buf) < 0)
             TEST_ERROR;
-        if (memcmp(a_list_s, buf, a_list_size_s) != 0)
+        if (memcmp(a_list_s, buf, (size_t)(a_list_size_s)) != 0)
             TEST_ERROR;
         free(buf);
         buf = NULL;
@@ -2134,11 +2134,11 @@ test_create_oniontarget(bool truncate_canonical, bool with_initial_data)
             TEST_ERROR;
         if (H5FDset_eoa(vfile_ro, H5FD_MEM_DRAW, a_list_size_s) < 0)
             TEST_ERROR;
-        if (NULL == (buf = malloc(a_list_size_s * 64 * sizeof(char))))
+        if (NULL == (buf = malloc((size_t)a_list_size_s * 64 * sizeof(char))))
             TEST_ERROR;
-        if (H5FDread(vfile_ro, H5FD_MEM_DRAW, H5P_DEFAULT, 0, a_list_size_s, buf) < 0)
+        if (H5FDread(vfile_ro, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)a_list_size_s, buf) < 0)
             TEST_ERROR;
-        if (memcmp(a_list_s, buf, a_list_size_s) != 0)
+        if (memcmp(a_list_s, buf, (size_t)(a_list_size_s)) != 0)
             TEST_ERROR;
         free(buf);
         buf = NULL;
@@ -2355,17 +2355,17 @@ test_several_revisions_with_logical_gaps(void)
                H5FDget_eof(file, H5FD_MEM_DRAW));
         TEST_ERROR;
     }
-    if (NULL == (buf = malloc(size * sizeof(unsigned char))))
+    if (NULL == (buf = malloc((size_t)size * sizeof(unsigned char))))
         TEST_ERROR;
     if (H5FDset_eoa(file, H5FD_MEM_DRAW, size) < 0)
         TEST_ERROR;
-    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, size, buf) < 0)
+    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)size, buf) < 0)
         TEST_ERROR;
     for (i = 0; i < a_off; i++) {
         if (0 != buf[i])
             TEST_ERROR;
     }
-    if (memcmp(buf + a_off, a_list_s, a_list_size_s) != 0)
+    if (memcmp(buf + a_off, a_list_s, (size_t)(a_list_size_s)) != 0)
         TEST_ERROR;
     free(buf);
     buf = NULL;
@@ -2379,7 +2379,7 @@ test_several_revisions_with_logical_gaps(void)
         if (0 != buf[i])
             TEST_ERROR;
     }
-    if (memcmp(buf + size, a_list_s, ONION_TEST_PAGE_SIZE_5 - size) != 0)
+    if (memcmp(buf + size, a_list_s, (size_t)(ONION_TEST_PAGE_SIZE_5 - size)) != 0)
         TEST_ERROR;
     free(buf);
     buf = NULL;
@@ -2403,23 +2403,23 @@ test_several_revisions_with_logical_gaps(void)
     size = b_off + b_list_size_s;
     if (size != H5FDget_eof(file, H5FD_MEM_DRAW))
         TEST_ERROR;
-    if (NULL == (buf = malloc(size * sizeof(unsigned char))))
+    if (NULL == (buf = malloc((size_t)size * sizeof(unsigned char))))
         TEST_ERROR;
     if (H5FDset_eoa(file, H5FD_MEM_DRAW, size) < 0)
         TEST_ERROR;
-    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, size, buf) < 0)
+    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)size, buf) < 0)
         TEST_ERROR;
     for (i = 0; i < a_off; i++) {
         if (0 != buf[i])
             TEST_ERROR;
     }
-    if (memcmp(buf + a_off, a_list_s, a_list_size_s) != 0)
+    if (memcmp(buf + a_off, a_list_s, (size_t)(a_list_size_s)) != 0)
         TEST_ERROR;
-    for (i = a_off + a_list_size_s; i < b_off; i++) {
+    for (i = (size_t)(a_off + a_list_size_s); i < b_off; i++) {
         if (0 != buf[i])
             TEST_ERROR;
     }
-    if (memcmp(buf + b_off, b_list_s, b_list_size_s) != 0)
+    if (memcmp(buf + b_off, b_list_s, (size_t)(b_list_size_s)) != 0)
         TEST_ERROR;
     free(buf);
     buf = NULL;
@@ -2443,22 +2443,22 @@ test_several_revisions_with_logical_gaps(void)
     size = b_off + b_list_size_s;
     if (size != H5FDget_eof(file, H5FD_MEM_DRAW))
         TEST_ERROR;
-    buf = (unsigned char *)malloc(sizeof(unsigned char) * size);
+    buf = (unsigned char *)malloc(sizeof(unsigned char) * (size_t)size);
     if (NULL == buf)
         TEST_ERROR;
     if (H5FDset_eoa(file, H5FD_MEM_DRAW, size) < 0)
         TEST_ERROR;
-    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, size, buf) < 0)
+    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)size, buf) < 0)
         TEST_ERROR;
-    if (memcmp(buf, a_list_s, a_list_size_s) != 0)
+    if (memcmp(buf, a_list_s, (size_t)(a_list_size_s)) != 0)
         TEST_ERROR;
-    if (memcmp(buf + a_list_size_s, a_list_s + a_list_size_s - a_off, a_off) != 0)
+    if (memcmp(buf + a_list_size_s, a_list_s + a_list_size_s - a_off, (size_t)(a_off)) != 0)
         TEST_ERROR;
-    for (i = a_off + a_list_size_s; i < b_off; i++) {
+    for (i = (size_t)(a_off + a_list_size_s); i < b_off; i++) {
         if (0 != buf[i])
             TEST_ERROR;
     }
-    if (memcmp(buf + b_off, b_list_s, b_list_size_s) != 0)
+    if (memcmp(buf + b_off, b_list_s, (size_t)(b_list_size_s)) != 0)
         TEST_ERROR;
     free(buf);
     buf = NULL;
@@ -2605,14 +2605,14 @@ do_onion_open_and_writes(const char *filename, H5FD_onion_fapl_info_t *onion_inf
             if (H5FDget_eoa(file, H5FD_MEM_DRAW) < wi->offset + wi->size &&
                 H5FDset_eoa(file, H5FD_MEM_DRAW, wi->offset + wi->size) < 0)
                 TEST_ERROR;
-            if (H5FDwrite(file, H5FD_MEM_DRAW, H5P_DEFAULT, wi->offset, wi->size, wi->buf) < 0)
+            if (H5FDwrite(file, H5FD_MEM_DRAW, H5P_DEFAULT, wi->offset, (size_t)wi->size, wi->buf) < 0)
                 TEST_ERROR;
             /* Verify write as expected */
-            if (NULL == (buf_vfy = malloc(wi->size * sizeof(unsigned char))))
+            if (NULL == (buf_vfy = malloc((size_t)wi->size * sizeof(unsigned char))))
                 TEST_ERROR;
-            if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, wi->offset, wi->size, buf_vfy) < 0)
+            if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, wi->offset, (size_t)wi->size, buf_vfy) < 0)
                 TEST_ERROR;
-            if (memcmp(buf_vfy, wi->buf, wi->size) != 0) {
+            if (memcmp(buf_vfy, wi->buf, (size_t)(wi->size)) != 0) {
                 const unsigned char *_buf = wi->buf;
                 size_t               z    = 0;
                 puts("i  exp  act");
@@ -2732,7 +2732,7 @@ test_page_aligned_history_create(void)
         TEST_ERROR;
 
     /* Inspect logical file */
-    if (NULL == (buf = malloc(b_list_size_s * sizeof(unsigned char))))
+    if (NULL == (buf = malloc((size_t)b_list_size_s * sizeof(unsigned char))))
         TEST_ERROR;
     file = H5FDopen(paths->canon, H5F_ACC_RDONLY, fapl_id, HADDR_UNDEF);
     if (NULL == file)
@@ -2741,9 +2741,9 @@ test_page_aligned_history_create(void)
         TEST_ERROR;
     if (H5FDset_eoa(file, H5FD_MEM_DRAW, b_list_size_s) < 0)
         TEST_ERROR;
-    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, b_list_size_s, buf) < 0)
+    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, 0, (size_t)b_list_size_s, buf) < 0)
         TEST_ERROR;
-    if (memcmp(a_list_s, buf + a_off, a_list_size_s) != 0) {
+    if (memcmp(a_list_s, buf + a_off, (size_t)(a_list_size_s)) != 0) {
         size_t k;
         printf("aoff: %" PRIu64 "\n", a_off);
         puts("i exp act");
@@ -2753,7 +2753,7 @@ test_page_aligned_history_create(void)
         fflush(stdout);
         TEST_ERROR;
     }
-    if (memcmp(b_list_s, buf, a_off) != 0) {
+    if (memcmp(b_list_s, buf, (size_t)(a_off)) != 0) {
         size_t k;
         printf("aoff: %" PRIu64 "\n", a_off);
         puts("i exp act");
@@ -2787,15 +2787,15 @@ test_page_aligned_history_create(void)
     free(buf);
     buf = NULL;
 
-    if (NULL == (buf = malloc(hdr_out.history_size)))
+    if (NULL == (buf = malloc((size_t)hdr_out.history_size)))
         TEST_ERROR;
-    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, hdr_out.history_addr, hdr_out.history_size, buf) < 0)
+    if (H5FDread(file, H5FD_MEM_DRAW, H5P_DEFAULT, hdr_out.history_addr, (size_t)hdr_out.history_size, buf) < 0)
         TEST_ERROR;
     if (H5FD__onion_history_decode(buf, &history_out) != hdr_out.history_size)
         FAIL_STACK_ERROR;
     if (history_out.n_revisions != 2)
         TEST_ERROR;
-    history_out.record_locs = calloc(history_out.n_revisions, sizeof(H5FD_onion_record_loc_t));
+    history_out.record_locs = calloc((size_t)history_out.n_revisions, sizeof(H5FD_onion_record_loc_t));
     if (NULL == history_out.record_locs)
         TEST_ERROR;
     if (H5FD__onion_history_decode(buf, &history_out) != hdr_out.history_size)

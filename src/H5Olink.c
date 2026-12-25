@@ -505,7 +505,7 @@ H5O__link_size(const H5F_t *f, bool H5_ATTR_UNUSED disable_shared, const void *_
                 (lnk->corder_valid ? 8 : 0) +                  /* Creation order */
                 (lnk->cset != H5T_CSET_ASCII ? 1 : 0) +        /* Character set */
                 name_size +                                    /* Name length */
-                name_len;                                      /* Name */
+                (size_t)name_len;                                      /* Name */
 
     /* Add the appropriate length for each type of link */
     switch (lnk->type) {

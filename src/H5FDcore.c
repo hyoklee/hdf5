@@ -1507,7 +1507,7 @@ H5FD__core_truncate(H5FD_t *_file, hid_t H5_ATTR_UNUSED dxpl_id, bool closing)
     /* if we are closing and not using backing store, do nothing */
     if (!closing || file->backing_store) {
         if (closing) /* set eof to eoa */
-            new_eof = file->eoa;
+            new_eof = (size_t)file->eoa;
         else { /* set eof to smallest multiple of increment that exceeds eoa */
             /* Determine new size of memory buffer */
             H5_CHECKED_ASSIGN(new_eof, size_t, file->increment * (file->eoa / file->increment), hsize_t);

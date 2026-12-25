@@ -2337,7 +2337,7 @@ test_write_attribute(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < ATTRIBUTE_WRITE_TEST_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= ATTRIBUTE_WRITE_TEST_ATTR_DTYPE_SIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -2471,7 +2471,7 @@ test_write_attribute_invalid_params(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < ATTRIBUTE_WRITE_INVALID_PARAMS_TEST_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= ATTRIBUTE_WRITE_INVALID_PARAMS_TEST_ATTR_DTYPE_SIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -2657,7 +2657,7 @@ test_read_attribute(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < ATTRIBUTE_READ_TEST_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= ATTRIBUTE_READ_TEST_ATTR_DTYPE_SIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -2817,7 +2817,7 @@ test_read_attribute_invalid_params(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < ATTRIBUTE_READ_INVALID_PARAMS_TEST_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= ATTRIBUTE_READ_INVALID_PARAMS_TEST_ATTR_DTYPE_SIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -3033,7 +3033,7 @@ test_read_empty_attribute(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < ATTRIBUTE_READ_EMPTY_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= ATTRIBUTE_READ_EMPTY_DTYPE_SIZE;
 
     if (NULL == (read_buf = calloc(1, data_size)))

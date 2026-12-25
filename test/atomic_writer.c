@@ -185,21 +185,21 @@ main(int argc, char *argv[])
 
         /* Write the series of integers to the file */
         for (n = 0; n < num; n++) {
-            size_t seek_pos;
+            unsigned long long seek_pos;
 
             /* Set up data to be written */
             for (u = 0; u < num; u++)
                 buf[u] = n;
 
-            seek_pos = n * sizeof(unsigned int);
+            seek_pos = (unsigned long long)n * sizeof(unsigned int);
             if (sizeof(off_t) < 8) {
-                if (seek_pos > INT32_MAX) {
+                if (seek_pos > (unsigned long long)INT32_MAX) {
                     printf("WRITER: seek past range for lseek\n");
                     goto error;
                 }
             }
             else {
-                if (seek_pos > INT64_MAX) {
+                if (seek_pos > (unsigned long long)INT64_MAX) {
                     printf("WRITER: seek past range for lseek\n");
                     goto error;
                 }

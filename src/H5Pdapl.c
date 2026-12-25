@@ -966,7 +966,7 @@ H5P__decode_chunk_cache_nslots(const void **_pp, void *_value)
     else {
         /* Decode the value */
         UINT64DECODE_VAR(*pp, enc_value, enc_size);
-        H5_CHECKED_ASSIGN(*value, uint64_t, enc_value, size_t);
+        H5_CHECKED_ASSIGN(*value, size_t, enc_value, uint64_t);
     } /* end else */
 
     FUNC_LEAVE_NOAPI(SUCCEED)
@@ -1066,7 +1066,7 @@ H5P__decode_chunk_cache_nbytes(const void **_pp, void *_value)
     else {
         /* Decode the value */
         UINT64DECODE_VAR(*pp, enc_value, enc_size);
-        H5_CHECKED_ASSIGN(*value, uint64_t, enc_value, size_t);
+        H5_CHECKED_ASSIGN(*value, size_t, enc_value, uint64_t);
     } /* end else */
 
     FUNC_LEAVE_NOAPI(SUCCEED)

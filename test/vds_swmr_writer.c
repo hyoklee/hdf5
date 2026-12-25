@@ -64,7 +64,7 @@ main(int argc, char *argv[])
 
     /* Create a data buffer that represents a plane */
     n_elements = PLANES[file_number][1] * PLANES[file_number][2];
-    if (NULL == (buffer = (int *)malloc(n_elements * sizeof(int))))
+    if (NULL == (buffer = (int *)malloc((size_t)n_elements * sizeof(int))))
         TEST_ERROR;
 
     /* Create the memory dataspace */

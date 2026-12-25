@@ -6718,7 +6718,7 @@ test_misc39(void)
 
     rbuf = malloc(sizeof(char *));
     CHECK_PTR(rbuf, "varstr read buf allocation");
-    arr_rbuf = malloc(array_dims[0] * sizeof(char *));
+    arr_rbuf = malloc((size_t)array_dims[0] * sizeof(char *));
     CHECK_PTR(arr_rbuf, "array varstr read buf allocation");
     compound_rbuf = malloc(sizeof(struct_type));
     CHECK_PTR(compound_rbuf, "compound varstr read buf allocation");

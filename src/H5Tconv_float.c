@@ -1222,13 +1222,13 @@ H5T__conv_f_i_loop(const H5T_t *src_p, const H5T_t *dst_p, const H5T_conv_ctx_t 
          * 00010...10.  The last three bits were dropped.
          */
         shift_val = expo - (ssize_t)src_atomic.u.f.msize;
-        H5T__bit_shift(int_buf, shift_val, (size_t)0, int_buf_size * 8);
+        H5T__bit_shift(int_buf, (ssize_t)shift_val, (size_t)0, int_buf_size * 8);
 
         /* Calculate the new position of the MSB after shifting and
          * skip to the padding section if we shifted exactly to 0
          * (MSB position is -1)
          */
-        new_msb_pos = msb_pos_s + shift_val;
+        new_msb_pos = msb_pos_s + (ssize_t)shift_val;
         if (new_msb_pos == -1)
             goto padding;
 

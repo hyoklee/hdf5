@@ -917,6 +917,7 @@ h5tools_str_sprint(h5tools_str_t *str, const h5tool_format_t *info, hid_t contai
                         h5tools_str_append(str, OPT(info->fmt_short, "%hd"), tempshort);
                     }
                 } /* end if (sizeof(short) == nsize) */
+#if H5_SIZEOF_INT != H5_SIZEOF_LONG
                 else if (sizeof(long) == nsize) {
                     if (H5T_SGN_NONE == nsign) {
                         unsigned long tempulong;
@@ -926,7 +927,7 @@ h5tools_str_sprint(h5tools_str_t *str, const h5tool_format_t *info, hid_t contai
                             if (packed_data_offset >= 8 * sizeof(unsigned long))
                                 tempulong = 0;
                             else
-                                tempulong = (tempulong >> packed_data_offset) & packed_data_mask;
+                                tempulong = (unsigned long)((tempulong >> packed_data_offset) & packed_data_mask);
                         }
                         h5tools_str_append(str, OPT(info->fmt_ulong, "%lu"), tempulong);
                     }
@@ -944,6 +945,7 @@ h5tools_str_sprint(h5tools_str_t *str, const h5tool_format_t *info, hid_t contai
                         h5tools_str_append(str, OPT(info->fmt_long, "%ld"), templong);
                     }
                 } /* end if (sizeof(long) == nsize) */
+#endif
 #if H5_SIZEOF_LONG != H5_SIZEOF_LONG_LONG
                 else if (sizeof(long long) == nsize) {
                     if (H5T_SGN_NONE == nsign) {
@@ -966,7 +968,7 @@ h5tools_str_sprint(h5tools_str_t *str, const h5tool_format_t *info, hid_t contai
                             if (packed_data_offset >= 8 * sizeof(long long))
                                 templlong = 0;
                             else
-                                templlong = (templlong >> packed_data_offset) & packed_data_mask;
+                                templlong = (long long)((unsigned long long)(templlong >> packed_data_offset) & packed_data_mask);
                         }
                         h5tools_str_append(str, OPT(info->fmt_llong, fmt_llong), templlong);
                     }

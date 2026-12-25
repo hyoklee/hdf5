@@ -467,7 +467,7 @@ H5FD__onion_commit_new_revision_record(H5FD_onion_t *file)
         HGOTO_ERROR(H5E_VFL, H5E_CANTUPDATE, FAIL, "unable to update index to write");
 
     if (NULL == (buf = H5MM_malloc(H5FD_ONION_ENCODED_SIZE_REVISION_RECORD + (size_t)rec->comment_size +
-                                   (H5FD_ONION_ENCODED_SIZE_INDEX_ENTRY * rec->archival_index.n_entries))))
+                                   (size_t)(H5FD_ONION_ENCODED_SIZE_INDEX_ENTRY * rec->archival_index.n_entries))))
         HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "can't allocate buffer for encoded revision record");
 
     if (0 == (size = H5FD__onion_revision_record_encode(rec, buf, &checksum)))
@@ -507,9 +507,9 @@ H5FD__onion_commit_new_revision_record(H5FD_onion_t *file)
 
         assert(history->record_locs != NULL);
 
-        if (NULL == (new_list = H5MM_calloc((history->n_revisions + 1) * sizeof(H5FD_onion_record_loc_t))))
+        if (NULL == (new_list = H5MM_calloc((size_t)(history->n_revisions + 1) * sizeof(H5FD_onion_record_loc_t))))
             HGOTO_ERROR(H5E_VFL, H5E_CANTALLOC, FAIL, "unable to resize record pointer list");
-        H5MM_memcpy(new_list, history->record_locs, sizeof(H5FD_onion_record_loc_t) * history->n_revisions);
+        H5MM_memcpy(new_list, history->record_locs, sizeof(H5FD_onion_record_loc_t) * (size_t)history->n_revisions);
         H5MM_xfree(history->record_locs);
         history->record_locs                                   = new_list;
         new_list                                               = NULL;
@@ -1274,7 +1274,7 @@ H5FD__onion_open_rw(H5FD_onion_t *file, unsigned int flags, haddr_t maxaddr, boo
                   (flags | H5F_ACC_CREAT | H5F_ACC_TRUNC), file->fa.backing_fapl_id, maxaddr) < 0)
         HGOTO_ERROR(H5E_VFL, H5E_CANTOPENFILE, FAIL, "unable to create recovery file");
 
-    if (0 == (size = H5FD__onion_write_history(&file->history, file->recovery_file, 0, 0)))
+    if (0 == (size = (size_t)H5FD__onion_write_history(&file->history, file->recovery_file, 0, 0)))
         HGOTO_ERROR(H5E_VFL, H5E_WRITEERROR, FAIL, "can't write history to recovery file");
     if (size != file->header.history_size)
         HGOTO_ERROR(H5E_VFL, H5E_WRITEERROR, FAIL, "written history differed from expected size");
@@ -1373,7 +1373,7 @@ H5FD__onion_read(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, h
         if (n_pages - 1 == i)
             page_gap_tail = page_size - bytes_to_read - page_gap_head;
 
-        page_readsize = (size_t)page_size - page_gap_head - page_gap_tail;
+        page_readsize = (size_t)(page_size - page_gap_head - page_gap_tail);
 
         if (true == file->is_open_rw && file->fa.revision_num != 0 &&
             H5FD__onion_revision_index_find(file->rev_index, page_i, &entry_out)) {
@@ -1398,14 +1398,14 @@ H5FD__onion_read(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, h
             haddr_t read_size    = MIN(overlap_size, page_readsize);
 
             /* Get all original bytes in page range */
-            if ((read_size > 0) && H5FD_read(file->original_file, type, addr_start, read_size, buf_out) < 0) {
+            if ((read_size > 0) && H5FD_read(file->original_file, type, addr_start, (size_t)read_size, buf_out) < 0) {
                 HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "can't get original file data");
             }
 
             /* Fill with 0s any gaps after end of original bytes
              * and before end of page.
              */
-            for (size_t j = read_size; j < page_readsize; j++)
+            for (size_t j = (size_t)read_size; j < page_readsize; j++)
                 buf_out[j] = 0;
         }
 
@@ -1505,7 +1505,7 @@ H5FD__onion_write(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, 
         }
         if (n_pages - 1 == i)
             page_gap_tail = page_size - bytes_to_write - page_gap_head;
-        page_n_used = page_size - page_gap_head - page_gap_tail;
+        page_n_used = (size_t)(page_size - page_gap_head - page_gap_tail);
 
         /* Modify page in revision index, if present */
         if (H5FD__onion_revision_index_find(file->rev_index, page_i, &entry_out)) {
@@ -1543,20 +1543,20 @@ H5FD__onion_write(H5FD_t *_file, H5FD_mem_t type, hid_t H5_ATTR_UNUSED dxpl_id, 
 
                 /* Get all original bytes in page range */
                 if ((read_size > 0) &&
-                    H5FD_read(file->original_file, type, addr_start, read_size, page_buf) < 0) {
+                    H5FD_read(file->original_file, type, addr_start, (size_t)read_size, page_buf) < 0) {
                     HGOTO_ERROR(H5E_VFL, H5E_READERROR, FAIL, "can't get original file data");
                 }
 
                 /* Fill with 0s any gaps after end of original bytes
                  * or start of page and before start of new data.
                  */
-                for (size_t j = read_size; j < page_gap_head; j++)
+                for (size_t j = (size_t)read_size; j < page_gap_head; j++)
                     page_buf[j] = 0;
 
                 /* Fill with 0s any gaps after end of original bytes
                  * or end of new data and before end of page.
                  */
-                for (size_t j = MAX(read_size, page_size - page_gap_tail); j < page_size; j++)
+                for (size_t j = (size_t)MAX(read_size, page_size - page_gap_tail); j < page_size; j++)
                     page_buf[j] = 0;
             } /* end if page exists in neither index */
 
@@ -1735,7 +1735,7 @@ H5FD__onion_write_final_history(H5FD_onion_t *file)
     FUNC_ENTER_PACKAGE
 
     /* TODO: history EOF may not be correct (under what circumstances?) */
-    if (0 == (size = H5FD__onion_write_history(&(file->history), file->onion_file, file->onion_eof,
+    if (0 == (size = (size_t)H5FD__onion_write_history(&(file->history), file->onion_file, file->onion_eof,
                                                file->onion_eof)))
         HGOTO_ERROR(H5E_VFL, H5E_WRITEERROR, FAIL, "can't write final history");
 

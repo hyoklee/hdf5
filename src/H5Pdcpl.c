@@ -1256,7 +1256,12 @@ H5P__dcrt_fill_value_dec(const void **_pp, void *_value)
     fill->fill_time  = (H5D_fill_time_t) * (*pp)++;
 
     /* Decode fill size */
-    INT64DECODE(*pp, fill->size);
+    {
+        int64_t fill_size;
+
+        INT64DECODE(*pp, fill_size);
+        fill->size = (ssize_t)fill_size;
+    }
 
     /* Check if there's a fill value */
     if (fill->size > 0) {

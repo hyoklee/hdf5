@@ -249,11 +249,13 @@ H5FD__family_get_default_printf_filename(const char *old_filename)
             snprintf(tmp_buffer, new_filename_len, "%.*s%s%s", (int)beginningLength, old_filename, suffix,
                      file_extension);
         }
-        else
+        else {
             /* If the filename doesn't contain an extension at all, just insert
              * the printf format at the end of the filename.
              */
-            snprintf(tmp_buffer, new_filename_len, "%s%s", old_filename, suffix);
+            H5MM_memcpy(tmp_buffer, old_filename, old_filename_len);
+            H5MM_memcpy(tmp_buffer + old_filename_len, suffix, strlen(suffix) + 1);
+        }
     }
 
     ret_value = tmp_buffer;

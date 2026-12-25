@@ -407,10 +407,10 @@ test_mdset(size_t niter, unsigned flags, hid_t fapl_id)
                     size_t nhs      = (size_t)(arc4random() % MAX_HS + 1); /* Number of hyperslabs */
                     size_t max_hs_x = (MAX_HS_X <= dset_dims[k][0])
                                           ? MAX_HS_X
-                                          : dset_dims[k][0]; /* Determine maximum hyperslab size in X */
+                                          : (size_t)dset_dims[k][0]; /* Determine maximum hyperslab size in X */
                     size_t max_hs_y = (MAX_HS_Y <= dset_dims[k][1])
                                           ? MAX_HS_Y
-                                          : dset_dims[k][1]; /* Determine maximum hyperslab size in Y */
+                                          : (size_t)dset_dims[k][1]; /* Determine maximum hyperslab size in Y */
 
                     for (l = 0; l < nhs; l++) {
                         /* Generate hyperslab */
@@ -433,13 +433,13 @@ test_mdset(size_t niter, unsigned flags, hid_t fapl_id)
 
                         /* Update expected buffers */
                         if (do_read) {
-                            for (m = start[0]; m < (start[0] + count[0]); m++)
-                                for (n = start[1]; n < (start[1] + count[1]); n++)
+                            for (m = (size_t)start[0]; m < (start[0] + count[0]); m++)
+                                for (n = (size_t)start[1]; n < (start[1] + count[1]); n++)
                                     erbufi[k][m][n] = efbufi[k][m][n];
                         } /* end if */
                         else
-                            for (m = start[0]; m < (start[0] + count[0]); m++)
-                                for (n = start[1]; n < (start[1] + count[1]); n++)
+                            for (m = (size_t)start[0]; m < (start[0] + count[0]); m++)
+                                for (n = (size_t)start[1]; n < (start[1] + count[1]); n++)
                                     efbufi[k][m][n] = wbufi[k][m][n];
                     } /* end for */
                 }     /* end if */

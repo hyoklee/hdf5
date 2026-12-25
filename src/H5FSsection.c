@@ -532,10 +532,10 @@ H5FS__sect_serialize_size(H5FS_t *fspace)
         sect_buf_size += fspace->sinfo->serial_size_count * fspace->sinfo->sect_len_size;
 
         /* Offsets of each section in address space */
-        sect_buf_size += fspace->serial_sect_count * fspace->sinfo->sect_off_size;
+        sect_buf_size += (size_t)fspace->serial_sect_count * fspace->sinfo->sect_off_size;
 
         /* Class of each section */
-        sect_buf_size += fspace->serial_sect_count * 1 /* byte */;
+        sect_buf_size += (size_t)fspace->serial_sect_count * 1 /* byte */;
 
         /* Extra space required to serialize each section */
         sect_buf_size += fspace->sinfo->serial_size;

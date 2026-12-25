@@ -1877,7 +1877,7 @@ H5HF__cache_dblock_image_len(const void *_thing, size_t *image_len)
          * data.
          */
         if (dblock->file_size != 0)
-            size = dblock->file_size;
+            size = (size_t)dblock->file_size;
         else {
             const H5HF_indirect_t *par_iblock = dblock->parent; /* Parent iblock */
 

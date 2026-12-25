@@ -585,7 +585,7 @@ test_get_chunk_info_highest_v18(hid_t fapl)
         for (jj = START_CHK_Y; jj < END_CHK_Y; jj++) {
             offset[0] = ii * CHUNK_NX;
             offset[1] = jj * CHUNK_NY;
-            ret       = H5Dwrite_chunk(dset, H5P_DEFAULT, flt_msk, offset, chunk_size, (void *)inbuf);
+            ret       = H5Dwrite_chunk(dset, H5P_DEFAULT, flt_msk, offset, (size_t)chunk_size, (void *)inbuf);
             if (ret < 0)
                 TEST_ERROR;
         }
@@ -2353,9 +2353,9 @@ test_chunk_address_with_userblock(hid_t fapl_id)
     }
 
     /* Allocate arrays to hold the chunk addresses */
-    if (NULL == (addresses = (haddr_t *)calloc(num_chunks, sizeof(haddr_t))))
+    if (NULL == (addresses = (haddr_t *)calloc((size_t)num_chunks, sizeof(haddr_t))))
         TEST_ERROR;
-    if (NULL == (addresses_ub = (haddr_t *)calloc(num_chunks, sizeof(haddr_t))))
+    if (NULL == (addresses_ub = (haddr_t *)calloc((size_t)num_chunks, sizeof(haddr_t))))
         TEST_ERROR;
 
     od.addresses = addresses;

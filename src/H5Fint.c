@@ -2237,7 +2237,7 @@ H5F_open(bool try, H5F_t **_file, const char *name, unsigned flags, hid_t fcpl_i
          */
         if (page_buf_size > 0 && shared->fs_strategy == H5F_FSPACE_STRATEGY_PAGE &&
             shared->fs_page_size > page_buf_size)
-            page_buf_size = shared->fs_page_size;
+            page_buf_size = (size_t)shared->fs_page_size;
 
         /* Create the page buffer *after* reading the superblock */
         if (page_buf_size)

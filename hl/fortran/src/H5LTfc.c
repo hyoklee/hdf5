@@ -265,9 +265,11 @@ h5ltset_attribute_c(hid_t_f *loc_id, size_t_f *namelen, _fcd dsetname, size_t_f 
         if ((size_t)*sizeof_val == sizeof(int))
             ret = H5LT_set_attribute_numerical(c_loc_id, c_name, c_attrname, c_size, H5T_NATIVE_INT,
                                                (const int *)buf);
+#if H5_SIZEOF_INT != H5_SIZEOF_LONG
         else if ((size_t)*sizeof_val == sizeof(long))
             ret = H5LT_set_attribute_numerical(c_loc_id, c_name, c_attrname, c_size, H5T_NATIVE_LONG,
                                                (const long *)buf);
+#endif
 #if H5_SIZEOF_LONG != H5_SIZEOF_LONG_LONG
         else if ((size_t)*sizeof_val == sizeof(long long))
             ret = H5LT_set_attribute_numerical(c_loc_id, c_name, c_attrname, c_size, H5T_NATIVE_LLONG,
@@ -354,8 +356,10 @@ h5ltget_attribute_c(hid_t_f *loc_id, size_t_f *namelen, _fcd dsetname, size_t_f 
     if (strncmp(dtype, "I", 1) == 0) {
         if ((size_t)*sizeof_val == sizeof(int))
             ret = H5LTget_attribute(c_loc_id, c_name, c_attrname, H5T_NATIVE_INT, buf);
+#if H5_SIZEOF_INT != H5_SIZEOF_LONG
         else if ((size_t)*sizeof_val == sizeof(long))
             ret = H5LTget_attribute(c_loc_id, c_name, c_attrname, H5T_NATIVE_LONG, buf);
+#endif
 #if H5_SIZEOF_LONG != H5_SIZEOF_LONG_LONG
         else if ((size_t)*sizeof_val == sizeof(long long))
             ret = H5LTget_attribute(c_loc_id, c_name, c_attrname, H5T_NATIVE_LLONG, buf);

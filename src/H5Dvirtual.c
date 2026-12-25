@@ -3443,7 +3443,7 @@ H5D__virtual_read(H5D_io_info_t H5_ATTR_NDEBUG_UNUSED *io_info, H5D_dset_io_info
     assert((storage->view == H5D_VDS_FIRST_MISSING) || (storage->view == H5D_VDS_LAST_AVAILABLE));
 
     /* Initialize nelmts */
-    nelmts = H5S_GET_SELECT_NPOINTS(dset_info->file_space);
+    nelmts = (size_t)H5S_GET_SELECT_NPOINTS(dset_info->file_space);
 
     memset(min, 0, sizeof(min));
     memset(max, 0, sizeof(max));
@@ -3693,7 +3693,7 @@ H5D__virtual_write(H5D_io_info_t H5_ATTR_NDEBUG_UNUSED *io_info, H5D_dset_io_inf
     assert((storage->view == H5D_VDS_FIRST_MISSING) || (storage->view == H5D_VDS_LAST_AVAILABLE));
 
     /* Initialize nelmts */
-    nelmts = H5S_GET_SELECT_NPOINTS(dset_info->file_space);
+    nelmts = (size_t)H5S_GET_SELECT_NPOINTS(dset_info->file_space);
 
     memset(min, 0, sizeof(min));
     memset(max, 0, sizeof(max));

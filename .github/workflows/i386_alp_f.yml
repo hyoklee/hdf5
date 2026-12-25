@@ -24,15 +24,19 @@ jobs:
             libgit2-dev
             cmake
             gfortran
+            libaec-dev
+            zlib-dev
       - name: run script
         run: |
           mkdir build
           cd build
           cmake -DSITE:STRING=alp.ubu-26.04 \
-            -DBUILDNAME:STRING="hk/i386/f" \
+            -DBUILDNAME:STRING="hk/i386/f/sz/zl" \
             -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
             -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
             -DHDF5_BUILD_FORTRAN=ON \
+            -DHDF5_ENABLE_SZIP_SUPPORT=ON \
+            -DHDF5_ENABLE_ZLIB_SUPPORT=ON \
              ..
           ctest -D Experimental -C Release
         shell: alpine.sh --root {0}

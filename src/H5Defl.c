@@ -161,7 +161,7 @@ H5D__efl_construct(H5F_t *f, H5D_t *dset)
      * the sieve buffer size from the FAPL is used
      */
     dset->shared->cache.sieve.sieve_buf_size =
-        MIN(dset->shared->layout.storage.u.contig.size, H5F_SIEVE_BUF_SIZE(f));
+        (size_t)MIN(dset->shared->layout.storage.u.contig.size, H5F_SIEVE_BUF_SIZE(f));
 
 done:
     FUNC_LEAVE_NOAPI(ret_value)

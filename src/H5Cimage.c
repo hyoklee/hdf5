@@ -281,7 +281,7 @@ H5C__construct_cache_image_buffer(H5F_t *f, H5C_t *cache_ptr)
     assert(cache_ptr->image_data_len <= cache_ptr->image_len);
 
     /* Allocate the buffer in which to construct the cache image block */
-    if (NULL == (cache_ptr->image_buffer = H5MM_malloc(cache_ptr->image_len + 1)))
+    if (NULL == (cache_ptr->image_buffer = H5MM_malloc((size_t)(cache_ptr->image_len + 1))))
         HGOTO_ERROR(H5E_CACHE, H5E_CANTALLOC, FAIL, "memory allocation failed for cache image buffer");
 
     /* Construct the cache image block header image */
@@ -571,7 +571,7 @@ H5C__read_cache_image(H5F_t *f, H5C_t *cache_ptr)
             /* NOTE: if this block read is being performed on rank 0 only, throwing
              * an error here will cause other ranks to hang in the following MPI_Bcast.
              */
-            if (H5F_block_read(f, H5FD_MEM_SUPER, cache_ptr->image_addr, cache_ptr->image_len,
+            if (H5F_block_read(f, H5FD_MEM_SUPER, cache_ptr->image_addr, (size_t)cache_ptr->image_len,
                                cache_ptr->image_buffer) < 0)
                 HGOTO_ERROR(H5E_CACHE, H5E_READERROR, FAIL, "Can't read metadata cache image block");
 
@@ -641,7 +641,7 @@ H5C__load_cache_image(H5F_t *f)
         assert(cache_ptr->image_buffer == NULL);
 
         /* Allocate space for the image */
-        if (NULL == (cache_ptr->image_buffer = H5MM_malloc(cache_ptr->image_len + 1)))
+        if (NULL == (cache_ptr->image_buffer = H5MM_malloc((size_t)(cache_ptr->image_len + 1))))
             HGOTO_ERROR(H5E_CACHE, H5E_CANTALLOC, FAIL, "memory allocation failed for cache image buffer");
 
         /* Load the image from file */
@@ -2468,7 +2468,7 @@ H5C__reconstruct_cache_contents(H5F_t *f, H5C_t *cache_ptr)
 
     /* Decode metadata cache image header */
     p = (uint8_t *)cache_ptr->image_buffer;
-    if (H5C__decode_cache_image_header(f, cache_ptr, &p, cache_ptr->image_len + 1) < 0)
+    if (H5C__decode_cache_image_header(f, cache_ptr, &p, (size_t)(cache_ptr->image_len + 1)) < 0)
         HGOTO_ERROR(H5E_CACHE, H5E_CANTDECODE, FAIL, "cache image header decode failed");
     assert((size_t)(p - (uint8_t *)cache_ptr->image_buffer) < cache_ptr->image_len);
 
@@ -2990,7 +2990,7 @@ H5C__write_cache_image(H5F_t *f, const H5C_t *cache_ptr)
 #endif /* H5_HAVE_PARALLEL */
 
             /* Write the buffer (if serial access, or rank 0 for parallel access) */
-            if (H5F_block_write(f, H5FD_MEM_SUPER, cache_ptr->image_addr, cache_ptr->image_len,
+            if (H5F_block_write(f, H5FD_MEM_SUPER, cache_ptr->image_addr, (size_t)cache_ptr->image_len,
                                 cache_ptr->image_buffer) < 0)
                 HGOTO_ERROR(H5E_CACHE, H5E_CANTFLUSH, FAIL, "can't write metadata cache image block to file");
 #ifdef H5_HAVE_PARALLEL

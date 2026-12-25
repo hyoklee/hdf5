@@ -972,7 +972,7 @@ test_skip_compress_write2(hid_t file)
     }
 
     /* Try reading with buffer but insufficient buf_size */
-    buf_size         = read_buf_size - 1;
+    buf_size         = (size_t)(read_buf_size - 1);
     read_filter_mask = 0;
     if (H5Dread_chunk2(dataset, H5P_DEFAULT, offset, &read_filter_mask, read_direct_buf, &buf_size) < 0)
         goto error;
@@ -2398,7 +2398,7 @@ test_read_unallocated_chunk(hid_t file)
     offset[0] = 0;
     offset[1] = 0;
 
-    if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, chunk_nbytes, direct_buf) < 0)
+    if (H5Dwrite_chunk(dataset, dxpl, filter_mask, offset, (size_t)chunk_nbytes, direct_buf) < 0)
         TEST_ERROR;
 
     /* Attempt to read each chunk in the dataset. Chunks are not allocated,

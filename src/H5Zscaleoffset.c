@@ -846,8 +846,10 @@ H5Z__scaleoffset_get_type(unsigned dtype_class, unsigned dtype_size, unsigned dt
                 type = t_ushort;
             else if (dtype_size == sizeof(unsigned int))
                 type = t_uint;
+#if H5_SIZEOF_INT != H5_SIZEOF_LONG
             else if (dtype_size == sizeof(unsigned long))
                 type = t_ulong;
+#endif
 #if H5_SIZEOF_LONG != H5_SIZEOF_LONG_LONG
             else if (dtype_size == sizeof(unsigned long long))
                 type = t_ulong_long;
@@ -863,8 +865,10 @@ H5Z__scaleoffset_get_type(unsigned dtype_class, unsigned dtype_size, unsigned dt
                 type = t_short;
             else if (dtype_size == sizeof(int))
                 type = t_int;
+#if H5_SIZEOF_INT != H5_SIZEOF_LONG
             else if (dtype_size == sizeof(long))
                 type = t_long;
+#endif
 #if H5_SIZEOF_LONG != H5_SIZEOF_LONG_LONG
             else if (dtype_size == sizeof(long long))
                 type = t_long_long;
@@ -1282,6 +1286,8 @@ H5Z__filter_scaleoffset(unsigned flags, size_t cd_nelmts, const unsigned cd_valu
 
         /* calculate size of output buffer after decompression */
         size_out = d_nelmts * (size_t)p.size;
+        if (0 == size_out)
+            HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, 0, "invalid size for decompressed buffer");
 
         /* check before allocating so a malformed chunk cannot force a large
            allocation first. */

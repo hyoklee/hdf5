@@ -853,7 +853,7 @@ H5PB_read(H5F_shared_t *f_sh, H5FD_mem_t type, haddr_t addr, size_t size, void *
 
                 /* Account for reads that would overflow a page */
                 if (offset + access_size > page_buf->page_size)
-                    access_size = page_buf->page_size - offset;
+                    access_size = (size_t)(page_buf->page_size - offset);
 
                 /* copy the requested data from the page into the input buffer */
                 H5MM_memcpy((uint8_t *)buf + buf_offset, (uint8_t *)page_entry->page_buf_ptr + offset,
@@ -928,7 +928,7 @@ H5PB_read(H5F_shared_t *f_sh, H5FD_mem_t type, haddr_t addr, size_t size, void *
 
                 /* Account for reads that would overflow a page */
                 if (offset + access_size > page_buf->page_size)
-                    access_size = page_buf->page_size - offset;
+                    access_size = (size_t)(page_buf->page_size - offset);
 
                 H5MM_memcpy((uint8_t *)buf + buf_offset, (uint8_t *)new_page_buf + offset, access_size);
 

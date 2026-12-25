@@ -248,7 +248,7 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                                 f               = 0;
                             }
                             else if (p == -1) {
-                                filt->cd_nelmts = strtoull(stype, NULL, 0);
+                                filt->cd_nelmts = (size_t)strtoull(stype, NULL, 0);
                                 p               = 0;
                             }
                             else {
@@ -306,7 +306,7 @@ done_filter_params:;
                     else if (f == -1)
                         filt->filt_flag = (unsigned)strtoul(stype, NULL, 0);
                     else if (p == -1)
-                        filt->cd_nelmts = strtoull(stype, NULL, 0);
+                        filt->cd_nelmts = (size_t)strtoull(stype, NULL, 0);
                     else if (filt->cd_nelmts > 0)
                         filt->cd_values[j++] = (unsigned)strtoul(stype, NULL, 0);
                 }

@@ -1490,7 +1490,7 @@ H5S__point_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
             HGOTO_ERROR(H5E_DATASPACE, H5E_UNSUPPORTED, FAIL, "unknown point info size");
     }
 
-    coordinate_buffer_requirement = num_elem * rank * enc_type_size;
+    coordinate_buffer_requirement = (size_t)(num_elem * rank * enc_type_size);
 
     /* Check for overflow during multiplication */
     if (num_elem != (coordinate_buffer_requirement / (rank * enc_type_size)))
@@ -1502,7 +1502,7 @@ H5S__point_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
                     "buffer overflow while decoding selection coordinates");
 
     /* Allocate space for the coordinates */
-    if (NULL == (coord = (hsize_t *)H5MM_malloc(num_elem * rank * sizeof(hsize_t))))
+    if (NULL == (coord = (hsize_t *)H5MM_malloc((size_t)(num_elem * rank * sizeof(hsize_t)))))
         HGOTO_ERROR(H5E_DATASPACE, H5E_CANTALLOC, FAIL, "can't allocate coordinate information");
 
     /* Retrieve the coordinates from the buffer */
@@ -1523,7 +1523,7 @@ H5S__point_deserialize(H5S_t **space, const uint8_t **p, const size_t p_size, bo
             } /* end switch */
 
     /* Select points */
-    if (H5S_select_elements(tmp_space, H5S_SELECT_SET, num_elem, (const hsize_t *)coord) < 0)
+    if (H5S_select_elements(tmp_space, H5S_SELECT_SET, (size_t)num_elem, (const hsize_t *)coord) < 0)
         HGOTO_ERROR(H5E_DATASPACE, H5E_CANTDELETE, FAIL, "can't change selection");
 
     /* Update decoding pointer */

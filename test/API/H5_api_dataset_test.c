@@ -4445,7 +4445,7 @@ test_read_dataset_small_all(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_SMALL_READ_TEST_ALL_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SMALL_READ_TEST_ALL_DSET_DTYPESIZE;
 
     if (NULL == (read_buf = malloc(data_size)))
@@ -4569,7 +4569,7 @@ test_read_dataset_small_hyperslab(void H5_ATTR_UNUSED *params)
         TEST_ERROR;
 
     for (i = 0, data_size = 1; i < DATASET_SMALL_READ_TEST_HYPERSLAB_DSET_SPACE_RANK - 1; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SMALL_READ_TEST_HYPERSLAB_DSET_DTYPESIZE;
 
     if (NULL == (read_buf = malloc(data_size)))
@@ -4807,7 +4807,7 @@ test_read_multi_dataset_small_all(void H5_ATTR_UNUSED *params)
         TEST_ERROR;
 
     for (i = 0, data_size = 1; i < DATASET_SMALL_READ_TEST_ALL_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SMALL_READ_TEST_ALL_DSET_DTYPESIZE;
 
     for (i = 0; i < DATASET_MULTI_COUNT; i++) {
@@ -4952,7 +4952,7 @@ test_read_multi_dataset_small_hyperslab(void H5_ATTR_UNUSED *params)
         TEST_ERROR;
 
     for (i = 0, data_size = 1; i < DATASET_SMALL_READ_TEST_HYPERSLAB_DSET_SPACE_RANK - 1; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SMALL_READ_TEST_HYPERSLAB_DSET_DTYPESIZE;
 
     for (i = 0; i < DATASET_MULTI_COUNT; i++) {
@@ -5739,7 +5739,7 @@ test_read_dataset_invalid_params(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_READ_INVALID_PARAMS_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_READ_INVALID_PARAMS_TEST_DSET_DTYPESIZE;
 
     if (NULL == (read_buf = malloc(data_size)))
@@ -5994,7 +5994,7 @@ test_write_dataset_small_all(void H5_ATTR_UNUSED *params)
         goto error;
     }
 
-    if (NULL == (data = malloc((hsize_t)space_npoints * DATASET_SMALL_WRITE_TEST_ALL_DSET_DTYPESIZE)))
+    if (NULL == (data = malloc((size_t)space_npoints * DATASET_SMALL_WRITE_TEST_ALL_DSET_DTYPESIZE)))
         TEST_ERROR;
 
     for (i = 0; i < (hsize_t)space_npoints; i++)
@@ -6106,7 +6106,7 @@ test_write_dataset_small_hyperslab(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_SMALL_WRITE_TEST_HYPERSLAB_DSET_SPACE_RANK - 1; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SMALL_WRITE_TEST_HYPERSLAB_DSET_DTYPESIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -6374,7 +6374,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_DATA_VERIFY_WRITE_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -6439,7 +6439,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
             }
 
             if (NULL ==
-                (data = malloc((hsize_t)space_npoints * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
+                (data = malloc((size_t)space_npoints * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
                 PART_ERROR(H5Dwrite_all_read);
@@ -6472,7 +6472,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
         {
             TESTING_2("H5Dwrite using hyperslab selection then H5Dread");
 
-            data_size = dims[1] * 2 * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
+            data_size = (size_t)dims[1] * 2 * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
             if (NULL == (write_buf = malloc(data_size))) {
                 H5_FAILED();
@@ -6484,7 +6484,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
                 ((int *)write_buf)[i] = 56;
 
             for (i = 0, data_size = 1; i < DATASET_DATA_VERIFY_WRITE_TEST_DSET_SPACE_RANK; i++)
-                data_size *= dims[i];
+                data_size *= (size_t)dims[i];
             data_size *= DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
             if (NULL == (data = malloc(data_size))) {
@@ -6582,7 +6582,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
             }
 
             if (NULL ==
-                (read_buf = malloc((hsize_t)space_npoints * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
+                (read_buf = malloc((size_t)space_npoints * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
                 PART_ERROR(H5Dwrite_hyperslab_read);
@@ -6637,7 +6637,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
                 ((int *)write_buf)[i] = 13;
 
             for (i = 0, data_size = 1; i < DATASET_DATA_VERIFY_WRITE_TEST_DSET_SPACE_RANK; i++)
-                data_size *= dims[i];
+                data_size *= (size_t)dims[i];
             data_size *= DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
             if (NULL == (data = malloc(data_size))) {
@@ -6742,7 +6742,7 @@ test_write_dataset_data_verification(void H5_ATTR_UNUSED *params)
             }
 
             if (NULL ==
-                (read_buf = malloc((hsize_t)space_npoints * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
+                (read_buf = malloc((size_t)space_npoints * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
                 PART_ERROR(H5Dwrite_point_sel_read);
@@ -6929,7 +6929,7 @@ test_write_multi_dataset_small_all(void H5_ATTR_UNUSED *params)
         fspace_id_arr[i] = H5S_ALL;
 
         if (NULL ==
-            (wbuf_temp[i] = malloc((hsize_t)space_npoints * DATASET_SMALL_WRITE_TEST_ALL_DSET_DTYPESIZE)))
+            (wbuf_temp[i] = malloc((size_t)space_npoints * DATASET_SMALL_WRITE_TEST_ALL_DSET_DTYPESIZE)))
             TEST_ERROR;
 
         for (size_t j = 0; j < (size_t)space_npoints; j++)
@@ -7048,7 +7048,7 @@ test_write_multi_dataset_small_hyperslab(void H5_ATTR_UNUSED *params)
         TEST_ERROR;
 
     for (i = 0, data_size = 1; i < DATASET_SMALL_WRITE_TEST_HYPERSLAB_DSET_SPACE_RANK - 1; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SMALL_WRITE_TEST_HYPERSLAB_DSET_DTYPESIZE;
 
     for (i = 0; i < DATASET_MULTI_COUNT; i++) {
@@ -7381,7 +7381,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
         TEST_ERROR;
 
     for (i = 0, data_size = 1; i < DATASET_DATA_VERIFY_WRITE_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
     for (i = 0; i < DATASET_MULTI_COUNT; i++) {
@@ -7466,7 +7466,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
                     PART_ERROR(H5Dwrite_multi_all_read);
                 }
 
-                if (NULL == (data[i] = malloc((hsize_t)space_npoints[i] *
+                if (NULL == (data[i] = malloc((size_t)space_npoints[i] *
                                               DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
                     H5_FAILED();
                     printf("    couldn't allocate buffer for dataset read\n");
@@ -7511,7 +7511,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
             TESTING_2("H5Dwrite_multi using hyperslab selection then H5Dread_multi");
 
             for (i = 0; i < DATASET_MULTI_COUNT; i++) {
-                data_size = dims[1] * 2 * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
+                data_size = (size_t)dims[1] * 2 * DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
                 if (NULL == (wbuf_temp[i] = malloc(data_size))) {
                     H5_FAILED();
@@ -7525,7 +7525,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
 
                 data_size = 1;
                 for (size_t j = 0; j < DATASET_DATA_VERIFY_WRITE_TEST_DSET_SPACE_RANK; j++)
-                    data_size *= dims[j];
+                    data_size *= (size_t)dims[j];
                 data_size *= DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
                 if (NULL == (data[i] = malloc(data_size))) {
@@ -7550,7 +7550,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
                     size_t k;
 
                     for (k = 0; k < dims[1]; k++) {
-                        size_t index             = (j * dims[1] * dims[2]) + (k * dims[2]);
+                        size_t index             = (size_t)((j * dims[1] * dims[2]) + (k * dims[2]));
                         ((int **)data)[i][index] = (int)56;
                     }
                 }
@@ -7634,7 +7634,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
                     PART_ERROR(H5Dwrite_multi_hyperslab_read);
                 }
 
-                if (NULL == (read_buf[i] = malloc((hsize_t)space_npoints[i] *
+                if (NULL == (read_buf[i] = malloc((size_t)space_npoints[i] *
                                                   DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
                     H5_FAILED();
                     printf("    couldn't allocate buffer for dataset read\n");
@@ -7710,7 +7710,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
                 data_size = 1;
 
                 for (size_t j = 0; j < DATASET_DATA_VERIFY_WRITE_TEST_DSET_SPACE_RANK; j++)
-                    data_size *= dims[j];
+                    data_size *= (size_t)dims[j];
                 data_size *= DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE;
 
                 if (NULL == (data[i] = malloc(data_size))) {
@@ -7807,7 +7807,7 @@ test_write_multi_dataset_data_verification(void H5_ATTR_UNUSED *params)
                     PART_ERROR(H5Dwrite_multi_point_sel_read);
                 }
 
-                if (NULL == (read_buf[i] = malloc((hsize_t)space_npoints[i] *
+                if (NULL == (read_buf[i] = malloc((size_t)space_npoints[i] *
                                                   DATASET_DATA_VERIFY_WRITE_TEST_DSET_DTYPESIZE))) {
                     H5_FAILED();
                     printf("    couldn't allocate buffer for dataset read\n");
@@ -7976,7 +7976,7 @@ test_write_dataset_invalid_params(void H5_ATTR_UNUSED *params)
         goto error;
     }
 
-    if (NULL == (data = malloc((hsize_t)space_npoints * DATASET_WRITE_INVALID_PARAMS_TEST_DSET_DTYPESIZE)))
+    if (NULL == (data = malloc((size_t)space_npoints * DATASET_WRITE_INVALID_PARAMS_TEST_DSET_DTYPESIZE)))
         TEST_ERROR;
 
     for (i = 0; i < (hsize_t)space_npoints; i++)
@@ -8477,7 +8477,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_DATA_BUILTIN_CONVERSION_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -8543,7 +8543,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
                 PART_ERROR(H5Dwrite_all_read);
             }
 
-            if (NULL == (data = malloc((hsize_t)space_npoints *
+            if (NULL == (data = malloc((size_t)space_npoints *
                                        DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
@@ -8578,7 +8578,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
         {
             TESTING_2("H5Dwrite using hyperslab selection then H5Dread");
 
-            data_size = dims[1] * 2 * DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE;
+            data_size = (size_t)dims[1] * 2 * DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE;
 
             if (NULL == (write_buf = malloc(data_size))) {
                 H5_FAILED();
@@ -8590,7 +8590,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
                 ((int *)write_buf)[i] = 56;
 
             for (i = 0, data_size = 1; i < DATASET_DATA_BUILTIN_CONVERSION_TEST_DSET_SPACE_RANK; i++)
-                data_size *= dims[i];
+                data_size *= (size_t)dims[i];
             data_size *= DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE;
 
             if (NULL == (data = malloc(data_size))) {
@@ -8690,7 +8690,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
                 PART_ERROR(H5Dwrite_hyperslab_read);
             }
 
-            if (NULL == (read_buf = malloc((hsize_t)space_npoints *
+            if (NULL == (read_buf = malloc((size_t)space_npoints *
                                            DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
@@ -8747,7 +8747,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
                 ((int *)write_buf)[i] = 13;
 
             for (i = 0, data_size = 1; i < DATASET_DATA_BUILTIN_CONVERSION_TEST_DSET_SPACE_RANK; i++)
-                data_size *= dims[i];
+                data_size *= (size_t)dims[i];
             data_size *= DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE;
 
             if (NULL == (data = malloc(data_size))) {
@@ -8854,7 +8854,7 @@ test_dataset_builtin_type_conversion(void H5_ATTR_UNUSED *params)
                 PART_ERROR(H5Dwrite_point_sel_read);
             }
 
-            if (NULL == (read_buf = malloc((hsize_t)space_npoints *
+            if (NULL == (read_buf = malloc((size_t)space_npoints *
                                            DATASET_DATA_BUILTIN_CONVERSION_TEST_MEM_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
@@ -9001,7 +9001,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_DATA_REAL_CONVERSION_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE;
 
     if (NULL == (data = malloc(data_size)))
@@ -9067,7 +9067,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
             }
 
             if (NULL ==
-                (data = malloc((hsize_t)space_npoints * DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE))) {
+                (data = malloc((size_t)space_npoints * DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
                 PART_ERROR(H5Dwrite_all_read);
@@ -9115,7 +9115,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
         {
             TESTING_2("write then read int from real dataset with hyperslab selection");
 
-            data_size = dims[1] * 2 * DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE;
+            data_size = (size_t)dims[1] * 2 * DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE;
 
             if (NULL == (write_buf = malloc(data_size))) {
                 H5_FAILED();
@@ -9127,7 +9127,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
                 ((int *)write_buf)[i] = 56;
 
             for (i = 0, data_size = 1; i < DATASET_DATA_REAL_CONVERSION_TEST_DSET_SPACE_RANK; i++)
-                data_size *= dims[i];
+                data_size *= (size_t)dims[i];
             data_size *= DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE;
 
             if (NULL == (data = calloc(1, data_size))) {
@@ -9221,7 +9221,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
                 PART_ERROR(H5Dwrite_hyperslab_read);
             }
 
-            if (NULL == (read_buf = malloc((hsize_t)space_npoints *
+            if (NULL == (read_buf = malloc((size_t)space_npoints *
                                            DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
@@ -9292,7 +9292,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
                 ((int *)write_buf)[i] = 13;
 
             for (i = 0, data_size = 1; i < DATASET_DATA_REAL_CONVERSION_TEST_DSET_SPACE_RANK; i++)
-                data_size *= dims[i];
+                data_size *= (size_t)dims[i];
             data_size *= DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE;
 
             if (NULL == (data = malloc(data_size))) {
@@ -9397,7 +9397,7 @@ test_dataset_real_to_int_conversion(void H5_ATTR_UNUSED *params)
                 PART_ERROR(H5Dwrite_point_sel_read);
             }
 
-            if (NULL == (read_buf = malloc((hsize_t)space_npoints *
+            if (NULL == (read_buf = malloc((size_t)space_npoints *
                                            DATASET_DATA_REAL_CONVERSION_TEST_INT_DTYPESIZE))) {
                 H5_FAILED();
                 printf("    couldn't allocate buffer for dataset read\n");
@@ -11994,7 +11994,7 @@ test_write_single_chunk_dataset(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, data_size = 1; i < DATASET_SINGLE_CHUNK_WRITE_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_SINGLE_CHUNK_WRITE_TEST_DSET_DTYPESIZE;
 
     if (NULL == (write_buf = malloc(data_size)))
@@ -12051,7 +12051,7 @@ test_write_single_chunk_dataset(void H5_ATTR_UNUSED *params)
     }
 
     if (NULL ==
-        (read_buf = malloc((hsize_t)space_npoints * DATASET_SINGLE_CHUNK_WRITE_TEST_DSET_DTYPESIZE))) {
+        (read_buf = malloc((size_t)space_npoints * DATASET_SINGLE_CHUNK_WRITE_TEST_DSET_DTYPESIZE))) {
         H5_FAILED();
         printf("    couldn't allocate buffer for dataset read\n");
         goto error;
@@ -12402,11 +12402,11 @@ test_write_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, chunk_size = 1; i < DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        chunk_size *= chunk_dims[i];
+        chunk_size *= (size_t)chunk_dims[i];
     chunk_size *= DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     for (i = 0, data_size = 1; i < DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     if (NULL == (write_buf = malloc(data_size)))
@@ -12439,14 +12439,14 @@ test_write_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
          */
         for (j = 0, base = i; j < DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; j++)
             if (chunk_dims[j] > 1 && base >= chunk_dims[j])
-                base %= chunk_dims[j];
+                base %= (size_t)chunk_dims[j];
 
         /*
          * Calculate the adjustment in each dimension.
          */
         for (j = 0, tot_adjust = 0; j < DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; j++) {
             if (j == (DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK - 1))
-                tot_adjust += (i % dims[j]) / chunk_dims[j];
+                tot_adjust += (size_t)((i % dims[j]) / chunk_dims[j]);
             else {
                 size_t k;
                 size_t n_faster_elemts;
@@ -12456,10 +12456,10 @@ test_write_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
                  */
                 for (k = j + 1, n_faster_elemts = 1;
                      k < DATASET_MULTI_CHUNK_WRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; k++)
-                    n_faster_elemts *= dims[k];
+                    n_faster_elemts *= (size_t)dims[k];
 
-                tot_adjust += (((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
-                              (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]);
+                tot_adjust += (size_t)((((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
+                              (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]));
             }
         }
 
@@ -12728,11 +12728,11 @@ test_write_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, chunk_size = 1; i < DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        chunk_size *= chunk_dims[i];
+        chunk_size *= (size_t)chunk_dims[i];
     chunk_size *= DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     for (i = 0, data_size = 1; i < DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     if (NULL == (write_buf = malloc(data_size)))
@@ -12765,14 +12765,14 @@ test_write_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
          */
         for (j = 0, base = i; j < DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; j++)
             if (chunk_dims[j] > 1 && base >= chunk_dims[j])
-                base %= chunk_dims[j];
+                base %= (size_t)chunk_dims[j];
 
         /*
          * Calculate the adjustment in each dimension.
          */
         for (j = 0, tot_adjust = 0; j < DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; j++) {
             if (j == (DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK - 1))
-                tot_adjust += (i % dims[j]) / chunk_dims[j];
+                tot_adjust += (size_t)((i % dims[j]) / chunk_dims[j]);
             else {
                 size_t k;
                 size_t n_faster_elemts;
@@ -12782,10 +12782,10 @@ test_write_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
                  */
                 for (k = j + 1, n_faster_elemts = 1;
                      k < DATASET_MULTI_CHUNK_WRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; k++)
-                    n_faster_elemts *= dims[k];
+                    n_faster_elemts *= (size_t)dims[k];
 
-                tot_adjust += (((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
-                              (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]);
+                tot_adjust += (size_t)((((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
+                              (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]));
             }
         }
 
@@ -13066,11 +13066,11 @@ test_overwrite_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, chunk_size = 1; i < DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        chunk_size *= chunk_dims[i];
+        chunk_size *= (size_t)chunk_dims[i];
     chunk_size *= DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     for (i = 0, data_size = 1; i < DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     if (NULL == (write_buf = malloc(data_size)))
@@ -13125,7 +13125,7 @@ test_overwrite_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
              */
             for (j = 0, base = i; j < DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; j++)
                 if (chunk_dims[j] > 1 && base >= chunk_dims[j])
-                    base %= chunk_dims[j];
+                    base %= (size_t)chunk_dims[j];
 
             /*
              * Calculate the adjustment in each dimension.
@@ -13133,7 +13133,7 @@ test_overwrite_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
             for (j = 0, tot_adjust = 0;
                  j < DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; j++) {
                 if (j == (DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK - 1))
-                    tot_adjust += (i % dims[j]) / chunk_dims[j];
+                    tot_adjust += (size_t)((i % dims[j]) / chunk_dims[j]);
                 else {
                     size_t k;
                     size_t n_faster_elemts;
@@ -13143,11 +13143,11 @@ test_overwrite_multi_chunk_dataset_same_shape_read(void H5_ATTR_UNUSED *params)
                      */
                     for (k = j + 1, n_faster_elemts = 1;
                          k < DATASET_MULTI_CHUNK_OVERWRITE_SAME_SPACE_READ_TEST_DSET_SPACE_RANK; k++)
-                        n_faster_elemts *= dims[k];
+                        n_faster_elemts *= (size_t)dims[k];
 
                     tot_adjust +=
-                        (((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
-                        (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]);
+                        (size_t)((((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
+                        (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]));
                 }
             }
 
@@ -13401,11 +13401,11 @@ test_overwrite_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
     }
 
     for (i = 0, chunk_size = 1; i < DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        chunk_size *= chunk_dims[i];
+        chunk_size *= (size_t)chunk_dims[i];
     chunk_size *= DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     for (i = 0, data_size = 1; i < DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; i++)
-        data_size *= dims[i];
+        data_size *= (size_t)dims[i];
     data_size *= DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_DTYPESIZE;
 
     if (NULL == (write_buf = malloc(data_size)))
@@ -13469,7 +13469,7 @@ test_overwrite_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
              */
             for (j = 0, base = i; j < DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; j++)
                 if (chunk_dims[j] > 1 && base >= chunk_dims[j])
-                    base %= chunk_dims[j];
+                    base %= (size_t)chunk_dims[j];
 
             /*
              * Calculate the adjustment in each dimension.
@@ -13477,7 +13477,7 @@ test_overwrite_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
             for (j = 0, tot_adjust = 0;
                  j < DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; j++) {
                 if (j == (DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK - 1))
-                    tot_adjust += (i % dims[j]) / chunk_dims[j];
+                    tot_adjust += (size_t)((i % dims[j]) / chunk_dims[j]);
                 else {
                     size_t k;
                     size_t n_faster_elemts;
@@ -13487,11 +13487,11 @@ test_overwrite_multi_chunk_dataset_diff_shape_read(void H5_ATTR_UNUSED *params)
                      */
                     for (k = j + 1, n_faster_elemts = 1;
                          k < DATASET_MULTI_CHUNK_OVERWRITE_DIFF_SPACE_READ_TEST_DSET_SPACE_RANK; k++)
-                        n_faster_elemts *= dims[k];
+                        n_faster_elemts *= (size_t)dims[k];
 
                     tot_adjust +=
-                        (((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
-                        (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]);
+                        (size_t)((((i / n_faster_elemts) / chunk_dims[j]) * (dims[j + 1] / chunk_dims[j + 1])) +
+                        (((i / n_faster_elemts) % chunk_dims[j]) * chunk_dims[j + 1]));
                 }
             }
 
@@ -13962,7 +13962,7 @@ test_read_partial_chunk_hyperslab_selection(void H5_ATTR_UNUSED *params)
         hsize_t start[DATASET_PARTIAL_CHUNK_READ_HYPER_SEL_TEST_DSET_SPACE_RANK];
         hsize_t count[DATASET_PARTIAL_CHUNK_READ_HYPER_SEL_TEST_DSET_SPACE_RANK];
         bool    on_partial_edge_chunk = false;
-        size_t  n_chunks_per_dim      = (dims[1] / chunk_dims[1]) + (((dims[1] % chunk_dims[1]) > 0) ? 1 : 0);
+        size_t  n_chunks_per_dim      = (size_t)((dims[1] / chunk_dims[1]) + (((dims[1] % chunk_dims[1]) > 0) ? 1 : 0));
 
         on_partial_edge_chunk =
             (i > 0) && (((i + 1) % n_chunks_per_dim == 0) || (i / n_chunks_per_dim == n_chunks_per_dim - 1));

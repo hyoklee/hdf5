@@ -524,7 +524,7 @@ H5D__scatgath_read(const H5D_io_info_t *io_info, const H5D_dset_io_info_t *dset_
                     (size_t)MIN(dset_info->type_info.request_nelmts, (dset_info->nelmts - smine_start));
             else {
                 assert(smine_start == 0);
-                smine_nelmts = dset_info->nelmts;
+                smine_nelmts = (size_t)dset_info->nelmts;
             }
 
             /* Calculate buffer position in user buffer */
@@ -710,7 +710,7 @@ H5D__scatgath_write(const H5D_io_info_t *io_info, const H5D_dset_io_info_t *dset
                     (size_t)MIN(dset_info->type_info.request_nelmts, (dset_info->nelmts - smine_start));
             else {
                 assert(smine_start == 0);
-                smine_nelmts = dset_info->nelmts;
+                smine_nelmts = (size_t)dset_info->nelmts;
             }
 
             /* Calculate buffer position in user buffer */
@@ -878,7 +878,7 @@ H5D__scatgath_read_select(H5D_io_info_t *io_info)
                 /* Set buffer to point into type conversion buffer */
                 tmp_bufs[i] = io_info->tconv_buf + tconv_bytes_used;
                 tconv_bytes_used +=
-                    io_info->sel_pieces[i]->piece_points *
+                    (size_t)io_info->sel_pieces[i]->piece_points *
                     MAX(dset_info->type_info.src_type_size, dset_info->type_info.dst_type_size);
                 assert(tconv_bytes_used <= io_info->tconv_buf_size);
             }
@@ -893,7 +893,7 @@ H5D__scatgath_read_select(H5D_io_info_t *io_info)
                     /* Calculate background buffer position */
                     tmp_bkg_buf = io_info->bkg_buf + bkg_bytes_used;
                     bkg_bytes_used +=
-                        io_info->sel_pieces[i]->piece_points * dset_info->type_info.dst_type_size;
+                        (size_t)io_info->sel_pieces[i]->piece_points * dset_info->type_info.dst_type_size;
                     assert(bkg_bytes_used <= io_info->bkg_buf_size);
 
                     /* Gather data from read buffer to background buffer if necessary */
@@ -967,7 +967,7 @@ H5D__scatgath_read_select(H5D_io_info_t *io_info)
                     /* Calculate background buffer position */
                     tmp_bkg_buf = io_info->bkg_buf + bkg_bytes_used;
                     bkg_bytes_used +=
-                        io_info->sel_pieces[i]->piece_points * dset_info->type_info.dst_type_size;
+                        (size_t)io_info->sel_pieces[i]->piece_points * dset_info->type_info.dst_type_size;
                     assert(bkg_bytes_used <= io_info->bkg_buf_size);
                 }
 
@@ -1133,7 +1133,7 @@ H5D__scatgath_write_select(H5D_io_info_t *io_info)
                 /* Set buffer to point into type conversion buffer */
                 tmp_write_buf = io_info->tconv_buf + tconv_bytes_used;
                 tconv_bytes_used +=
-                    io_info->sel_pieces[i]->piece_points *
+                    (size_t)io_info->sel_pieces[i]->piece_points *
                     MAX(dset_info->type_info.src_type_size, dset_info->type_info.dst_type_size);
                 assert(tconv_bytes_used <= io_info->tconv_buf_size);
 
@@ -1167,7 +1167,7 @@ H5D__scatgath_write_select(H5D_io_info_t *io_info)
                     /* Calculate background buffer position */
                     tmp_bkg_buf = io_info->bkg_buf + bkg_bytes_used;
                     bkg_bytes_used +=
-                        io_info->sel_pieces[i]->piece_points * dset_info->type_info.dst_type_size;
+                        (size_t)io_info->sel_pieces[i]->piece_points * dset_info->type_info.dst_type_size;
                     assert(bkg_bytes_used <= io_info->bkg_buf_size);
                 }
 

@@ -4105,8 +4105,10 @@ H5T__create(H5T_class_t type, size_t size)
                 subtype = H5T_NATIVE_SHORT_g;
             else if (sizeof(int) == size)
                 subtype = H5T_NATIVE_INT_g;
+#if H5_SIZEOF_INT != H5_SIZEOF_LONG
             else if (sizeof(long) == size)
                 subtype = H5T_NATIVE_LONG_g;
+#endif
 #if H5_SIZEOF_LONG != H5_SIZEOF_LONG_LONG
             else if (sizeof(long long) == size)
                 subtype = H5T_NATIVE_LLONG_g;

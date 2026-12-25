@@ -9563,7 +9563,7 @@ test_complex_array_compat_conv(void)
     }
 
 #ifdef H5_HAVE_COMPLEX_NUMBERS
-    if (NULL == (wdata = malloc(dset_dims[0] * sizeof(H5_float_complex))))
+    if (NULL == (wdata = malloc((size_t)dset_dims[0] * sizeof(H5_float_complex))))
         TEST_ERROR;
     for (size_t i = 0; i < dset_dims[0]; i++) {
         float real                     = (float)(rand() / (double)RAND_MAX);
@@ -9579,7 +9579,7 @@ test_complex_array_compat_conv(void)
     }
 #endif
 
-    if (NULL == (rdata = calloc(1, dset_dims[0] * array_dims[0] * sizeof(float))))
+    if (NULL == (rdata = calloc(1, (size_t)(dset_dims[0] * array_dims[0]) * sizeof(float))))
         TEST_ERROR;
 
     if (H5Dwrite(dset_id, complex_type_id, H5S_BLOCK, H5S_ALL, H5P_DEFAULT, wdata) < 0) {
@@ -9649,7 +9649,7 @@ test_complex_array_compat_conv(void)
         goto error;
     }
 
-    if (NULL == (wdata = malloc(dset_dims[0] * array_dims[0] * sizeof(float))))
+    if (NULL == (wdata = malloc((size_t)(dset_dims[0] * array_dims[0]) * sizeof(float))))
         TEST_ERROR;
     for (size_t i = 0; i < dset_dims[0]; i++) {
         ((float *)wdata)[i * 2]       = (float)(rand() / (double)RAND_MAX);
@@ -9657,7 +9657,7 @@ test_complex_array_compat_conv(void)
     }
 
 #ifdef H5_HAVE_COMPLEX_NUMBERS
-    if (NULL == (rdata = calloc(1, dset_dims[0] * sizeof(H5_float_complex))))
+    if (NULL == (rdata = calloc(1, (size_t)dset_dims[0] * sizeof(H5_float_complex))))
         TEST_ERROR;
 #else
     if (NULL == (rdata = calloc(1, dset_dims[0] * array_dims[0] * sizeof(float))))
@@ -10020,7 +10020,7 @@ test_complex_compound_compat_conv(void)
     }
 
 #ifdef H5_HAVE_COMPLEX_NUMBERS
-    if (NULL == (wdata = malloc(dset_dims[0] * sizeof(H5_float_complex))))
+    if (NULL == (wdata = malloc((size_t)dset_dims[0] * sizeof(H5_float_complex))))
         TEST_ERROR;
     for (size_t i = 0; i < dset_dims[0]; i++) {
         float real                     = (float)(rand() / (double)RAND_MAX);
@@ -10036,7 +10036,7 @@ test_complex_compound_compat_conv(void)
     }
 #endif
 
-    if (NULL == (rdata = calloc(1, dset_dims[0] * sizeof(cc_compat))))
+    if (NULL == (rdata = calloc(1, (size_t)dset_dims[0] * sizeof(cc_compat))))
         TEST_ERROR;
 
     if (H5Dwrite(dset_id, complex_type_id, H5S_BLOCK, H5S_ALL, H5P_DEFAULT, wdata) < 0) {
@@ -10106,7 +10106,7 @@ test_complex_compound_compat_conv(void)
         goto error;
     }
 
-    if (NULL == (wdata = malloc(dset_dims[0] * sizeof(cc_compat))))
+    if (NULL == (wdata = malloc((size_t)dset_dims[0] * sizeof(cc_compat))))
         TEST_ERROR;
     for (size_t i = 0; i < dset_dims[0]; i++) {
         ((cc_compat *)wdata)[i].real = (float)(rand() / (double)RAND_MAX);
@@ -10114,7 +10114,7 @@ test_complex_compound_compat_conv(void)
     }
 
 #ifdef H5_HAVE_COMPLEX_NUMBERS
-    if (NULL == (rdata = calloc(1, dset_dims[0] * sizeof(H5_float_complex))))
+    if (NULL == (rdata = calloc(1, (size_t)dset_dims[0] * sizeof(H5_float_complex))))
         TEST_ERROR;
 #else
     if (NULL == (rdata = calloc(1, dset_dims[0] * float_dims[0] * sizeof(float))))

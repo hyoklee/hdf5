@@ -1603,7 +1603,7 @@ test_table(hid_t fid, int do_write)
 
         for (i = 0; i < BOUNDARY_NFIELDS; i++) {
             boundary_field_types[i]   = H5T_NATIVE_INT;
-            boundary_field_offsets[i] = i * sizeof(int);
+            boundary_field_offsets[i] = (size_t)i * sizeof(int);
         }
 
         if (H5TBmake_table("Boundary Test", fid_boundary, "boundary_table", BOUNDARY_NFIELDS,

@@ -481,7 +481,7 @@ H5D__contig_construct(H5F_t *f, H5D_t *dset)
     /* Adjust the sieve buffer size to the smaller one between the dataset size and the buffer size
      * from the file access property. (SLU - 2012/3/30) */
     if (tmp_size < tmp_sieve_buf_size)
-        dset->shared->cache.sieve.sieve_buf_size = tmp_size;
+        dset->shared->cache.sieve.sieve_buf_size = (size_t)tmp_size;
     else
         dset->shared->cache.sieve.sieve_buf_size = tmp_sieve_buf_size;
 
@@ -557,7 +557,7 @@ H5D__contig_init(H5F_t *f, H5D_t *dset, hid_t H5_ATTR_UNUSED dapl_id, bool H5_AT
     /* Adjust the sieve buffer size to the smaller one between the dataset size and the buffer size
      * from the file access property.  (SLU - 2012/3/30) */
     if (dset->shared->layout.storage.u.contig.size < tmp_sieve_buf_size)
-        dset->shared->cache.sieve.sieve_buf_size = dset->shared->layout.storage.u.contig.size;
+        dset->shared->cache.sieve.sieve_buf_size = (size_t)dset->shared->layout.storage.u.contig.size;
     else
         dset->shared->cache.sieve.sieve_buf_size = tmp_sieve_buf_size;
 

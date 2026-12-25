@@ -283,7 +283,12 @@ H5O__fill_new_decode(H5F_t H5_ATTR_UNUSED *f, H5O_t H5_ATTR_UNUSED *open_oh,
             /* Fill value size */
             if (H5_IS_BUFFER_OVERFLOW(p, 4, p_end))
                 HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of input buffer while decoding");
-            UINT32DECODE(p, fill->size);
+            {
+                uint32_t fill_size;
+
+                UINT32DECODE(p, fill_size);
+                fill->size = (ssize_t)fill_size;
+            }
 
             /* Fill value */
             H5_CHECK_OVERFLOW(fill->size, ssize_t, size_t);
@@ -350,7 +355,12 @@ H5O__fill_old_decode(H5F_t *f, H5O_t *open_oh, unsigned H5_ATTR_UNUSED mesg_flag
     /* Fill value size */
     if (H5_IS_BUFFER_OVERFLOW(p, 4, p_end))
         HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of input buffer while decoding");
-    UINT32DECODE(p, fill->size);
+    {
+        uint32_t fill_size;
+
+        UINT32DECODE(p, fill_size);
+        fill->size = (ssize_t)fill_size;
+    }
 
     /* Only decode the fill value itself if there is one */
     if (fill->size > 0) {

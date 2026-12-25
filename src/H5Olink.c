@@ -193,7 +193,7 @@ H5O__link_decode(H5F_t *f, H5O_t H5_ATTR_UNUSED *open_oh, unsigned H5_ATTR_UNUSE
         case 3: /* 8 byte size */
             if (H5_bcursor_decode_u64(msg_byte_cursor, &tmp_u64) < 0)
                 HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
-            len = tmp_u64;
+            len = (size_t)tmp_u64;
             break;
 
         default:

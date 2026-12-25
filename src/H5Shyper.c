@@ -4473,7 +4473,7 @@ H5S__hyper_deserialize(H5S_t **space, H5_bcursor_t *byte_cursor)
             case H5S_SELECT_INFO_ENC_SIZE_8:
                 if (H5_bcursor_decode_u64(byte_cursor, &tmp_u64) < 0)
                     HGOTO_ERROR(H5E_DATASPACE, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
-                num_elem = tmp_u64;
+                num_elem = (size_t)tmp_u64;
                 break;
 
             default:

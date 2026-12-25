@@ -155,7 +155,7 @@ H5O__efl_decode(H5F_t *f, H5O_t H5_ATTR_UNUSED *open_oh, unsigned H5_ATTR_UNUSED
         /* Name */
         if (H5_bcursor_decode_file_hsize(msg_byte_cursor, f, &offset) < 0)
             HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
-        mesg->slot[u].name_offset = offset;
+        mesg->slot[u].name_offset = (size_t)offset;
 
         if ((s = (const char *)H5HL_offset_into(heap, mesg->slot[u].name_offset)) == NULL)
             HGOTO_ERROR(H5E_OHDR, H5E_CANTGET, NULL, "unable to get external file name");

@@ -143,7 +143,7 @@ H5HG__hdr_deserialize(H5HG_heap_t *heap, H5_bcursor_t *hdr_byte_cursor, const H5
         HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
     else if (H5_BCURSOR_BADARGS == bc_ret)
         HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, FAIL, "invalid size of file sizes");
-    heap->size = tmp_hsize;
+    heap->size = (size_t)tmp_hsize;
     if (heap->size < H5HG_MINSIZE)
         HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, FAIL, "global heap size is too small");
 
@@ -347,7 +347,7 @@ H5HG__cache_heap_deserialize(const void *_image, size_t len, void *_udata, bool 
             /* Object length */
             if (H5_bcursor_decode_file_hsize(&byte_cursor, f, &tmp_hsize) < 0)
                 HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
-            heap->obj[idx].size = tmp_hsize;
+            heap->obj[idx].size = (size_t)tmp_hsize;
 
             /* Object
              *

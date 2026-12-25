@@ -1045,7 +1045,7 @@ H5FS__cache_sinfo_deserialize(const void *_image, size_t len, void *_udata, bool
             /* The number of sections of this node's size */
             if (H5_bcursor_decode_var_u64(&byte_cursor, sect_cnt_size, &tmp_u64) < 0)
                 HGOTO_ERROR(H5E_FSPACE, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
-            node_count = tmp_u64;
+            node_count = (size_t)tmp_u64;
 
             if (0 == node_count)
                 HGOTO_ERROR(H5E_FSPACE, H5E_BADVALUE, NULL, "invalid free space section node count");

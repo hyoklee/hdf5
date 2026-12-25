@@ -262,7 +262,7 @@ H5HL__fl_deserialize(H5HL_t *heap)
         fl->next   = NULL;
 
         /* Decode offset of next free block */
-        if (H5_bcursor_seek(&byte_cursor, free_block) < 0)
+        if (H5_bcursor_seek(&byte_cursor, (size_t)free_block) < 0)
             HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
         bc_ret = H5_bcursor_decode_len(&byte_cursor, heap->sizeof_size, &tmp_size);
         if (H5_BCURSOR_OVERFLOW == bc_ret)

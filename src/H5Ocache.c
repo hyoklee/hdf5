@@ -1108,7 +1108,7 @@ H5O__prefix_deserialize(const uint8_t *_image, size_t len, H5O_cache_ud_t *udata
             case 3: /* 8 byte size */
                 if (H5_bcursor_decode_u64(&byte_cursor, &tmp_u64) < 0)
                     HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
-                udata->chunk0_size = tmp_u64;
+                udata->chunk0_size = (size_t)tmp_u64;
                 break;
 
             default:

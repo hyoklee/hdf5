@@ -275,7 +275,7 @@ H5HF__dtable_decode(H5F_t *f, H5_bcursor_t *dtable_byte_cursor, H5HF_dtable_t *d
         HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
     else if (H5_BCURSOR_BADARGS == bc_ret)
         HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, FAIL, "invalid size of file sizes");
-    dtable->cparam.start_block_size = tmp_hsize;
+    dtable->cparam.start_block_size = (size_t)tmp_hsize;
     if (!POWER_OF_TWO(dtable->cparam.start_block_size))
         HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, FAIL, "decoded table starting block size isn't a power of two");
 
@@ -285,7 +285,7 @@ H5HF__dtable_decode(H5F_t *f, H5_bcursor_t *dtable_byte_cursor, H5HF_dtable_t *d
         HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
     else if (H5_BCURSOR_BADARGS == bc_ret)
         HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, FAIL, "invalid size of file sizes");
-    dtable->cparam.max_direct_size = tmp_hsize;
+    dtable->cparam.max_direct_size = (size_t)tmp_hsize;
     if (!POWER_OF_TWO(dtable->cparam.max_direct_size))
         HGOTO_ERROR(H5E_HEAP, H5E_BADVALUE, FAIL,
                     "decoded table maximum direct block size isn't a power of two");
@@ -606,7 +606,7 @@ H5HF__cache_hdr_deserialize(const void *_image, size_t len, void *_udata, bool H
         /* Decode the size of a filtered root direct block */
         if (H5_bcursor_decode_file_hsize(&byte_cursor, udata->f, &tmp_hsize) < 0)
             HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
-        hdr->pline_root_direct_size = tmp_hsize;
+        hdr->pline_root_direct_size = (size_t)tmp_hsize;
 
         /* Decode the filter mask for a filtered root direct block */
         if (H5_bcursor_decode_u32(&byte_cursor, &tmp_u32) < 0)
@@ -1138,7 +1138,7 @@ H5HF__cache_iblock_deserialize(const void *_image, size_t len, void *_udata, boo
                 /* Size of filtered direct block */
                 if (H5_bcursor_decode_file_hsize(&byte_cursor, udata->f, &tmp_hsize) < 0)
                     HGOTO_ERROR(H5E_HEAP, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
-                iblock->filt_ents[u].size = tmp_hsize;
+                iblock->filt_ents[u].size = (size_t)tmp_hsize;
 
                 /* Sanity check */
                 /* (either both the address & size are defined or both are

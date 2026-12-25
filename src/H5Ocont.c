@@ -108,7 +108,7 @@ H5O__cont_decode(H5F_t *f, H5O_t H5_ATTR_UNUSED *open_oh, unsigned H5_ATTR_UNUSE
         HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
     else if (H5_BCURSOR_BADARGS == bc_ret)
         HGOTO_ERROR(H5E_OHDR, H5E_BADVALUE, NULL, "invalid size of file sizes");
-    cont->size = tmp_hsize;
+    cont->size = (size_t)tmp_hsize;
     if (cont->size == 0)
         HGOTO_ERROR(H5E_OHDR, H5E_BADVALUE, NULL, "invalid continuation chunk size (0)");
     if (!H5_addr_defined(cont->addr))

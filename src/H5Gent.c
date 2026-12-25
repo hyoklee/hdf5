@@ -130,7 +130,7 @@ H5G_ent_decode(const H5F_t *f, H5_bcursor_t *ent_byte_cursor, H5G_entry_t *ent)
         HGOTO_ERROR(H5E_SYM, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");
     else if (H5_BCURSOR_BADARGS == bc_ret)
         HGOTO_ERROR(H5E_SYM, H5E_BADVALUE, FAIL, "invalid size of file sizes");
-    ent->name_off = tmp_hsize;
+    ent->name_off = (size_t)tmp_hsize;
 
     if (H5_bcursor_decode_file_addr(ent_byte_cursor, f, &(ent->header)) < 0)
         HGOTO_ERROR(H5E_SYM, H5E_OVERFLOW, FAIL, "ran off end of buffer while decoding");

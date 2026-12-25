@@ -705,7 +705,7 @@ H5FA__cache_dblock_deserialize(const void *_image, size_t len, void *_udata, boo
     /* Only decode elements if the data block is not paged */
     if (!dblock->npages) {
         H5_bcursor_t tmp_bcursor   = {0};
-        size_t       tot_elem_size = (udata->hdr->cparam.nelmts * udata->hdr->cparam.raw_elmt_size);
+        size_t       tot_elem_size = (size_t)(udata->hdr->cparam.nelmts * udata->hdr->cparam.raw_elmt_size);
 
         /* Use temporary byte cursor bounded to total element size */
         if (H5_bcursor_split(&byte_cursor, tot_elem_size, &tmp_bcursor) < 0)

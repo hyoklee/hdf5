@@ -1281,13 +1281,11 @@ H5Z__filter_scaleoffset(unsigned flags, size_t cd_nelmts, const unsigned cd_valu
             HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, 0, "chunk does not cover the scale-offset parameter header");
 
         /* guard against overflow when computing the output buffer size */
-        if (p.size != 0 && d_nelmts > SIZE_MAX / p.size)
+        if (0 == p.size || 0 == d_nelmts || d_nelmts > SIZE_MAX / p.size)
             HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, 0, "invalid number of data elements");
 
         /* calculate size of output buffer after decompression */
         size_out = d_nelmts * (size_t)p.size;
-        if (0 == size_out)
-            HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, 0, "invalid size for decompressed buffer");
 
         /* check before allocating so a malformed chunk cannot force a large
            allocation first. */

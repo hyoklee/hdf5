@@ -32,18 +32,21 @@ jobs:
           architecture: ${{ matrix.os.architecture }}
           version: '${{ matrix.os.version }}'
           shell: bash
-          run: |
-            sudo pkg install -y git
-            sudo pkg install -y cmake
-            mkdir build
-            cd build
-            cmake \
-            -DBUILDNAME:STRING=r \
-            -D CTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-            -D SITE:STRING=fbsd ..
-            # ctest -D Experimental -C Release
-            ctest -T Build
-            ctest -T Test
+
+      - name: Build and test
+        shell: cpa.sh {0}
+        run: |
+          sudo pkg install -y git
+          sudo pkg install -y cmake
+          mkdir build
+          cd build
+          cmake \
+          -DBUILDNAME:STRING=r \
+          -D CTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+          -D SITE:STRING=fbsd ..
+          # ctest -D Experimental -C Release
+          ctest -T Build
+          ctest -T Test
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

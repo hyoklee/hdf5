@@ -35,28 +35,34 @@ jobs:
           architecture: ${{ matrix.os.architecture }}
           version: '${{ matrix.os.version }}'
           shell: bash
-          run: |
-            sudo pkg install -y git
-            sudo pkg install -y cmake
-            sudo pkg install -y jpeg-turbo
-            sudo pkg install -y openjdk21
-            sudo pkg install -y gcc13
-            pkg info -l openjdk21
-            export JAVA_HOME=/usr/local/openjdk21
-            export FC=gfortran13
-            sudo mount -t fdescfs fdesc /dev/fd
-            sudo mount -t procfs proc /proc
-            mkdir build
-            cd build
-            cmake \
-            -DBUILDNAME:STRING=f.j \
-            -DHDF5_BUILD_FORTRAN:BOOL=ON \
-            -DHDF5_BUILD_JAVA:BOOL=ON \
-            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-            -DSITE:STRING=fbsd.arm64 ..
-            # ctest -D Experimental
-            ctest -T Build
-            ctest -T Test
+
+      - name: Build and test
+        shell: cpa.sh {0}
+        env:
+          FOO: A
+          BAR: B
+        run: |
+          sudo pkg install -y git
+          sudo pkg install -y cmake
+          sudo pkg install -y jpeg-turbo
+          sudo pkg install -y openjdk21
+          sudo pkg install -y gcc13
+          pkg info -l openjdk21
+          export JAVA_HOME=/usr/local/openjdk21
+          export FC=gfortran13
+          sudo mount -t fdescfs fdesc /dev/fd
+          sudo mount -t procfs proc /proc
+          mkdir build
+          cd build
+          cmake \
+          -DBUILDNAME:STRING=f.j \
+          -DHDF5_BUILD_FORTRAN:BOOL=ON \
+          -DHDF5_BUILD_JAVA:BOOL=ON \
+          -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+          -DSITE:STRING=fbsd.arm64 ..
+          # ctest -D Experimental
+          ctest -T Build
+          ctest -T Test
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

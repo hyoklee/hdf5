@@ -35,29 +35,35 @@ jobs:
           architecture: ${{ matrix.os.architecture }}
           version: '${{ matrix.os.version }}'
           shell: bash
-          run: |
-            sudo pkgin -y install cmake
-            sudo pkgin -y install gcc7
-            sudo pkgin -y install git
-            sudo pkgin -y install mozilla-rootcerts
-            sudo pkgin -y install mozilla-rootcerts-openssl
-            sudo pkgin -y install openjdk21
-            export LD_LIBRARY_PATH=/usr/pkg/lib
-            export FC=/usr/pkg/gcc7/bin/gfortran
-            export JAVA_HOME=/usr/pkg/java/openjdk21
-            export JAVA_INCLUDE_PATH2=/usr/pkg/java/openjdk21/include/netbsd
-            mkdir build
-            cd build
-            cmake \
-            -DBUILDNAME:STRING=f.j \
-            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-            -DHDF5_BUILD_FORTRAN:BOOL=ON \
-            -DHDF5_BUILD_JAVA:BOOL=ON \
-            -DJAVA_INCLUDE_PATH2="/usr/pkg/java/openjdk21/include/netbsd" \
-            -DSITE:STRING=nbsd ..
-            # ctest -D Experimental
-            ctest -T Build
-            ctest -T Test
+
+      - name: Build and test
+        shell: cpa.sh {0}
+        env:
+          FOO: A
+          BAR: B
+        run: |
+          sudo pkgin -y install cmake
+          sudo pkgin -y install gcc7
+          sudo pkgin -y install git
+          sudo pkgin -y install mozilla-rootcerts
+          sudo pkgin -y install mozilla-rootcerts-openssl
+          sudo pkgin -y install openjdk21
+          export LD_LIBRARY_PATH=/usr/pkg/lib
+          export FC=/usr/pkg/gcc7/bin/gfortran
+          export JAVA_HOME=/usr/pkg/java/openjdk21
+          export JAVA_INCLUDE_PATH2=/usr/pkg/java/openjdk21/include/netbsd
+          mkdir build
+          cd build
+          cmake \
+          -DBUILDNAME:STRING=f.j \
+          -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+          -DHDF5_BUILD_FORTRAN:BOOL=ON \
+          -DHDF5_BUILD_JAVA:BOOL=ON \
+          -DJAVA_INCLUDE_PATH2="/usr/pkg/java/openjdk21/include/netbsd" \
+          -DSITE:STRING=nbsd ..
+          # ctest -D Experimental
+          ctest -T Build
+          ctest -T Test
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

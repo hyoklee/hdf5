@@ -3114,6 +3114,97 @@ error:
 } /* test_insert_lots() */
 
 /*-------------------------------------------------------------------------
+ * Function:    test_update_file_reopen
+ *
+ * Purpose:     Insert records with the "update" record class, close and
+ *              re-open the file, and find the records again, so that they
+ *              are decoded from the file instead of found in the metadata
+ *              cache.
+ *
+ * Return:      Success:    0
+ *              Failure:    1
+ *
+ *-------------------------------------------------------------------------
+ */
+static unsigned
+test_update_file_reopen(hid_t fapl, const H5B2_create_t *cparam)
+{
+    hid_t           file = H5I_INVALID_HID; /* File ID */
+    H5F_t          *f    = NULL;            /* Internal file object pointer */
+    H5B2_t         *bt2  = NULL;            /* v2 B-tree wrapper */
+    haddr_t         bt2_addr;               /* Address of B-tree created */
+    H5B2_test_rec_t record;                 /* Record to insert into tree */
+    H5B2_test_rec_t find;                   /* Record to find */
+    bool            found;                  /* Whether record was found */
+    unsigned        u;                      /* Local index variable */
+
+    TESTING("B-tree update: find records after re-opening file");
+
+    /* Create the file for the test */
+    if (create_file(&file, &f, fapl) < 0)
+        TEST_ERROR;
+
+    /* Create the v2 B-tree & get its address */
+    if (create_btree(f, cparam, &bt2, &bt2_addr) < 0)
+        TEST_ERROR;
+
+    /* Insert a few records */
+    for (u = 0; u < 4; u++) {
+        record.key = (hsize_t)(10 * u) + 2;
+        record.val = (hsize_t)(100 * u) + 7;
+        if (H5B2_update(bt2, &record, no_modify_cb, NULL) < 0)
+            FAIL_STACK_ERROR;
+    } /* end for */
+
+    /* Close the v2 B-tree and the file */
+    if (H5B2_close(bt2) < 0)
+        FAIL_STACK_ERROR;
+    bt2 = NULL;
+    if (H5Fclose(file) < 0)
+        FAIL_STACK_ERROR;
+
+    /* Re-open the file and the v2 B-tree */
+    if (reopen_file(&file, &f, fapl) < 0)
+        TEST_ERROR;
+    if (NULL == (bt2 = H5B2_open(f, bt2_addr, f)))
+        FAIL_STACK_ERROR;
+
+    /* Find each record and check its value */
+    for (u = 0; u < 4; u++) {
+        find.key = (hsize_t)(10 * u) + 2;
+        find.val = (hsize_t)-1;
+        found    = false;
+        if (H5B2_find(bt2, &find, &found, find_rec_cb, &find) < 0)
+            FAIL_STACK_ERROR;
+        if (!found)
+            TEST_ERROR;
+        if (find.val != (hsize_t)(100 * u) + 7)
+            TEST_ERROR;
+    } /* end for */
+
+    /* Close the v2 B-tree and the file */
+    if (H5B2_close(bt2) < 0)
+        FAIL_STACK_ERROR;
+    bt2 = NULL;
+    if (H5Fclose(file) < 0)
+        FAIL_STACK_ERROR;
+
+    PASSED();
+
+    return 0;
+
+error:
+    H5E_BEGIN_TRY
+    {
+        if (bt2)
+            H5B2_close(bt2);
+        H5Fclose(file);
+    }
+    H5E_END_TRY
+    return 1;
+} /* test_update_file_reopen() */
+
+/*-------------------------------------------------------------------------
  * Function:    test_update_basic
  *
  * Purpose:    Basic tests for the v2 B-tree update operation
@@ -10603,6 +10694,7 @@ main(void)
         /* Test B-tree record update (ie. insert/modify) */
         /* (Iteration, find & index routines exercised in these routines as well) */
         nerrors += test_update_basic(fapl, &cparam2, &tparam);
+        nerrors += test_update_file_reopen(fapl, &cparam2);
         nerrors += test_update_split_root(fapl, &cparam2, &tparam);
         nerrors += test_update_level1_2leaf_redistrib(fapl, &cparam2, &tparam);
         nerrors += test_update_level1_side_split(fapl, &cparam2, &tparam);

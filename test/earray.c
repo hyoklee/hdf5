@@ -2101,6 +2101,24 @@ test_set_elmts(hid_t fapl, H5EA_create_t *cparam, earray_test_param_t *tparam, h
     if (tparam->eiter->term(eiter_info) < 0)
         TEST_ERROR;
 
+    /* Check for closing & re-opening the file, so that the elements are
+     * decoded from the file instead of found in the metadata cache
+     */
+    if (reopen_file(&file, &f, fapl, &ea, ea_addr, tparam) < 0)
+        TEST_ERROR;
+
+    /* Every element up to the high-water mark is either unset or holds the value written */
+    nelmts_written = 0;
+    if (H5EA_get_nelmts(ea, &nelmts_written) < 0)
+        TEST_ERROR;
+    for (idx = 0; idx < nelmts_written; idx++) {
+        relmt = (uint64_t)0;
+        if (H5EA_get(ea, idx, &relmt) < 0)
+            FAIL_STACK_ERROR;
+        if (relmt != H5EA_TEST_FILL && relmt != (uint64_t)7 + idx)
+            TEST_ERROR;
+    } /* end for */
+
     /* Close array, delete array, close file & verify file is empty */
     if (finish(file, fapl, f, ea, ea_addr) < 0)
         TEST_ERROR;

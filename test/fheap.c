@@ -13592,6 +13592,162 @@ error:
 } /* test_filtered_huge() */
 
 /*-------------------------------------------------------------------------
+ * Function:  test_huge_direct_file_reopen
+ *
+ * Purpose:   Test removing a directly accessed 'huge' object after the file
+ *            has been closed and re-opened, so the object's v2 B-tree
+ *            record is decoded from the file instead of found in the
+ *            metadata cache.
+ *
+ * Return:    Success:    0
+ *            Failure:    1
+ *
+ *-------------------------------------------------------------------------
+ */
+static unsigned
+test_huge_direct_file_reopen(hid_t fapl, H5HF_create_t *cparam, fheap_test_param_t *tparam, bool filtered)
+{
+    hid_t              file = H5I_INVALID_HID;       /* File ID */
+    char               filename[FHEAP_FILENAME_LEN]; /* Filename to use */
+    H5F_t             *f  = NULL;                    /* Internal file object pointer */
+    H5HF_t            *fh = NULL;                    /* Fractal heap wrapper */
+    haddr_t            fh_addr;                      /* Address of fractal heap */
+    H5HF_create_t      tmp_cparam;                   /* Local heap creation parameters */
+    fheap_heap_ids_t   keep_ids;                     /* Structure to retain heap IDs */
+    h5_stat_size_t     empty_size;                   /* Size of a file with an empty heap */
+    unsigned char     *heap_id = NULL;               /* Heap ID for object */
+    size_t             id_len;                       /* Size of fractal heap IDs */
+    size_t             obj_size;                     /* Size of object */
+    size_t             robj_size;                    /* Size of object read */
+    fheap_heap_state_t state;                        /* State of fractal heap */
+    unsigned           deflate_level;                /* Deflation level */
+    size_t             old_actual_id_len;            /* Old actual ID length */
+    bool               huge_ids_direct;              /* Are 'huge' objects directly accessed? */
+    bool               pline_init = false;           /* Whether the I/O pipeline has been initialized */
+    /* Test description */
+    const char *base_desc = filtered ? "remove filtered, directly accessed 'huge' object after file re-open"
+                                     : "remove directly accessed 'huge' object after file re-open";
+
+    /* Copy heap creation properties */
+    memcpy(&tmp_cparam, cparam, sizeof(H5HF_create_t));
+    old_actual_id_len = tparam->actual_id_len;
+
+    if (filtered) {
+        /* Set an I/O filter for heap data */
+        deflate_level = 6;
+        if (H5Z_append(&tmp_cparam.pline, H5Z_FILTER_DEFLATE, H5Z_FLAG_OPTIONAL, (size_t)1, &deflate_level) <
+            0)
+            FAIL_STACK_ERROR;
+        pline_init = true;
+
+        /* A filtered 'huge' object's ID also holds its filter mask and original size */
+        if (cparam->id_len == 1)
+            tparam->actual_id_len = 29;
+    } /* end if */
+
+    /* Perform common test initialization operations */
+    if (begin_test(tparam, base_desc, &keep_ids, NULL) < 0)
+        TEST_ERROR;
+
+    /* Perform common file & heap open operations */
+    if (open_heap(filename, fapl, &tmp_cparam, tparam, &file, &f, &fh, &fh_addr, &state, &empty_size) < 0)
+        TEST_ERROR;
+
+    /* This test is only meaningful for directly accessed 'huge' objects */
+    if (H5HF_get_huge_info_test(fh, NULL, &huge_ids_direct) < 0)
+        TEST_ERROR;
+    if (!huge_ids_direct)
+        TEST_ERROR;
+
+    /* Allocate heap ID */
+    if (H5HF_get_id_len(fh, &id_len) < 0)
+        TEST_ERROR;
+    if (NULL == (heap_id = (unsigned char *)H5MM_malloc(id_len)))
+        TEST_ERROR;
+
+    /* Insert object too large for managed heap blocks */
+    obj_size = SMALL_STAND_SIZE + 1;
+    if (H5HF_insert(fh, obj_size, shared_wobj_g, heap_id) < 0)
+        FAIL_STACK_ERROR;
+
+    /* Close the heap and the file, to evict the heap's metadata from the cache */
+    if (H5HF_close(fh) < 0)
+        FAIL_STACK_ERROR;
+    fh = NULL;
+    if (H5Fclose(file) < 0)
+        FAIL_STACK_ERROR;
+
+    /* Re-open the file and the heap */
+    if ((file = H5Fopen(filename, H5F_ACC_RDWR, fapl)) < 0)
+        FAIL_STACK_ERROR;
+    if (NULL == (f = (H5F_t *)H5VL_object(file)))
+        FAIL_STACK_ERROR;
+    if (H5AC_ignore_tags(f) < 0)
+        FAIL_STACK_ERROR;
+    if (NULL == (fh = H5HF_open(f, fh_addr)))
+        FAIL_STACK_ERROR;
+
+    /* Read the object back */
+    if (H5HF_get_obj_len(fh, heap_id, &robj_size) < 0)
+        FAIL_STACK_ERROR;
+    if (obj_size != robj_size)
+        TEST_ERROR;
+    memset(shared_robj_g, 0, obj_size);
+    if (H5HF_read(fh, heap_id, shared_robj_g) < 0)
+        FAIL_STACK_ERROR;
+    if (memcmp(shared_wobj_g, shared_robj_g, obj_size) != 0)
+        TEST_ERROR;
+
+    /* Remove the object, which looks up its record in the v2 B-tree */
+    if (H5HF_remove(fh, heap_id) < 0)
+        FAIL_STACK_ERROR;
+
+    /* Check up on heap... */
+    state.huge_size  = 0;
+    state.huge_nobjs = 0;
+    if (check_stats(fh, &state))
+        TEST_ERROR;
+
+    /* Close the fractal heap & the file */
+    if (H5HF_close(fh) < 0)
+        FAIL_STACK_ERROR;
+    fh = NULL;
+    if (H5Fclose(file) < 0)
+        FAIL_STACK_ERROR;
+
+    /* Free resources */
+    if (pline_init)
+        H5O_msg_reset(H5O_PLINE_ID, &tmp_cparam.pline);
+    tparam->actual_id_len = old_actual_id_len;
+    H5MM_xfree(heap_id);
+    H5MM_xfree(keep_ids.ids);
+    H5MM_xfree(keep_ids.lens);
+    H5MM_xfree(keep_ids.offs);
+
+    /* All tests passed */
+    PASSED();
+
+    return (0);
+
+error:
+    H5E_BEGIN_TRY
+    {
+        if (pline_init)
+            H5O_msg_reset(H5O_PLINE_ID, &tmp_cparam.pline);
+        tparam->actual_id_len = old_actual_id_len;
+        H5MM_xfree(heap_id);
+        H5MM_xfree(keep_ids.ids);
+        H5MM_xfree(keep_ids.lens);
+        H5MM_xfree(keep_ids.offs);
+        if (fh)
+            H5HF_close(fh);
+        H5Fclose(file);
+    }
+    H5E_END_TRY
+    return (1);
+} /* test_huge_direct_file_reopen() */
+
+/*-------------------------------------------------------------------------
  * Function:  test_tiny_insert_one
  *
  * Purpose:   Test inserting one tiny object in the heap
@@ -16503,6 +16659,13 @@ main(void)
                         default:
                             goto error;
                     } /* end switch */
+
+                    /* Test decoding the v2 B-tree records of directly accessed 'huge' objects */
+                    if (id_len > 0) {
+                        tparam.del_dir = FHEAP_DEL_FORWARD;
+                        nerrors += test_huge_direct_file_reopen(fapl, &small_cparam, &tparam, false);
+                        nerrors += test_huge_direct_file_reopen(fapl, &small_cparam, &tparam, true);
+                    } /* end if */
 
                     /* Try several different methods of deleting objects */
                     for (del_dir = FHEAP_DEL_FORWARD; del_dir < FHEAP_DEL_NDIRS; del_dir++) {

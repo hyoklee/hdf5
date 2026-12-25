@@ -325,7 +325,7 @@ jobs:
                 echo "HDF5 build failed with the package's jextract; using the fork"
                 JX=fork
                 build_fork_jextract
-                build_maven
+                build_maven || exit 1
               fi
               echo "jextract used for the build: $JX"
               grep "^CMAKE_C_COMPILER" "$BUILD_ROOT/CMakeCache.txt" || true
@@ -670,7 +670,7 @@ jobs:
                 echo "HDF5 build failed with the package's jextract; using the fork"
                 JX=fork
                 build_fork_jextract
-                build_maven
+                build_maven || exit 1
               fi
               echo "jextract used for the build: $JX"
               grep "^CMAKE_C_COMPILER" "$BUILD_ROOT/CMakeCache.txt" || true

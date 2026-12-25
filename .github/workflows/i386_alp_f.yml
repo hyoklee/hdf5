@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - develop
+  pull_request:
 
 permissions: read-all
 
@@ -31,7 +32,7 @@ jobs:
           mkdir build
           cd build
           cmake -DSITE:STRING=alp.ubu-26.04 \
-            -DBUILDNAME:STRING="hk/i386/f/sz/zl" \
+            -DBUILDNAME:STRING="${{ github.event_name == 'pull_request' && format('hk/{0}', github.event.pull_request.number) || 'hk' }}/i386/f/sz/zl" \
             -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
             -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
             -DHDF5_BUILD_FORTRAN=ON \

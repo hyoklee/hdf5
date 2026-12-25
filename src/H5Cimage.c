@@ -322,7 +322,7 @@ H5C__construct_cache_image_buffer(H5F_t *f, H5C_t *cache_ptr)
         fake_cache_ptr = (H5C_t *)H5MM_malloc(sizeof(H5C_t));
         assert(fake_cache_ptr);
 
-        if (H5_bcursor_init(cache_ptr->image_buffer, cache_ptr->image_len + 1, &byte_cursor) < 0)
+        if (H5_bcursor_init(cache_ptr->image_buffer, (size_t)(cache_ptr->image_len + 1), &byte_cursor) < 0)
             HGOTO_ERROR(H5E_CACHE, H5E_CANTINIT, FAIL, "can't initialize byte cursor for decoding");
 
         /* needed for sanity checks */
@@ -2839,7 +2839,7 @@ H5C__reconstruct_cache_entry(const H5F_t *f, H5C_t *cache_ptr, H5_bcursor_t *byt
         HGOTO_ERROR(H5E_CACHE, H5E_OVERFLOW, NULL, "ran off end of buffer while decoding");
     else if (H5_BCURSOR_BADARGS == bc_ret)
         HGOTO_ERROR(H5E_CACHE, H5E_BADVALUE, NULL, "invalid size of file sizes");
-    pf_entry_ptr->size = tmp_hsize;
+    pf_entry_ptr->size = (size_t)tmp_hsize;
     if (pf_entry_ptr->size == 0)
         HGOTO_ERROR(H5E_CACHE, H5E_BADVALUE, NULL, "invalid entry size");
 

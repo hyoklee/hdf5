@@ -63,60 +63,66 @@ jobs:
           # The NetBSD/i386 kernel has no PAE: the action caps memory at 3583M.
           memory: 3G
           shell: bash
-          run: |
-            set -e
-            sudo pkgin -y install cmake mozilla-rootcerts mozilla-rootcerts-openssl
-            # pkgsrc installs under /usr/pkg (see CMAKE_PREFIX_PATH below).
-            sudo pkgin -y install libaec zlib
-            # The base system has no Fortran compiler: gfortran comes with a
-            # pkgsrc gcc, under /usr/pkg/gccNN. Try 12 first, then whatever
-            # else the binary repository carries.
-            FC=
-            for v in 12 13 14 15 10; do
-              sudo pkgin -y install gcc$v || true
-              if [ -x /usr/pkg/gcc$v/bin/gfortran ]; then
-                FC=/usr/pkg/gcc$v/bin/gfortran
-                GCC_LIB=/usr/pkg/gcc$v/lib
-                break
-              fi
-            done
-            if [ -z "$FC" ]; then
-              echo "No pkgsrc gcc with gfortran could be installed"
-              pkgin search '^gcc[0-9]' || true
-              exit 1
+
+      # Runs in the VM started by the step above.
+      - name: build and test
+        shell: cpa.sh {0}
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 2
+        run: |
+          set -e
+          sudo pkgin -y install cmake mozilla-rootcerts mozilla-rootcerts-openssl
+          # pkgsrc installs under /usr/pkg (see CMAKE_PREFIX_PATH below).
+          sudo pkgin -y install libaec zlib
+          # The base system has no Fortran compiler: gfortran comes with a
+          # pkgsrc gcc, under /usr/pkg/gccNN. Try 12 first, then whatever
+          # else the binary repository carries.
+          FC=
+          for v in 12 13 14 15 10; do
+            sudo pkgin -y install gcc$v || true
+            if [ -x /usr/pkg/gcc$v/bin/gfortran ]; then
+              FC=/usr/pkg/gcc$v/bin/gfortran
+              GCC_LIB=/usr/pkg/gcc$v/lib
+              break
             fi
-            export FC
-            # Use the C compiler of the same gcc. The base cc has no
-            # quadmath.h, so HDF5 would get no C type to match gfortran's
-            # REAL(16) and the Fortran R16 tests would fail.
-            export CC=$(dirname $FC)/gcc
-            $CC --version
-            export LD_LIBRARY_PATH=$GCC_LIB:/usr/pkg/lib
-            $FC --version
-            uname -a
-            cmake --version
-            mkdir build
-            cd build
-            cmake \
-              -DSITE:STRING="$SITE" \
-              -DBUILDNAME:STRING="$BUILDNAME" \
-              -DCMAKE_BUILD_TYPE=Release \
-              -DCMAKE_PREFIX_PATH=/usr/pkg \
-              -DHDF5_BUILD_FORTRAN:BOOL=ON \
-              -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
-              -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
-              -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON \
-              -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-              -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
-              -DCTEST_TEST_TIMEOUT=600 \
-              -DDART_TESTING_TIMEOUT=600 \
-              ..
-            # ctest -D hides test output: on failure, run the failed tests
-            # again to get it into the log.
-            if ! ctest -D Experimental -C Release -j 2; then
-              ctest -C Release --rerun-failed --output-on-failure || true
-              exit 1
-            fi
+          done
+          if [ -z "$FC" ]; then
+            echo "No pkgsrc gcc with gfortran could be installed"
+            pkgin search '^gcc[0-9]' || true
+            exit 1
+          fi
+          export FC
+          # Use the C compiler of the same gcc. The base cc has no
+          # quadmath.h, so HDF5 would get no C type to match gfortran's
+          # REAL(16) and the Fortran R16 tests would fail.
+          export CC=$(dirname $FC)/gcc
+          $CC --version
+          export LD_LIBRARY_PATH=$GCC_LIB:/usr/pkg/lib
+          $FC --version
+          uname -a
+          cmake --version
+          mkdir build
+          cd build
+          cmake \
+            -DSITE:STRING="$SITE" \
+            -DBUILDNAME:STRING="$BUILDNAME" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH=/usr/pkg \
+            -DHDF5_BUILD_FORTRAN:BOOL=ON \
+            -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+            -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON \
+            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+            -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+            -DCTEST_TEST_TIMEOUT=600 \
+            -DDART_TESTING_TIMEOUT=600 \
+            ..
+          # ctest -D hides test output: on failure, run the failed tests
+          # again to get it into the log.
+          if ! ctest -D Experimental -C Release -j 2; then
+            ctest -C Release --rerun-failed --output-on-failure || true
+            exit 1
+          fi
 
 # A new push to the same PR or branch cancels the run in progress.
 concurrency:

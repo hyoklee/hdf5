@@ -31,17 +31,20 @@ jobs:
           architecture: ${{ matrix.os.architecture }}
           version: '${{ matrix.os.version }}'
           shell: bash
-          run: |
-            pkgman install -y cmake
-            mkdir build
-            cd build
-            export CFLAGS='-fPIC'
-            cmake -DCMAKE_C_FLAGS="-fPIC ${CMAKE_C_FLAGS}" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILDNAME="hk/r" \
-            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=OFF \
-            -DSITE:STRING="haiku" \
-            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-            -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
-            ..
-            ctest -D Experimental
+
+      - name: Build and test
+        shell: cpa.sh {0}
+        run: |
+          pkgman install -y cmake
+          mkdir build
+          cd build
+          export CFLAGS='-fPIC'
+          cmake -DCMAKE_C_FLAGS="-fPIC ${CMAKE_C_FLAGS}" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DBUILDNAME="hk/r" \
+          -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=OFF \
+          -DSITE:STRING="haiku" \
+          -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+          -DCTEST_DROP_LOCATION_INIT:STRING="/submit.php?project=HDF5" \
+          ..
+          ctest -D Experimental

@@ -28,25 +28,31 @@ jobs:
       - name: ${{ matrix.os.name }}
         uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:
-          shell: cpa.sh {0}
-          run: |
-            sudo pkg_add git
-            sudo pkg_add cmake
-            sudo pkg_add libaec
-            export MALLOC_OPTIONS="SCFGJRU"
-            mkdir build
-            cd build
-            cmake \
-            -DBUILDNAME:STRING=hk/d \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
-            -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
-            -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
-            -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON \
-            -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
-            -DSITE:STRING=obsd-8.0 \
-            ..
-            ctest -D Experimental -C Debug
+          operating_system: ${{ matrix.os.name }}
+          architecture: ${{ matrix.os.architecture }}
+          version: '${{ matrix.os.version }}'
+          shell: bash
+
+      - name: Build and test
+        shell: cpa.sh {0}
+        run: |
+          sudo pkg_add git
+          sudo pkg_add cmake
+          sudo pkg_add libaec
+          export MALLOC_OPTIONS="SCFGJRU"
+          mkdir build
+          cd build
+          cmake \
+          -DBUILDNAME:STRING=hk/d \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DCTEST_DROP_LOCATION_INIT="/submit.php?project=HDF5" \
+          -DCTEST_DROP_SITE_INIT:STRING="my.cdash.org" \
+          -DHDF5_ENABLE_SZIP_SUPPORT:BOOL=ON \
+          -DHDF5_ENABLE_SZIP_ENCODING:BOOL=ON \
+          -DHDF5_ENABLE_ZLIB_SUPPORT:BOOL=ON \
+          -DSITE:STRING=obsd-8.0 \
+          ..
+          ctest -D Experimental -C Debug
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true

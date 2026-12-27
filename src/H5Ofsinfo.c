@@ -178,8 +178,8 @@ H5O__fsinfo_decode(H5F_t *f, H5O_t H5_ATTR_UNUSED *open_oh, unsigned H5_ATTR_UNU
     else {
         uint16_t tmp_u16;
 
-        if (vers < H5O_FSINFO_VERSION_1)
-            HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, NULL, "bad version number");
+        if (vers > H5O_FSINFO_VERSION_LATEST)
+            HGOTO_ERROR(H5E_OHDR, H5E_VERSION, NULL, "bad version number");
 
         fsinfo->version = vers;
 

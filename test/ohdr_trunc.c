@@ -32,7 +32,10 @@
 #define H5O_FRIEND /* suppress error about including H5Opkg */
 #include "H5Opkg.h"
 
-static const char *FILENAME[] = {"ohdr_trunc", "ohdr_trunc_ext", NULL};
+#define H5F_FRIEND /* suppress error about including H5Fpkg */
+#include "H5Fpkg.h"
+
+static const char *FILENAME[] = {"ohdr_trunc", "ohdr_trunc_ext", "ohdr_trunc_fsinfo", NULL};
 
 /* Maximum number of messages tracked for one object header */
 #define MAX_SITES 40
@@ -45,6 +48,7 @@ typedef struct {
     size_t   hdr_off;    /* Offset of the message's header in the chunk */
     size_t   raw_size;   /* Size of the message's data */
     unsigned hdr_size;   /* Size of a message header */
+    unsigned type_id;    /* Type of the message */
     bool     checksum;   /* Whether the chunk ends with a checksum */
     bool     aligned;    /* Whether message sizes are multiples of 8 */
 } msg_site_t;
@@ -509,7 +513,7 @@ error:
  * Function:    find_messages
  *
  * Purpose:     Record where each message of an object's header is in the
- *              file.
+ *              file. A NULL name stands for the superblock extension.
  *
  * Return:      SUCCEED/FAIL
  *-------------------------------------------------------------------------
@@ -522,7 +526,8 @@ find_messages(const char *filename, hid_t fapl, const char *name, msg_site_t *si
     H5O_t      *oh  = NULL;
     H5O_loc_t   loc;
     H5O_info2_t oinfo;
-    haddr_t     addr = HADDR_UNDEF;
+    haddr_t     addr      = HADDR_UNDEF;
+    H5AC_ring_t orig_ring = H5AC_RING_INV;
     unsigned    u;
 
     *nsites = 0;
@@ -534,15 +539,23 @@ find_messages(const char *filename, hid_t fapl, const char *name, msg_site_t *si
         TEST_ERROR;
     if (H5AC_ignore_tags(f) < 0)
         TEST_ERROR;
-    if (H5Oget_info_by_name3(fid, name, &oinfo, H5O_INFO_BASIC, H5P_DEFAULT) < 0)
+    if (name) {
+        if (H5Oget_info_by_name3(fid, name, &oinfo, H5O_INFO_BASIC, H5P_DEFAULT) < 0)
+            TEST_ERROR;
+        if (H5VLnative_token_to_addr(fid, oinfo.token, &addr) < 0)
+            TEST_ERROR;
+    } /* end if */
+    else if (!H5_addr_defined(addr = f->shared->sblock->ext_addr))
         TEST_ERROR;
-    if (H5VLnative_token_to_addr(fid, oinfo.token, &addr) < 0)
-        TEST_ERROR;
+
+    /* The superblock extension is in a metadata cache ring of its own */
+    if (!name)
+        H5AC_set_ring(H5AC_RING_SBE, &orig_ring);
 
     loc.file = f;
     loc.addr = addr;
     if (NULL == (oh = H5O_protect(&loc, H5AC__READ_ONLY_FLAG, false)))
-        TEST_ERROR;
+        FAIL_STACK_ERROR;
 
     for (u = 0; u < oh->nmesgs && *nsites < MAX_SITES; u++) {
         const H5O_mesg_t  *mesg  = &oh->mesg[u];
@@ -554,6 +567,7 @@ find_messages(const char *filename, hid_t fapl, const char *name, msg_site_t *si
             continue;
 
         site->hdr_size   = H5O_SIZEOF_MSGHDR_OH(oh);
+        site->type_id    = mesg->type->id;
         site->oh_addr    = addr;
         site->chunk_addr = chunk->addr;
         site->chunk_size = chunk->size;
@@ -567,6 +581,9 @@ find_messages(const char *filename, hid_t fapl, const char *name, msg_site_t *si
     if (H5O_unprotect(&loc, oh, H5AC__NO_FLAGS_SET) < 0)
         TEST_ERROR;
     oh = NULL;
+    if (orig_ring != H5AC_RING_INV)
+        H5AC_set_ring(orig_ring, NULL);
+    orig_ring = H5AC_RING_INV;
     if (H5Fclose(fid) < 0)
         TEST_ERROR;
 
@@ -577,6 +594,8 @@ error:
     {
         if (oh)
             H5O_unprotect(&loc, oh, H5AC__NO_FLAGS_SET);
+        if (orig_ring != H5AC_RING_INV)
+            H5AC_set_ring(orig_ring, NULL);
         H5Fclose(fid);
     }
     H5E_END_TRY
@@ -838,6 +857,111 @@ error:
 } /* end test_truncated_messages() */
 
 /*-------------------------------------------------------------------------
+ * Function:    test_fsinfo_version
+ *
+ * Purpose:     Check that a file space info message with a version the
+ *              library doesn't know is rejected when the file is opened.
+ *
+ * Return:      SUCCEED/FAIL
+ *-------------------------------------------------------------------------
+ */
+static herr_t
+test_fsinfo_version(hid_t fapl)
+{
+    hid_t             fid  = H5I_INVALID_HID;
+    hid_t             fcpl = H5I_INVALID_HID;
+    char              filename[1024];
+    msg_site_t        sites[MAX_SITES];
+    const msg_site_t *site = NULL;
+    unsigned          nsites;
+    uint8_t          *orig  = NULL;
+    uint8_t          *image = NULL;
+    uint8_t          *p;
+    unsigned          u;
+
+    TESTING("file space info message with an unknown version");
+
+    h5_fixname(FILENAME[2], fapl, filename, sizeof(filename));
+
+    /* A file space strategy that isn't the default is stored in a file
+     * space info message, in the superblock extension.
+     */
+    if ((fcpl = H5Pcreate(H5P_FILE_CREATE)) < 0)
+        TEST_ERROR;
+    if (H5Pset_file_space_strategy(fcpl, H5F_FSPACE_STRATEGY_PAGE, false, (hsize_t)1) < 0)
+        TEST_ERROR;
+    if ((fid = H5Fcreate(filename, H5F_ACC_TRUNC, fcpl, fapl)) < 0)
+        TEST_ERROR;
+    if (H5Pclose(fcpl) < 0)
+        TEST_ERROR;
+    if (H5Fclose(fid) < 0)
+        TEST_ERROR;
+
+    if (find_messages(filename, fapl, NULL, sites, &nsites) < 0)
+        TEST_ERROR;
+    for (u = 0; u < nsites; u++)
+        if (sites[u].type_id == H5O_FSINFO_ID)
+            site = &sites[u];
+    if (NULL == site || 0 == site->raw_size)
+        FAIL_PUTS_ERROR("no file space info message in the superblock extension");
+
+    if (NULL == (orig = (uint8_t *)malloc(site->chunk_size)))
+        TEST_ERROR;
+    if (NULL == (image = (uint8_t *)malloc(site->chunk_size)))
+        TEST_ERROR;
+    if (read_chunk(filename, site, orig) < 0)
+        TEST_ERROR;
+
+    /* The version is the message's first byte */
+    memcpy(image, orig, site->chunk_size);
+    p = image + site->hdr_off + site->hdr_size;
+    if (*p != H5O_FSINFO_VERSION_LATEST)
+        FAIL_PUTS_ERROR("unexpected file space info message version");
+    *p = H5O_FSINFO_VERSION_LATEST + 1;
+    if (site->checksum) {
+        uint32_t chksum = H5_checksum_metadata(image, site->chunk_size - H5O_SIZEOF_CHKSUM, 0);
+
+        p = image + site->chunk_size - H5O_SIZEOF_CHKSUM;
+        UINT32ENCODE(p, chksum);
+    } /* end if */
+    if (write_chunk(filename, site, image) < 0)
+        TEST_ERROR;
+
+    H5E_BEGIN_TRY
+    {
+        fid = H5Fopen(filename, H5F_ACC_RDONLY, fapl);
+    }
+    H5E_END_TRY
+    if (fid >= 0)
+        FAIL_PUTS_ERROR("opened a file with an unknown file space info message version");
+
+    /* The restored file must open again */
+    if (write_chunk(filename, site, orig) < 0)
+        TEST_ERROR;
+    if ((fid = H5Fopen(filename, H5F_ACC_RDONLY, fapl)) < 0)
+        TEST_ERROR;
+    if (H5Fclose(fid) < 0)
+        TEST_ERROR;
+
+    free(orig);
+    free(image);
+
+    PASSED();
+    return SUCCEED;
+
+error:
+    free(orig);
+    free(image);
+    H5E_BEGIN_TRY
+    {
+        H5Pclose(fcpl);
+        H5Fclose(fid);
+    }
+    H5E_END_TRY
+    return FAIL;
+} /* end test_fsinfo_version() */
+
+/*-------------------------------------------------------------------------
  * Function:    main
  *
  * Return:      EXIT_SUCCESS/EXIT_FAILURE
@@ -868,6 +992,7 @@ main(void)
 
     nerrors += test_truncated_messages(fapl, false) < 0 ? 1 : 0;
     nerrors += test_truncated_messages(fapl, true) < 0 ? 1 : 0;
+    nerrors += test_fsinfo_version(fapl) < 0 ? 1 : 0;
 
     /* Pop API context */
     if (api_ctx_pushed && H5CX_pop(false) < 0)

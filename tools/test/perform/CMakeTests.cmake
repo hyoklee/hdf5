@@ -34,6 +34,7 @@ if (HDF5_TEST_SERIAL)
           x-rowmaj-rd.dat
           x-rowmaj-wr.dat
           x-gnuplot
+          h5perf_serial-hdf5_chunked.out
   )
   # Remove any output file left over from previous test run
   add_test (
@@ -72,6 +73,52 @@ if (HDF5_TEST_SERIAL)
   if ("PERFORM_h5perf_serial" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
     set_tests_properties (PERFORM_h5perf_serial PROPERTIES DISABLED true)
   endif ()
+
+  # h5perf_serial with options. The datasets are small, so that the tests are quick.
+  macro (ADD_H5PERF_SERIAL_TEST testname resultcode)
+    if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+      add_test (NAME PERFORM_h5perf_serial-${testname} COMMAND "${CMAKE_COMMAND}"
+          -D "TEST_PROGRAM=$<TARGET_FILE:h5perf_serial>"
+          -D "TEST_EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+          -D "TEST_ARGS:STRING=${ARGN}"
+          -D "TEST_EXPECT=${resultcode}"
+          -D "TEST_SKIP_COMPARE=TRUE"
+          -D "TEST_OUTPUT=h5perf_serial-${testname}.txt"
+          -D "TEST_FOLDER=${PROJECT_BINARY_DIR}"
+          -P "${HDF_RESOURCES_DIR}/runTest.cmake"
+      )
+      # The tests use the same file names, so they run one after the other
+      set_tests_properties (PERFORM_h5perf_serial-${testname} PROPERTIES
+          TIMEOUT ${CTEST_VERY_LONG_TIMEOUT}
+          FIXTURES_REQUIRED clear_perform
+          DEPENDS "${last_h5perf_serial_test}"
+      )
+      if ("PERFORM_h5perf_serial-${testname}" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+        set_tests_properties (PERFORM_h5perf_serial-${testname} PROPERTIES DISABLED true)
+      endif ()
+      set (last_h5perf_serial_test "PERFORM_h5perf_serial-${testname}")
+    endif ()
+  endmacro ()
+  set (last_h5perf_serial_test "PERFORM_h5perf_serial")
+
+  # Chunked and extendable dataset, two iterations, other access order, alignment and debug output
+  ADD_H5PERF_SERIAL_TEST (hdf5_chunked 0 -A hdf5 -e 1K,16 -x 16,4 -c 64,8 -i 2 -r 2,1 -t -v sec2 -D t,r,v -a 4K -T 1K -o h5perf_serial-hdf5_chunked.out)
+  ADD_H5PERF_SERIAL_TEST (hdf5_write_only 0 -A hdf5 -e 64,64 -x 16,16 -c 16,16 -t -w -D v)
+  ADD_H5PERF_SERIAL_TEST (posix_write_only 0 -A posix -e 256,16 -x 64,4 -r 2,1 -w)
+  ADD_H5PERF_SERIAL_TEST (three_dims 0 -e 16,16,8 -x 4,4,4 -c 8,8,4 -r 3,1,2 -v stdio)
+  ADD_H5PERF_SERIAL_TEST (one_dim 0 -A hdf5 -e 1M -x 1K)
+  # File drivers
+  ADD_H5PERF_SERIAL_TEST (vfd_core 0 -A hdf5 -e 64,64 -x 16,16 -v core)
+  ADD_H5PERF_SERIAL_TEST (vfd_split 0 -A hdf5 -e 64,64 -x 16,16 -v split)
+  ADD_H5PERF_SERIAL_TEST (vfd_multi 0 -A hdf5 -e 64,64 -x 16,16 -v multi)
+  ADD_H5PERF_SERIAL_TEST (vfd_family 0 -A hdf5 -e 64,64 -x 16,16 -v family)
+  # Options that the tool rejects
+  ADD_H5PERF_SERIAL_TEST (bad_api 1 -A nothing)
+  ADD_H5PERF_SERIAL_TEST (bad_vfd 1 -v nosuch)
+  ADD_H5PERF_SERIAL_TEST (bad_option 1 -Z)
+  ADD_H5PERF_SERIAL_TEST (bad_buffer_rank 1 -e 64,64 -x 16)
+  ADD_H5PERF_SERIAL_TEST (bad_chunk_rank 1 -e 64,64 -x 16,16 -c 8)
+  ADD_H5PERF_SERIAL_TEST (bad_order_rank 1 -e 64,64 -x 16,16 -r 1)
 
   if (HDF5_ENABLE_USING_MEMCHECKER)
     add_test (NAME PERFORM_chunk COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} $<TARGET_FILE:chunk>)

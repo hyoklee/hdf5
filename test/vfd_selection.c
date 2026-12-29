@@ -951,6 +951,11 @@ test_from_selection(hid_t fapl_id, const char *name, write_func_t write_func, re
         TEST_ERROR;
     file = NULL;
 
+    /* The file has no HDF5 metadata, so it is not one that h5_cleanup() can
+     * delete. The test driver does not make a file. */
+    if (!expected_counts && HDremove(filename) < 0)
+        TEST_ERROR;
+
     PASSED();
     return 0;
 
@@ -1027,7 +1032,8 @@ main(void)
     if (H5FDunregister(mem_vfd_id) < 0)
         goto error;
 
-    h5_cleanup(FILENAME, fapl_id);
+    if (H5Pclose(fapl_id) < 0)
+        goto error;
 
     puts("All file driver selection I/O tests passed.");
 

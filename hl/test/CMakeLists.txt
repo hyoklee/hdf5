@@ -53,6 +53,7 @@ endmacro ()
 
 HL_ADD_EXE (test_lite)
 HL_ADD_EXE (test_lite_types)
+HL_ADD_EXE (test_hl_args)
 HL_ADD_EXE (test_image)
 HL_ADD_EXE (test_file_image)
 HL_ADD_EXE (test_table)

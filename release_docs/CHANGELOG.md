@@ -121,6 +121,12 @@ and virtual view (H5Pset_virtual_view()) settings.
 
 Fixes GitHub issues #6993 and #6994
 
+### Fixed a crash in `H5LTfind_dataset()` with a null dataset name
+
+   `H5LTfind_dataset()` compared the names in the group with the name it
+   was given without checking it, so a null pointer crashed the application.
+   It now returns a negative value.
+
 ### Fixed validation and bounds-checking issues in v2 B-trees
 
    Opening malformed files crashed due to issues such as divide-by-zero, out-of-bounds

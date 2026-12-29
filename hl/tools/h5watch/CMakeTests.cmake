@@ -226,3 +226,53 @@ ADD_H5_ERR_TEST (w-err-cmpd3 1 --fields=field1,field2, WATCH.h5/DSET_CMPD)
 ADD_H5_ERR_TEST (w-err-cmpd4 1 --fields=field1,field2.b.k WATCH.h5/DSET_CMPD)
 ADD_H5_ERR_TEST (w-err-cmpd5 1 --fields=field1 --fields=field2.b.k WATCH.h5/DSET_CMPD)
 #
+
+##############################################################################
+# Tests that watch a dataset while extend_dset changes its dimensions. They
+# need a POSIX shell to run the two programs at the same time and to stop
+# h5watch with a signal.
+##############################################################################
+find_program (H5WATCH_SHELL sh)
+mark_as_advanced (H5WATCH_SHELL)
+
+macro (ADD_H5_WATCH_EXTEND testname dset action1 action2)
+  if (UNIX AND H5WATCH_SHELL AND NOT HDF5_USING_ANALYSIS_TOOL AND NOT CMAKE_CROSSCOMPILING)
+    add_test (
+        NAME H5WATCH-${testname}
+        COMMAND "${CMAKE_COMMAND}"
+            -D "TEST_SHELL=${H5WATCH_SHELL}"
+            -D "TEST_WATCH=$<TARGET_FILE:h5watch>"
+            -D "TEST_EXTEND=$<TARGET_FILE:extend_dset>"
+            -D "TEST_FILE=${PROJECT_BINARY_DIR}/testfiles/WATCH.h5"
+            -D "TEST_FOLDER=${PROJECT_BINARY_DIR}/testfiles/${testname}"
+            -D "TEST_DSET=${dset}"
+            -D "TEST_ACTION1=${action1}"
+            -D "TEST_ACTION2=${action2}"
+            -D "TEST_OPTIONS:STRING=${ARGN}"
+            -P "${HDF5_HL_TOOLS_H5WATCH_SOURCE_DIR}/h5watch_extend.cmake"
+    )
+    set_tests_properties (H5WATCH-${testname} PROPERTIES
+        DEPENDS ${last_test}
+        FIXTURES_REQUIRED "gen_test_watch;swmr_vfd_check_compat"
+    )
+    if ("H5WATCH-${testname}" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+      set_tests_properties (H5WATCH-${testname} PROPERTIES DISABLED true)
+    endif ()
+  endif ()
+endmacro ()
+
+ADD_H5_WATCH_EXTEND (w-ext-one DSET_ONE 3 0)
+ADD_H5_WATCH_EXTEND (w-ext-early DSET_ALLOC_EARLY -1 0)
+ADD_H5_WATCH_EXTEND (w-ext-late DSET_ALLOC_LATE 0 0)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd DSET_CMPD 3 0)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd-esc DSET_CMPD_ESC -1 0)
+ADD_H5_WATCH_EXTEND (w-ext-two DSET_TWO 2 2)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd-two DSET_CMPD_TWO 2 -9)
+ADD_H5_WATCH_EXTEND (w-ext-two-dim DSET_TWO 2 2 --dim)
+ADD_H5_WATCH_EXTEND (w-ext-two-width DSET_TWO 3 3 --width=30)
+ADD_H5_WATCH_EXTEND (w-ext-two-label DSET_TWO 2 0 --label)
+ADD_H5_WATCH_EXTEND (w-ext-two-simple DSET_TWO 0 2 --simple)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd-f1 DSET_CMPD -9 0 --fields=field1,field2)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd-f2 DSET_CMPD 3 0 --fields=field2.b,field4)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd-two-ff2 DSET_CMPD_TWO -1 2 --fields=field2.b --fields=field4)
+ADD_H5_WATCH_EXTEND (w-ext-cmpd-two-f3 DSET_CMPD_TWO -1 -3 --fields=field2.b.a,field2.c)

@@ -225,7 +225,7 @@ IMPORT_PASSES ("options, 64-bit float" "${DATA_FILE};-d;2;-p;dset;-t;FP;-s;64"
     "DATASET \"dset\"" "(0): ${VALUE_FP64}, ${VALUE_FP64}")
 
 IMPORT_FAILS ("no arguments" "" "Invalid number of arguments")
-IMPORT_FAILS ("unknown option" "${DATA_FILE};-unknown;2;-o;${OUT_FILE}" "Illegal argument: -unknown.")
+IMPORT_FAILS ("unknown option" "${DATA_FILE};-unknown;2;-o;${OUT_FILE}" "Illegal argument: -unknown")
 IMPORT_FAILS ("no data file" "${WORK_DIR}/types_no_such_file.bin;-d;2;-t;IN;-s;8;-o;${OUT_FILE}" "types_no_such_file.bin")
 IMPORT_FAILS ("no configuration file" "${DATA_FILE};-c;${WORK_DIR}/types_no_such_file.txt;-o;${OUT_FILE}"
     "types_no_such_file.txt")

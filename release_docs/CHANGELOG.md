@@ -450,6 +450,13 @@ Fixes GitHub issue #6919.
    in the second, unless the imaginary parts differed enough. Such numbers are
    now reported as not comparable, like real numbers are.
 
+### Fixed `h5diff` for 64-bit integers inside other datatypes where `long` has 32 bits
+
+   On a platform where `long` has 32 bits, such as Windows, `h5diff` failed
+   with an error when it compared 64-bit integers that are members of a
+   compound datatype or elements of an array or variable-length datatype. It
+   now compares them as `long long` values.
+
 ### Fixed a heap buffer over-read in h5diff when comparing fixed-length strings
 
    h5diff computed the length of fixed-length, null-terminated strings with `strlen()` and only

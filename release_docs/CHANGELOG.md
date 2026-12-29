@@ -438,6 +438,25 @@ Fixes GitHub issue #6919.
 
 ## Tools
 
+### Fixed `h5diff` comparisons of `long double` and complex data
+
+   `h5diff` could report that two equal `long double` values differ, with a
+   difference of 0. It compared the bytes of the values, and on platforms where
+   a `long double` has padding bytes, such as x86-64, those bytes can differ
+   between equal values. The values are now compared.
+
+   With the `--relative` option, `h5diff` did not report a difference between
+   complex numbers when the real part was zero in the first object and not zero
+   in the second, unless the imaginary parts differed enough. Such numbers are
+   now reported as not comparable, like real numbers are.
+
+### Fixed `h5diff` for 64-bit integers inside other datatypes where `long` has 32 bits
+
+   On a platform where `long` has 32 bits, such as Windows, `h5diff` failed
+   with an error when it compared 64-bit integers that are members of a
+   compound datatype or elements of an array or variable-length datatype. It
+   now compares them as `long long` values.
+
 ### Fixed a heap buffer over-read in h5diff when comparing fixed-length strings
 
    h5diff computed the length of fixed-length, null-terminated strings with `strlen()` and only

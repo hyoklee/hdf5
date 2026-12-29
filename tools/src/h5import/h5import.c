@@ -3076,7 +3076,7 @@ getInputClassType(struct Input *in, char *buffer)
         kindex = 7;
     }
     else if (!strcmp(buffer, "H5T_NATIVE_LONG")) {
-        in->inputSize                      = 32;
+        in->inputSize                      = H5_SIZEOF_LONG * 8;
         in->configOptionVector[INPUT_SIZE] = 1;
 
         if ((kindex = OutputArchStrToInt("NATIVE")) == -1) {
@@ -3088,7 +3088,7 @@ getInputClassType(struct Input *in, char *buffer)
         kindex = 4;
     }
     else if (!strcmp(buffer, "H5T_NATIVE_ULONG")) {
-        in->inputSize                      = 32;
+        in->inputSize                      = H5_SIZEOF_LONG * 8;
         in->configOptionVector[INPUT_SIZE] = 1;
 
         if ((kindex = OutputArchStrToInt("NATIVE")) == -1) {

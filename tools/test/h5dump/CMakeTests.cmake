@@ -1415,6 +1415,21 @@ if (NOT HDF5_ENABLE_USING_MEMCHECKER)
   ADD_H5_TEST (tbin4 BINFILE RESULT_CODE 0 TARGET_FILE tbinary.h5 --enable-error-stack -d double -b FILE)
 endif ()
 
+# test for binary output of every datatype class in every byte order
+if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+  add_test (
+      NAME H5DUMP-binary_types
+      COMMAND "${CMAKE_COMMAND}"
+          -D "H5DUMP=$<TARGET_FILE:h5dump>"
+          -D "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+          -D "FILES_DIR=${PROJECT_BINARY_DIR}/testfiles/std"
+          -P "${HDF5_TOOLS_TEST_H5DUMP_SOURCE_DIR}/h5dump_binary_types.cmake"
+  )
+  if ("H5DUMP-binary_types" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+    set_tests_properties (H5DUMP-binary_types PROPERTIES DISABLED true)
+  endif ()
+endif ()
+
 # test for dataset region references
 ADD_H5_TEST (tdatareg RESULT_CODE 0 --enable-error-stack TARGET_FILE tdatareg.h5)
 ADD_H5_TEST (tdataregR RESULT_CODE 0 H5ERRREF "NULL token size" --enable-error-stack -R TARGET_FILE tdatareg.h5)

@@ -448,6 +448,12 @@ Fixes GitHub issue #6919.
 
 ## Tools
 
+### Fixed the size of `H5T_NATIVE_LONG` data in `h5import`
+
+   With a configuration file that gives the datatype as `H5T_NATIVE_LONG` or
+   `H5T_NATIVE_ULONG`, `h5import` read the input as 32-bit numbers, also on
+   platforms where a `long` has 64 bits. It now uses the size of a `long`.
+
 ### Fixed `h5diff` comparisons of `long double` and complex data
 
    `h5diff` could report that two equal `long double` values differ, with a

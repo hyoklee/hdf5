@@ -177,13 +177,25 @@ trim_quotes(const char *quoted)
     return trimmed;
 }
 
+/* Gives the scanner the next part of the text that it has not read yet, and
+ * 0 when there is no more: the scanner reads on past the end of a name that
+ * is the start of a longer name, such as H5T_NATIVE_DOUBLE, and would
+ * otherwise get the whole text again and keep it for the next call.
+ */
 static int my_yyinput(char *buf, int max_size)
 {
-   int ret;
+   size_t ret = input_len;
 
-   memcpy(buf, myinput, input_len);
-   ret = (int)input_len;
-   return ret;
+   if (max_size <= 0)
+       return 0;
+   if (ret > (size_t)max_size)
+       ret = (size_t)max_size;
+
+   memcpy(buf, myinput, ret);
+   myinput   += ret;
+   input_len -= ret;
+
+   return (int)ret;
 }
 
 int H5LTyyerror(const char *msg)

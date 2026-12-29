@@ -89,6 +89,16 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed the check for duplicate addresses in sorted vector and selection I/O requests
+
+   `H5FD_sort_vector_io_req()` and `H5FD_sort_selection_io_req()`, which the
+   MPI-IO driver uses, are meant to fail for a request with two entries at
+   one address. For a request that was not in order, the check compared the
+   entries of the unsorted array, so it only found duplicates that were next
+   to each other there. Other duplicates failed an assertion in debug builds
+   and were not detected in production builds. The sorted entries are now
+   compared.
+
 ### Fixed a division by zero when opening a chunked dataset with a zero-sized chunk dimension
 
    `H5D__chunk_set_info_real()` computed the number of chunks in each dimension by dividing
@@ -446,6 +456,25 @@ Fixes GitHub issue #6919.
    for was left at the count of the filter before, so the values of the SZIP
    filter were not all read. The count is now set for each filter.
 
+### Fixed `h5diff` comparisons of `long double` and complex data
+
+   `h5diff` could report that two equal `long double` values differ, with a
+   difference of 0. It compared the bytes of the values, and on platforms where
+   a `long double` has padding bytes, such as x86-64, those bytes can differ
+   between equal values. The values are now compared.
+
+   With the `--relative` option, `h5diff` did not report a difference between
+   complex numbers when the real part was zero in the first object and not zero
+   in the second, unless the imaginary parts differed enough. Such numbers are
+   now reported as not comparable, like real numbers are.
+
+### Fixed `h5diff` for 64-bit integers inside other datatypes where `long` has 32 bits
+
+   On a platform where `long` has 32 bits, such as Windows, `h5diff` failed
+   with an error when it compared 64-bit integers that are members of a
+   compound datatype or elements of an array or variable-length datatype. It
+   now compares them as `long long` values.
+
 ### Fixed a heap buffer over-read in h5diff when comparing fixed-length strings
 
    h5diff computed the length of fixed-length, null-terminated strings with `strlen()` and only
@@ -460,6 +489,17 @@ Fixes GitHub issue #6919.
 ## Fortran API
 
 ## High-Level Library
+
+### Fixed `H5LTtext_to_dtype()` returning the datatype of an earlier call
+
+   After a call of `H5LTtext_to_dtype()` with a text that ends in
+   `H5T_NATIVE_FLOAT`, `H5T_NATIVE_DOUBLE` or `H5T_NATIVE_LDOUBLE`, the next
+   call ignored its text and returned a datatype from the earlier text. Each of
+   these names is the start of a longer name, such as
+   `H5T_NATIVE_DOUBLE_COMPLEX`, so the scanner read on past the end of the
+   text, got the same text again and kept it for the next call. The scanner
+   now gets each text once and starts afresh for every call. The same change
+   fixes a buffer overflow in the scanner for a text of more than 16 KiB.
 
 ## Fortran High-Level APIs
 

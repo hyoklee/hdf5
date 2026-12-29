@@ -30,14 +30,14 @@
 #elif defined _MSC_VER                                            
 #pragma warning(push, 1)                                          
 #endif                                                            
-#line 1 "hl/src//H5LTanalyze.c"
+#line 2 "hl/src//H5LTanalyze.c"
 /* Quiet warnings about integer type macro redefinitions on Visual Studio
  * (MSVC doesn't define STDC_VERSION, but has inttypes.h). This is an
  * issue that is apparently fixed in flex 2.6.5.
  */
 #include <stdint.h>
 
-#line 8 "hl/src//H5LTanalyze.c"
+#line 9 "hl/src//H5LTanalyze.c"
 
 #define  YY_INT_ALIGNED short int
 
@@ -995,11 +995,12 @@ static int my_yyinput(char *, int);
 extern char *myinput;
 extern size_t input_len;
 
-#line 966 "hl/src//H5LTanalyze.c"
 #line 967 "hl/src//H5LTanalyze.c"
-
+/* The scanner never calls input() or unput(), so don't generate them
+ * (they would otherwise be flagged as unused functions)
+ */
 #define YY_NO_INPUT 1
-#define YY_NO_UNPUT 1
+#line 972 "hl/src//H5LTanalyze.c"
 
 #define INITIAL 0
 
@@ -1051,8 +1052,6 @@ extern int yywrap ( void );
 #endif
 
 #ifndef YY_NO_UNPUT
-    
-    static void yyunput ( int c, char *buf_ptr  );
     
 #endif
 
@@ -1208,10 +1207,10 @@ YY_DECL
 		}
 
 	{
-#line 53 "hl/src//H5LTanalyze.l"
+#line 58 "hl/src//H5LTanalyze.l"
 
 
-#line 1179 "hl/src//H5LTanalyze.c"
+#line 1182 "hl/src//H5LTanalyze.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -1270,377 +1269,377 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 55 "hl/src//H5LTanalyze.l"
+#line 60 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I8BE_TOKEN);}
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 56 "hl/src//H5LTanalyze.l"
+#line 61 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I8LE_TOKEN);}
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 57 "hl/src//H5LTanalyze.l"
+#line 62 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I16BE_TOKEN);}
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 58 "hl/src//H5LTanalyze.l"
+#line 63 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I16LE_TOKEN);}
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 59 "hl/src//H5LTanalyze.l"
+#line 64 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I32BE_TOKEN);}
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 60 "hl/src//H5LTanalyze.l"
+#line 65 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I32LE_TOKEN);}
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 61 "hl/src//H5LTanalyze.l"
+#line 66 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I64BE_TOKEN);}
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 62 "hl/src//H5LTanalyze.l"
+#line 67 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_I64LE_TOKEN);}
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 64 "hl/src//H5LTanalyze.l"
+#line 69 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U8BE_TOKEN);}
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 65 "hl/src//H5LTanalyze.l"
+#line 70 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U8LE_TOKEN);}
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 66 "hl/src//H5LTanalyze.l"
+#line 71 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U16BE_TOKEN);}
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 67 "hl/src//H5LTanalyze.l"
+#line 72 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U16LE_TOKEN);}
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 68 "hl/src//H5LTanalyze.l"
+#line 73 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U32BE_TOKEN);}
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 69 "hl/src//H5LTanalyze.l"
+#line 74 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U32LE_TOKEN);}
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 70 "hl/src//H5LTanalyze.l"
+#line 75 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U64BE_TOKEN);}
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 71 "hl/src//H5LTanalyze.l"
+#line 76 "hl/src//H5LTanalyze.l"
 {return hid(H5T_STD_U64LE_TOKEN);}
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 73 "hl/src//H5LTanalyze.l"
+#line 78 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_CHAR_TOKEN);}
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 74 "hl/src//H5LTanalyze.l"
+#line 79 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_SCHAR_TOKEN);}
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 75 "hl/src//H5LTanalyze.l"
+#line 80 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_UCHAR_TOKEN);}
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 76 "hl/src//H5LTanalyze.l"
+#line 81 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_SHORT_TOKEN);}
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 77 "hl/src//H5LTanalyze.l"
+#line 82 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_USHORT_TOKEN);}
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 78 "hl/src//H5LTanalyze.l"
+#line 83 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_INT_TOKEN);}
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 79 "hl/src//H5LTanalyze.l"
+#line 84 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_UINT_TOKEN);}
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 80 "hl/src//H5LTanalyze.l"
+#line 85 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_LONG_TOKEN);}
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 81 "hl/src//H5LTanalyze.l"
+#line 86 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_ULONG_TOKEN);}
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 82 "hl/src//H5LTanalyze.l"
+#line 87 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_LLONG_TOKEN);}
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 83 "hl/src//H5LTanalyze.l"
+#line 88 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_ULLONG_TOKEN);}
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 85 "hl/src//H5LTanalyze.l"
+#line 90 "hl/src//H5LTanalyze.l"
 {return hid(H5T_IEEE_F16BE_TOKEN);}
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 86 "hl/src//H5LTanalyze.l"
+#line 91 "hl/src//H5LTanalyze.l"
 {return hid(H5T_IEEE_F16LE_TOKEN);}
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 87 "hl/src//H5LTanalyze.l"
+#line 92 "hl/src//H5LTanalyze.l"
 {return hid(H5T_IEEE_F32BE_TOKEN);}
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 88 "hl/src//H5LTanalyze.l"
+#line 93 "hl/src//H5LTanalyze.l"
 {return hid(H5T_IEEE_F32LE_TOKEN);}
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 89 "hl/src//H5LTanalyze.l"
+#line 94 "hl/src//H5LTanalyze.l"
 {return hid(H5T_IEEE_F64BE_TOKEN);}
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 90 "hl/src//H5LTanalyze.l"
+#line 95 "hl/src//H5LTanalyze.l"
 {return hid(H5T_IEEE_F64LE_TOKEN);}
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 91 "hl/src//H5LTanalyze.l"
+#line 96 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_BFLOAT16BE_TOKEN);}
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 92 "hl/src//H5LTanalyze.l"
+#line 97 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_BFLOAT16LE_TOKEN);}
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 93 "hl/src//H5LTanalyze.l"
+#line 98 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_F8E4M3_TOKEN);}
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 94 "hl/src//H5LTanalyze.l"
+#line 99 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_F8E5M2_TOKEN);}
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 95 "hl/src//H5LTanalyze.l"
+#line 100 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_F6E2M3_TOKEN);}
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 96 "hl/src//H5LTanalyze.l"
+#line 101 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_F6E3M2_TOKEN);}
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 97 "hl/src//H5LTanalyze.l"
+#line 102 "hl/src//H5LTanalyze.l"
 {return hid(H5T_FLOAT_F4E2M1_TOKEN);}
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 98 "hl/src//H5LTanalyze.l"
+#line 103 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_FLOAT16_TOKEN);}
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 99 "hl/src//H5LTanalyze.l"
+#line 104 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_FLOAT_TOKEN);}
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 100 "hl/src//H5LTanalyze.l"
+#line 105 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_DOUBLE_TOKEN);}
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 101 "hl/src//H5LTanalyze.l"
+#line 106 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_LDOUBLE_TOKEN);}
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 103 "hl/src//H5LTanalyze.l"
+#line 108 "hl/src//H5LTanalyze.l"
 {return hid(H5T_COMPLEX_IEEE_F16BE_TOKEN);}
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 104 "hl/src//H5LTanalyze.l"
+#line 109 "hl/src//H5LTanalyze.l"
 {return hid(H5T_COMPLEX_IEEE_F16LE_TOKEN);}
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 105 "hl/src//H5LTanalyze.l"
+#line 110 "hl/src//H5LTanalyze.l"
 {return hid(H5T_COMPLEX_IEEE_F32BE_TOKEN);}
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 106 "hl/src//H5LTanalyze.l"
+#line 111 "hl/src//H5LTanalyze.l"
 {return hid(H5T_COMPLEX_IEEE_F32LE_TOKEN);}
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 107 "hl/src//H5LTanalyze.l"
+#line 112 "hl/src//H5LTanalyze.l"
 {return hid(H5T_COMPLEX_IEEE_F64BE_TOKEN);}
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 108 "hl/src//H5LTanalyze.l"
+#line 113 "hl/src//H5LTanalyze.l"
 {return hid(H5T_COMPLEX_IEEE_F64LE_TOKEN);}
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 109 "hl/src//H5LTanalyze.l"
+#line 114 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_FLOAT_COMPLEX_TOKEN);}
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 110 "hl/src//H5LTanalyze.l"
+#line 115 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_DOUBLE_COMPLEX_TOKEN);}
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 111 "hl/src//H5LTanalyze.l"
+#line 116 "hl/src//H5LTanalyze.l"
 {return hid(H5T_NATIVE_LDOUBLE_COMPLEX_TOKEN);}
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 113 "hl/src//H5LTanalyze.l"
+#line 118 "hl/src//H5LTanalyze.l"
 {return token(H5T_STRING_TOKEN);}
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 114 "hl/src//H5LTanalyze.l"
+#line 119 "hl/src//H5LTanalyze.l"
 {return token(STRSIZE_TOKEN);}
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 115 "hl/src//H5LTanalyze.l"
+#line 120 "hl/src//H5LTanalyze.l"
 {return token(STRPAD_TOKEN);}
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 116 "hl/src//H5LTanalyze.l"
+#line 121 "hl/src//H5LTanalyze.l"
 {return token(CSET_TOKEN);}
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 117 "hl/src//H5LTanalyze.l"
+#line 122 "hl/src//H5LTanalyze.l"
 {return token(CTYPE_TOKEN);}
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 118 "hl/src//H5LTanalyze.l"
+#line 123 "hl/src//H5LTanalyze.l"
 {return token(H5T_STR_NULLTERM_TOKEN);}
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 119 "hl/src//H5LTanalyze.l"
+#line 124 "hl/src//H5LTanalyze.l"
 {return token(H5T_STR_NULLPAD_TOKEN);}
 	YY_BREAK
 case 61:
 YY_RULE_SETUP
-#line 120 "hl/src//H5LTanalyze.l"
+#line 125 "hl/src//H5LTanalyze.l"
 {return token(H5T_STR_SPACEPAD_TOKEN);}
 	YY_BREAK
 case 62:
 YY_RULE_SETUP
-#line 121 "hl/src//H5LTanalyze.l"
+#line 126 "hl/src//H5LTanalyze.l"
 {return token(H5T_CSET_ASCII_TOKEN);}
 	YY_BREAK
 case 63:
 YY_RULE_SETUP
-#line 122 "hl/src//H5LTanalyze.l"
+#line 127 "hl/src//H5LTanalyze.l"
 {return token(H5T_CSET_UTF8_TOKEN);}
 	YY_BREAK
 case 64:
 YY_RULE_SETUP
-#line 123 "hl/src//H5LTanalyze.l"
+#line 128 "hl/src//H5LTanalyze.l"
 {return token(H5T_C_S1_TOKEN);}
 	YY_BREAK
 case 65:
 YY_RULE_SETUP
-#line 124 "hl/src//H5LTanalyze.l"
+#line 129 "hl/src//H5LTanalyze.l"
 {return token(H5T_FORTRAN_S1_TOKEN);}
 	YY_BREAK
 case 66:
 YY_RULE_SETUP
-#line 125 "hl/src//H5LTanalyze.l"
+#line 130 "hl/src//H5LTanalyze.l"
 {return token(H5T_VARIABLE_TOKEN);}
 	YY_BREAK
 case 67:
 YY_RULE_SETUP
-#line 127 "hl/src//H5LTanalyze.l"
+#line 132 "hl/src//H5LTanalyze.l"
 {return token(H5T_COMPOUND_TOKEN);}
 	YY_BREAK
 case 68:
 YY_RULE_SETUP
-#line 128 "hl/src//H5LTanalyze.l"
+#line 133 "hl/src//H5LTanalyze.l"
 {return token(H5T_ENUM_TOKEN);}
 	YY_BREAK
 case 69:
 YY_RULE_SETUP
-#line 129 "hl/src//H5LTanalyze.l"
+#line 134 "hl/src//H5LTanalyze.l"
 {return token(H5T_ARRAY_TOKEN);}
 	YY_BREAK
 case 70:
 YY_RULE_SETUP
-#line 130 "hl/src//H5LTanalyze.l"
+#line 135 "hl/src//H5LTanalyze.l"
 {return token(H5T_VLEN_TOKEN);}
 	YY_BREAK
 case 71:
 YY_RULE_SETUP
-#line 131 "hl/src//H5LTanalyze.l"
+#line 136 "hl/src//H5LTanalyze.l"
 {return token(H5T_COMPLEX_TOKEN);}
 	YY_BREAK
 case 72:
 YY_RULE_SETUP
-#line 133 "hl/src//H5LTanalyze.l"
+#line 138 "hl/src//H5LTanalyze.l"
 {return token(H5T_OPAQUE_TOKEN);}
 	YY_BREAK
 case 73:
 YY_RULE_SETUP
-#line 134 "hl/src//H5LTanalyze.l"
+#line 139 "hl/src//H5LTanalyze.l"
 {return token(OPQ_SIZE_TOKEN);}
 	YY_BREAK
 case 74:
 YY_RULE_SETUP
-#line 135 "hl/src//H5LTanalyze.l"
+#line 140 "hl/src//H5LTanalyze.l"
 {return token(OPQ_TAG_TOKEN);}
 	YY_BREAK
 case 75:
 YY_RULE_SETUP
-#line 137 "hl/src//H5LTanalyze.l"
+#line 142 "hl/src//H5LTanalyze.l"
 {
                         H5LTyylval.ival = atoi(yytext);
                         return NUMBER;
@@ -1649,7 +1648,7 @@ YY_RULE_SETUP
 case 76:
 /* rule 76 can match eol */
 YY_RULE_SETUP
-#line 142 "hl/src//H5LTanalyze.l"
+#line 147 "hl/src//H5LTanalyze.l"
 {
                     H5LTyylval.sval = trim_quotes(yytext);
                     return STRING;
@@ -1657,46 +1656,46 @@ YY_RULE_SETUP
 	YY_BREAK
 case 77:
 YY_RULE_SETUP
-#line 147 "hl/src//H5LTanalyze.l"
+#line 152 "hl/src//H5LTanalyze.l"
 {return token('{');}
 	YY_BREAK
 case 78:
 YY_RULE_SETUP
-#line 148 "hl/src//H5LTanalyze.l"
+#line 153 "hl/src//H5LTanalyze.l"
 {return token('}');}
 	YY_BREAK
 case 79:
 YY_RULE_SETUP
-#line 149 "hl/src//H5LTanalyze.l"
+#line 154 "hl/src//H5LTanalyze.l"
 {return token('[');}
 	YY_BREAK
 case 80:
 YY_RULE_SETUP
-#line 150 "hl/src//H5LTanalyze.l"
+#line 155 "hl/src//H5LTanalyze.l"
 {return token(']');}
 	YY_BREAK
 case 81:
 YY_RULE_SETUP
-#line 151 "hl/src//H5LTanalyze.l"
+#line 156 "hl/src//H5LTanalyze.l"
 {return token(':');}
 	YY_BREAK
 case 82:
 YY_RULE_SETUP
-#line 152 "hl/src//H5LTanalyze.l"
+#line 157 "hl/src//H5LTanalyze.l"
 {return token(';');}
 	YY_BREAK
 case 83:
 /* rule 83 can match eol */
 YY_RULE_SETUP
-#line 153 "hl/src//H5LTanalyze.l"
+#line 158 "hl/src//H5LTanalyze.l"
 ;
 	YY_BREAK
 case 84:
 YY_RULE_SETUP
-#line 155 "hl/src//H5LTanalyze.l"
+#line 160 "hl/src//H5LTanalyze.l"
 ECHO;
 	YY_BREAK
-#line 1664 "hl/src//H5LTanalyze.c"
+#line 1667 "hl/src//H5LTanalyze.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -2031,43 +2030,6 @@ static int yy_get_next_buffer (void)
 }
 
 #ifndef YY_NO_UNPUT
-
-    static void yyunput (int c, char * yy_bp )
-{
-	char *yy_cp;
-    
-    yy_cp = (yy_c_buf_p);
-
-	/* undo effects of setting up yytext */
-	*yy_cp = (yy_hold_char);
-
-	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
-		{ /* need to shift things up to make room */
-		/* +2 for EOB chars. */
-		int number_to_move = (yy_n_chars) + 2;
-		char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
-					YY_CURRENT_BUFFER_LVALUE->yy_buf_size + 2];
-		char *source =
-				&YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[number_to_move];
-
-		while ( source > YY_CURRENT_BUFFER_LVALUE->yy_ch_buf )
-			*--dest = *--source;
-
-		yy_cp += (int) (dest - source);
-		yy_bp += (int) (dest - source);
-		YY_CURRENT_BUFFER_LVALUE->yy_n_chars =
-			(yy_n_chars) = (int) YY_CURRENT_BUFFER_LVALUE->yy_buf_size;
-
-		if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
-			YY_FATAL_ERROR( "flex scanner push-back overflow" );
-		}
-
-	*--yy_cp = (char) c;
-
-	(yytext_ptr) = yy_bp;
-	(yy_hold_char) = *yy_cp;
-	(yy_c_buf_p) = yy_cp;
-}
 
 #endif
 
@@ -2701,7 +2663,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 155 "hl/src//H5LTanalyze.l"
+#line 160 "hl/src//H5LTanalyze.l"
 
 
 /* Allocate a copy of `quoted` with the double quote character at
@@ -2722,13 +2684,25 @@ trim_quotes(const char *quoted)
     return trimmed;
 }
 
+/* Gives the scanner the next part of the text that it has not read yet, and
+ * 0 when there is no more: the scanner reads on past the end of a name that
+ * is the start of a longer name, such as H5T_NATIVE_DOUBLE, and would
+ * otherwise get the whole text again and keep it for the next call.
+ */
 static int my_yyinput(char *buf, int max_size)
 {
-   int ret;
+   size_t ret = input_len;
 
-   memcpy(buf, myinput, input_len);
-   ret = (int)input_len;
-   return ret;
+   if (max_size <= 0)
+       return 0;
+   if (ret > (size_t)max_size)
+       ret = (size_t)max_size;
+
+   memcpy(buf, myinput, ret);
+   myinput   += ret;
+   input_len -= ret;
+
+   return (int)ret;
 }
 
 int H5LTyyerror(const char *msg)

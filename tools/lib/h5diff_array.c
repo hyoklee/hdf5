@@ -1330,9 +1330,14 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
              *-------------------------------------------------------------------------
              */
             else if (type_size == 8 && type_sign != H5T_SGN_NONE) {
-                if (type_size != sizeof(long))
-                    H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Type size is not long size");
+#if H5_SIZEOF_LONG == 8
                 nfound += diff_long_element(mem1, mem2, elemtno, opts);
+#else
+                /* long has 4 bytes on some platforms, such as Windows */
+                if (type_size != sizeof(long long))
+                    H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Type size is not long long size");
+                nfound += diff_llong_element(mem1, mem2, elemtno, opts);
+#endif
             } /*H5T_NATIVE_LONG*/
 
             /*-------------------------------------------------------------------------
@@ -1340,9 +1345,13 @@ diff_datum(void *_mem1, void *_mem2, hsize_t elemtno, diff_opt_t *opts, hid_t co
              *-------------------------------------------------------------------------
              */
             else if (type_size == 8 && type_sign == H5T_SGN_NONE) {
-                if (type_size != sizeof(unsigned long))
-                    H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Type size is not unsigned long size");
+#if H5_SIZEOF_LONG == 8
                 nfound += diff_ulong_element(mem1, mem2, elemtno, opts);
+#else
+                if (type_size != sizeof(unsigned long long))
+                    H5TOOLS_GOTO_ERROR(H5DIFF_ERR, "Type size is not unsigned long long size");
+                nfound += diff_ullong_element(mem1, mem2, elemtno, opts);
+#endif
             } /*H5T_NATIVE_ULONG*/
 
 #if H5_SIZEOF_LONG_LONG != 8
@@ -2713,13 +2722,16 @@ diff_float_complex(float real1, float imag1, float real2, float imag2, hsize_t e
         /* both not NaN, do the comparison */
         if ((!isnan1 && !isnan2)) {
             double per_real, per_imag;
+            bool   real_not_comparable;
 
+            /* The real part cannot be compared when only the first one is zero */
             PER(real1, real2);
-            per_real = per;
+            per_real            = per;
+            real_not_comparable = (not_comparable && !both_zero);
             PER(imag1, imag2);
             per_imag = per;
 
-            if (not_comparable && !both_zero) {
+            if (real_not_comparable || (not_comparable && !both_zero)) {
                 opts->print_percentage = 1;
                 print_pos(opts, elem_idx, 0);
                 if (print_data(opts)) {
@@ -2782,13 +2794,16 @@ diff_float_complex(float real1, float imag1, float real2, float imag2, hsize_t e
         /* both not NaN, do the comparison */
         if (!isnan1 && !isnan2) {
             double per_real, per_imag;
+            bool   real_not_comparable;
 
+            /* The real part cannot be compared when only the first one is zero */
             PER(real1, real2);
-            per_real = per;
+            per_real            = per;
+            real_not_comparable = (not_comparable && !both_zero);
             PER(imag1, imag2);
             per_imag = per;
 
-            if (not_comparable && !both_zero) {
+            if (real_not_comparable || (not_comparable && !both_zero)) {
                 opts->print_percentage = 1;
                 print_pos(opts, elem_idx, 0);
                 if (print_data(opts)) {
@@ -2944,13 +2959,16 @@ diff_double_complex(double real1, double imag1, double real2, double imag2, hsiz
         /* both not NaN, do the comparison */
         if ((!isnan1 && !isnan2)) {
             double per_real, per_imag;
+            bool   real_not_comparable;
 
+            /* The real part cannot be compared when only the first one is zero */
             PER(real1, real2);
-            per_real = per;
+            per_real            = per;
+            real_not_comparable = (not_comparable && !both_zero);
             PER(imag1, imag2);
             per_imag = per;
 
-            if (not_comparable && !both_zero) {
+            if (real_not_comparable || (not_comparable && !both_zero)) {
                 opts->print_percentage = 1;
                 print_pos(opts, elem_idx, 0);
                 if (print_data(opts)) {
@@ -3011,13 +3029,16 @@ diff_double_complex(double real1, double imag1, double real2, double imag2, hsiz
         /* both not NaN, do the comparison */
         if (!isnan1 && !isnan2) {
             double per_real, per_imag;
+            bool   real_not_comparable;
 
+            /* The real part cannot be compared when only the first one is zero */
             PER(real1, real2);
-            per_real = per;
+            per_real            = per;
+            real_not_comparable = (not_comparable && !both_zero);
             PER(imag1, imag2);
             per_imag = per;
 
-            if (not_comparable && !both_zero) {
+            if (real_not_comparable || (not_comparable && !both_zero)) {
                 opts->print_percentage = 1;
                 print_pos(opts, elem_idx, 0);
                 if (print_data(opts)) {
@@ -3171,13 +3192,16 @@ diff_ldouble_complex(long double real1, long double imag1, long double real2, lo
         /* both not NaN, do the comparison */
         if ((!isnan1 && !isnan2)) {
             double per_real, per_imag;
+            bool   real_not_comparable;
 
+            /* The real part cannot be compared when only the first one is zero */
             PER(real1, real2);
-            per_real = per;
+            per_real            = per;
+            real_not_comparable = (not_comparable && !both_zero);
             PER(imag1, imag2);
             per_imag = per;
 
-            if (not_comparable && !both_zero) {
+            if (real_not_comparable || (not_comparable && !both_zero)) {
                 opts->print_percentage = 1;
                 print_pos(opts, elem_idx, 0);
                 if (print_data(opts)) {
@@ -3238,13 +3262,16 @@ diff_ldouble_complex(long double real1, long double imag1, long double real2, lo
         /* both not NaN, do the comparison */
         if (!isnan1 && !isnan2) {
             double per_real, per_imag;
+            bool   real_not_comparable;
 
+            /* The real part cannot be compared when only the first one is zero */
             PER(real1, real2);
-            per_real = per;
+            per_real            = per;
+            real_not_comparable = (not_comparable && !both_zero);
             PER(imag1, imag2);
             per_imag = per;
 
-            if (not_comparable && !both_zero) {
+            if (real_not_comparable || (not_comparable && !both_zero)) {
                 opts->print_percentage = 1;
                 print_pos(opts, elem_idx, 0);
                 if (print_data(opts)) {
@@ -4422,8 +4449,10 @@ equal_ldouble(long double value, long double expected, diff_opt_t *opts)
             return true;
     }
     else {
-        /* Check bits */
-        if (!memcmp(&value, &expected, sizeof(long double)))
+        /* Check the values, not the bytes: a long double can have padding
+         * bytes, which hold anything
+         */
+        if (!(value < expected) && !(value > expected))
             return true;
     }
 

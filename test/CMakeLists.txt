@@ -475,7 +475,9 @@ set (H5_TESTS
     istore
     bittests
     byte_cursor
+    trace_args
     ohdr_trunc
+    mdebug
     dt_arith
     page_buffer
     dtypes
@@ -508,6 +510,7 @@ set (H5_TESTS
     enc_dec_plist_cross_platform
     getname
     vfd
+    vfd_selection
     hdfs
     #mirror_vfd # multiple source
     ntypes
@@ -525,6 +528,7 @@ set (H5_TESTS
     cork
     swmr
     vol
+    vol_callbacks
     timer
     cmpd_dtransform
     event_set

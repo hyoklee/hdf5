@@ -44,6 +44,9 @@ set (HDF5_XML_REFERENCE_ONLY_FILES
 )
 
 set (HDF5_XML_REFERENCE_TEST_FILES
+    binfp64.h5
+    h5repack_refs.h5
+    h5stat_filters.h5
     tall.h5
     tarray1.h5
     tarray2.h5
@@ -55,6 +58,7 @@ set (HDF5_XML_REFERENCE_TEST_FILES
     tbfloat16_be.h5
     tcompound.h5
     tcompound_complex.h5
+    tcomplex.h5
     tdatareg.h5
     tdset.h5
     tempty.h5
@@ -79,9 +83,13 @@ set (HDF5_XML_REFERENCE_TEST_FILES
     tvldtypes3.h5
     tvldtypes4.h5
     tvldtypes5.h5
+    tvlenstr_array.h5
     tvlstr.h5
 )
 set (HDF5_XML_REFERENCE_FILES
+    binfp64.h5.xml
+    h5repack_refs.h5.xml
+    h5stat_filters.h5.xml
     tall.h5.xml
     tall-2A.h5.xml
     tarray1.h5.xml
@@ -95,6 +103,7 @@ set (HDF5_XML_REFERENCE_FILES
     tbitfields_be.h5.xml
     tbitfields_le.h5.xml
     tcompound_complex.h5.xml
+    tcomplex.h5.xml
     tcompound.h5.xml
     tcompound2.h5.xml
     tdatareg.h5.xml
@@ -151,6 +160,7 @@ set (HDF5_XML_REFERENCE_FILES
     tvldtypes3.h5.xml
     tvldtypes4.h5.xml
     tvldtypes5.h5.xml
+    tvlenstr_array.h5.xml
     tvlstr.h5.xml
 )
 
@@ -316,3 +326,29 @@ ADD_XML_H5_TEST (tfpformat.h5 0 -u -m %.7f tfpformat.h5)
 # test for HDFFV-10256 issue
 ADD_XML_H5_TEST (test35.nc 0 test35.nc)
 
+# tests for filters, fill values and storage layouts of every kind, without the data
+ADD_XML_H5_TEST (h5stat_filters.h5 0 -H h5stat_filters.h5)
+
+# tests for complex number types, without the data. The fill value of the
+# long double complex dataset is printed with LDBL_DIG digits, and the
+# expected output has the 18 digits of the x87 extended precision format.
+include (CheckCSourceCompiles)
+check_c_source_compiles ("
+#include <float.h>
+#if LDBL_DIG != 18
+#error long double does not have 18 decimal digits
+#endif
+int main(void) { return 0; }
+" H5_LDOUBLE_HAS_18_DIGITS)
+if (H5_LDOUBLE_HAS_18_DIGITS)
+  ADD_XML_H5_TEST (tcomplex.h5 0 -H tcomplex.h5)
+endif ()
+
+# tests for a fill value and data of a floating-point type (the data is
+# compressed with deflate), for arrays of variable-length strings and for
+# references in attributes
+if (H5_HAVE_FILTER_DEFLATE)
+  ADD_XML_H5_TEST (binfp64.h5 0 binfp64.h5)
+endif ()
+ADD_XML_H5_TEST (tvlenstr_array.h5 0 tvlenstr_array.h5)
+ADD_XML_H5_TEST (h5repack_refs.h5 0 h5repack_refs.h5)

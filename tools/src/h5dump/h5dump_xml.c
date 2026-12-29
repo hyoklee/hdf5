@@ -3423,8 +3423,12 @@ check_filters(hid_t dcpl)
     if (nfilt <= 0)
         return;
     for (i = 0; i < nfilt; i++) {
-        filter = H5Pget_filter2(dcpl, (unsigned)i, &flags, (size_t *)&cd_nelmts, cd_values, (size_t)120,
-                                namebuf, NULL);
+        /* The number of values is that of the buffer on input and that of
+         * the filter on output, so it is set again for each filter
+         */
+        cd_nelmts = DEFAULT_CDELEMTS;
+        filter    = H5Pget_filter2(dcpl, (unsigned)i, &flags, (size_t *)&cd_nelmts, cd_values, (size_t)120,
+                                   namebuf, NULL);
         if (filter == H5Z_FILTER_DEFLATE) {
             ctx.indent_level++;
             ctx.need_prefix = true;

@@ -448,6 +448,14 @@ Fixes GitHub issue #6919.
 
 ## Tools
 
+### Fixed the SZIP parameters in the XML output of `h5dump`
+
+   For a dataset with another filter before SZIP, such as shuffle,
+   `h5dump --xml` printed SZIP parameters that the dataset does not have, for
+   example `Pixels_per_block="0"`. The number of filter values that it asked
+   for was left at the count of the filter before, so the values of the SZIP
+   filter were not all read. The count is now set for each filter.
+
 ### Fixed the size of `H5T_NATIVE_LONG` data in `h5import`
 
    With a configuration file that gives the datatype as `H5T_NATIVE_LONG` or

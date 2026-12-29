@@ -9,12 +9,13 @@
 # If you do not have access to either file, you may request a copy from
 # help@hdfgroup.org.
 #
-# Runs h5stat, h5diff, h5mkgrp, h5repart, h5copy and h5format_convert with
-# options that their own tests do not use, and with invalid values of
-# options. Only the exit code is checked.
+# Runs h5stat, h5diff, h5mkgrp, h5repart, h5copy, h5format_convert, h5dump,
+# h5jam and h5unjam with options that their own tests do not use, and with
+# invalid values of options. Only the exit code is checked.
 #
 # Arguments:
-#   H5STAT, H5DIFF, H5MKGRP, H5REPART, H5COPY, H5FORMAT_CONVERT - the tools
+#   H5STAT, H5DIFF, H5MKGRP, H5REPART, H5COPY, H5FORMAT_CONVERT, H5DUMP,
+#   H5JAM, H5UNJAM - the tools
 #   EMULATOR  - the emulator to run the tools with, if any
 #   FILES_DIR - the directory with the HDF5 test files of the tools
 #   WORK_DIR  - a directory for the files that the tools write; it is
@@ -23,7 +24,7 @@
 
 cmake_minimum_required (VERSION 3.26)
 
-foreach (arg H5STAT H5DIFF H5MKGRP H5REPART H5COPY H5FORMAT_CONVERT FILES_DIR WORK_DIR)
+foreach (arg H5STAT H5DIFF H5MKGRP H5REPART H5COPY H5FORMAT_CONVERT H5DUMP H5JAM H5UNJAM FILES_DIR WORK_DIR)
   if (NOT ${arg})
     message (FATAL_ERROR "Require ${arg} to be defined")
   endif ()
@@ -31,7 +32,8 @@ endforeach ()
 
 file (REMOVE_RECURSE "${WORK_DIR}")
 file (MAKE_DIRECTORY "${WORK_DIR}")
-file (COPY "${FILES_DIR}/h5repack_layout.h5" DESTINATION "${WORK_DIR}")
+file (COPY "${FILES_DIR}/h5repack_layout.h5" "${FILES_DIR}/tall.h5" DESTINATION "${WORK_DIR}")
+file (WRITE "${WORK_DIR}/userblock.txt" "user block text\n")
 
 set (STAT_FILE "${FILES_DIR}/h5stat_filters.h5")
 set (DIFF_FILES "${FILES_DIR}/h5diff_basic1.h5 ${FILES_DIR}/h5diff_basic2.h5")
@@ -119,6 +121,57 @@ set (test_cases
     "0|H5FORMAT_CONVERT|-n -v -d /dset1 h5repack_layout.h5"
     "1|H5FORMAT_CONVERT|-n -d /nosuch h5repack_layout.h5"
     "1|H5FORMAT_CONVERT|-E nosuch.h5"
+
+    "0|H5DUMP|-V"
+    "0|H5DUMP|-i tall.h5"
+    "0|H5DUMP|--vol-value=0 --vfd-value=0 tall.h5"
+    "0|H5DUMP|--vol-name=native --vol-info= --vfd-name=sec2 --vfd-info=x tall.h5"
+    "1|H5DUMP|--vol-name=bogus tall.h5"
+    "1|H5DUMP|--vfd-name=bogus tall.h5"
+    "1|H5DUMP|--bogus-option tall.h5"
+    "0|H5DUMP|-m %g --lformat=%Lg -w 0 ${FILES_DIR}/tcomplex.h5"
+    "0|H5DUMP|-m %g -w 0 ${FILES_DIR}/tldouble.h5"
+    "0|H5DUMP|-m %a,%ai ${FILES_DIR}/tcomplex.h5"
+    "0|H5DUMP|-w 0 -y -e ${FILES_DIR}/tstr.h5"
+    "0|H5DUMP|-w 0 -r -R ${FILES_DIR}/tdatareg.h5"
+    "0|H5DUMP|-p -A 0 ${FILES_DIR}/h5repack_attr_refs.h5"
+    "1|H5DUMP|-B -M 0,1 -N /nosuch tall.h5"
+    "1|H5DUMP|-d /nosuch -g /nosuch -a /nosuch -t /nosuch -l /nosuch tall.h5"
+    "0|H5DUMP|--vds-view-first-missing --vds-gap-size=2 ${FILES_DIR}/vds/1_vds.h5"
+    "0|H5DUMP|-O dump1.ddl -o dump1.txt tall.h5"
+    "0|H5DUMP|-O -o dump2.txt -y tall.h5"
+    "0|H5DUMP|-x -u -D http://x/y.dtd tall.h5"
+    "0|H5DUMP|-x -X ns: tall.h5"
+    "0|H5DUMP|-d /g1/g1.1/dset1.1.1 -s 0,0 -S 2,2 -c 2,2 -k 1,1 tall.h5"
+    "0|H5DUMP|-d /g1/g1.1/dset1.1.1 -s 100,100 tall.h5"
+    "1|H5DUMP|-d /g1/g1.1/dset1.1.1 -s 0 -c 1,1,1 tall.h5"
+    "0|H5DUMP|-n 1 tall.h5"
+    "0|H5DUMP|-f sec2 tall.h5"
+    "1|H5DUMP|-f bogus tall.h5"
+    "1|H5DUMP|-E=2 nosuch.h5"
+    "0|H5DUMP|--page-buffer-size=8192 tall.h5"
+
+    "0|H5JAM|-V"
+    "0|H5JAM|-h"
+    "1|H5JAM|--bogus"
+    "0|H5JAM|-i tall.h5 -u userblock.txt -o jam1.h5"
+    "0|H5JAM|-i jam1.h5 -u userblock.txt -o jam2.h5 --clobber"
+    "0|H5JAM|-i jam1.h5 -u userblock.txt"
+    "1|H5JAM|-i nosuch.h5 -u userblock.txt -o jam3.h5"
+    "1|H5JAM|-i tall.h5 -u nosuch.txt -o jam3.h5"
+    "1|H5JAM|-i tall.h5 -o jam3.h5"
+    "1|H5JAM|-u userblock.txt"
+    "1|H5JAM|-i userblock.txt -u userblock.txt -o jam4.h5"
+
+    "0|H5UNJAM|-V"
+    "0|H5UNJAM|-h"
+    "1|H5UNJAM|--bogus"
+    "0|H5UNJAM|-i jam1.h5 -u unjam1.txt -o unjam1.h5"
+    "0|H5UNJAM|-i jam1.h5 -o unjam2.h5"
+    "0|H5UNJAM|-i tall.h5 -u unjam3.txt -o unjam3.h5"
+    "1|H5UNJAM|-i nosuch.h5 -o unjam4.h5"
+    "1|H5UNJAM|-u unjam5.txt"
+    "1|H5UNJAM|-i userblock.txt -o unjam6.h5"
 )
 
 foreach (test_case ${test_cases})

@@ -1819,6 +1819,13 @@ main(void)
     if (H5Pset_fapl_sec2(fapl_id) < 0)
         goto error;
 
+    /* The test reads the files while the library has them open. Where file
+     * locks are mandatory, as on Windows, the lock of the library would
+     * make those reads fail.
+     */
+    if (H5Pset_file_locking(fapl_id, false, true) < 0)
+        goto error;
+
     if (NULL == (out_g = fopen(OUTPUT_FILENAME, "w+")))
         goto error;
 

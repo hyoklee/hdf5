@@ -528,6 +528,7 @@ set (H5_TESTS
     cork
     swmr
     vol
+    vol_callbacks
     timer
     cmpd_dtransform
     event_set

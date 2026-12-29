@@ -352,3 +352,28 @@ if (H5_HAVE_FILTER_DEFLATE)
 endif ()
 ADD_XML_H5_TEST (tvlenstr_array.h5 0 tvlenstr_array.h5)
 ADD_XML_H5_TEST (h5repack_refs.h5 0 h5repack_refs.h5)
+
+##############################################################################
+###    X M L  O P T I O N  T E S T S
+##############################################################################
+# Runs h5dump with XML output, a floating-point format and a narrow line on
+# files of the other tools' tests, with the data. The tests above dump only the
+# headers of these files or do not use them. Only the exit code is checked.
+macro (ADD_XML_OPTION_TEST testfile)
+  if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+    add_test (
+        NAME H5DUMP_XML-options-${testfile}
+        COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} $<TARGET_FILE:h5dump> -m %g -w 30 -x "${HDF5_TOOLS_TST_DIR}/testfiles/${testfile}"
+    )
+    if ("H5DUMP_XML-options-${testfile}" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+      set_tests_properties (H5DUMP_XML-options-${testfile} PROPERTIES DISABLED true)
+    endif ()
+  endif ()
+endmacro ()
+
+ADD_XML_OPTION_TEST (tcomplex.h5)
+if (H5_HAVE_FILTER_DEFLATE)
+  ADD_XML_OPTION_TEST (h5stat_filters.h5)
+endif ()
+ADD_XML_OPTION_TEST (h5repack_attr_refs.h5)
+ADD_XML_OPTION_TEST (h5diff_dset1.h5)

@@ -921,7 +921,6 @@ test_from_selection(hid_t fapl_id, const char *name, write_func_t write_func, re
     if (ret >= 0)
         TEST_ERROR;
 
-
     for (u = 0; u < 3; u++) {
         if (H5Sclose(mem_space_ids[u]) < 0)
             TEST_ERROR;

@@ -113,6 +113,13 @@ We would like to thank the many HDF5 community members who contributed to this r
 
    See also GitHub issues #578 and #583.
 
+### Fixed crashes when a connector or driver name is a null pointer
+
+   `H5VLis_connector_registered_by_name()`, `H5VLget_connector_id_by_name()`
+   and `H5FDis_driver_registered_by_name()` used the name without checking
+   it, so a null pointer crashed the application. They now fail with an
+   error.
+
 ### Fixed H5Drefresh() on virtual datasets forgetting printf gap and virtual view
 
 Fixed a bug where calling H5Drefresh() on a virtual dataset in a file opened

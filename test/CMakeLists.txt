@@ -530,6 +530,7 @@ set (H5_TESTS
     vol
     vol_callbacks
     timer
+    misc_args
     cmpd_dtransform
     event_set
     onion

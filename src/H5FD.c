@@ -439,6 +439,8 @@ H5FDis_driver_registered_by_name(const char *driver_name)
     FUNC_ENTER_API(FAIL)
 
     /* Check if driver with this name is registered */
+    if (NULL == driver_name)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "no driver name");
     if ((ret_value = H5FD_is_driver_registered_by_name(driver_name, NULL)) < 0)
         HGOTO_ERROR(H5E_VFL, H5E_CANTGET, FAIL, "can't check if VFD is registered");
 

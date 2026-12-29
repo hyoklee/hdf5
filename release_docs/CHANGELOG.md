@@ -89,6 +89,16 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed the check for duplicate addresses in sorted vector and selection I/O requests
+
+   `H5FD_sort_vector_io_req()` and `H5FD_sort_selection_io_req()`, which the
+   MPI-IO driver uses, are meant to fail for a request with two entries at
+   one address. For a request that was not in order, the check compared the
+   entries of the unsorted array, so it only found duplicates that were next
+   to each other there. Other duplicates failed an assertion in debug builds
+   and were not detected in production builds. The sorted entries are now
+   compared.
+
 ### Fixed a division by zero when opening a chunked dataset with a zero-sized chunk dimension
 
    `H5D__chunk_set_info_real()` computed the number of chunks in each dimension by dividing

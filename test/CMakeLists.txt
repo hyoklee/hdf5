@@ -510,6 +510,7 @@ set (H5_TESTS
     enc_dec_plist_cross_platform
     getname
     vfd
+    vfd_selection
     hdfs
     #mirror_vfd # multiple source
     ntypes

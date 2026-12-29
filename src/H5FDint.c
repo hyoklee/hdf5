@@ -2650,15 +2650,12 @@ H5FD__sort_io_req_real(size_t count, haddr_t *addrs, bool *was_sorted, struct H5
         /* sort the srt_tmp array */
         qsort(*srt_tmp, count, sizeof(struct H5FD_srt_tmp_t), H5FD__srt_tmp_cmp);
 
-        /* verify no duplicate entries */
-        i = 1;
-
-        for (i = 1; i < count; i++) {
-            assert(H5_addr_lt((*srt_tmp)[i - 1].addr, (*srt_tmp)[i].addr));
-
-            if (H5_addr_eq(addrs[i - 1], addrs[i]))
+        /* verify no duplicate entries, which are next to each other now
+         * that the array is sorted
+         */
+        for (i = 1; i < count; i++)
+            if (H5_addr_eq((*srt_tmp)[i - 1].addr, (*srt_tmp)[i].addr))
                 HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "duplicate addrs in array");
-        }
     }
 
 done:

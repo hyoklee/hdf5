@@ -267,6 +267,8 @@ H5Pset_fapl_splitter(hid_t fapl_id, H5FD_splitter_vfd_config_t *vfd_config)
 
     H5FD_SPLITTER_LOG_CALL(__func__);
 
+    if (NULL == vfd_config)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "configuration pointer is null");
     if (H5FD_SPLITTER_MAGIC != vfd_config->magic)
         HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "invalid configuration (magic number mismatch)");
     if (H5FD_CURR_SPLITTER_VFD_CONFIG_VERSION != vfd_config->version)

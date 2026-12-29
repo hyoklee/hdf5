@@ -89,6 +89,12 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed a crash in `H5Pset_fapl_splitter()` with a null configuration
+
+   `H5Pset_fapl_splitter()` read the configuration that it was given without
+   checking the pointer, so a null pointer crashed the application. The
+   function now fails with an error.
+
 ### Fixed the check for duplicate addresses in sorted vector and selection I/O requests
 
    `H5FD_sort_vector_io_req()` and `H5FD_sort_selection_io_req()`, which the

@@ -714,6 +714,38 @@ if (HDF5_ENABLE_ROS3_VFD_DOCKER_PROXY)
 endif ()
 
 ##############################################################################
+###    O P T I O N  T E S T S
+##############################################################################
+# Runs h5ls with options on files of the other tools' tests. Together these
+# files have datatypes, filters, references and characters that the files of
+# the h5ls tests do not have. Only the exit code is checked.
+macro (ADD_H5_OPTION_TEST testfile)
+  if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+    string (REPLACE ";" "" option_test_suffix "${ARGN}")
+    set (option_test_name "H5LS-options-${testfile}${option_test_suffix}")
+    add_test (
+        NAME ${option_test_name}
+        COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} $<TARGET_FILE:h5ls> ${ARGN} "${HDF5_TOOLS_TST_DIR}/testfiles/${testfile}"
+    )
+    if ("${option_test_name}" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+      set_tests_properties (${option_test_name} PROPERTIES DISABLED true)
+    endif ()
+  endif ()
+endmacro ()
+
+ADD_H5_OPTION_TEST (h5repack_attr_refs.h5 -r -v -a -d -S)
+ADD_H5_OPTION_TEST (h5stat_filters.h5 -r -v -a -d -S)
+ADD_H5_OPTION_TEST (h5diff_strings1.h5 -r -v -a -d -S)
+ADD_H5_OPTION_TEST (h5diff_enum_invalid_values.h5 -r -v -a -d -S)
+ADD_H5_OPTION_TEST (h5copy_ref.h5 -r -d -e -x)
+ADD_H5_OPTION_TEST (tcomplex.h5 -r -d -s -w 200)
+ADD_H5_OPTION_TEST (h5repack_CVE-2018-14460.h5 -r -f -E -l)
+ADD_H5_OPTION_TEST (h5repack_nested_8bit_enum.h5 -r -v)
+ADD_H5_OPTION_TEST (charsets.h5 -r -v)
+ADD_H5_OPTION_TEST (h5diff_dtypes.h5 -r -v)
+ADD_H5_OPTION_TEST (tbitnopaque.h5 -r -v)
+
+##############################################################################
 ###    P L U G I N  T E S T S
 ##############################################################################
 if (BUILD_SHARED_LIBS)

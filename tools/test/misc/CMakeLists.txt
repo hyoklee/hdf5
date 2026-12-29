@@ -68,6 +68,27 @@ if (HDF5_ENABLE_FORMATTERS)
 endif ()
 
 if (HDF5_TEST_SERIAL)
+  # test for options of several tools that their own tests do not use
+  if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+    add_test (
+        NAME H5TOOLS-options
+        COMMAND "${CMAKE_COMMAND}"
+            -D "H5STAT=$<TARGET_FILE:h5stat>"
+            -D "H5DIFF=$<TARGET_FILE:h5diff>"
+            -D "H5MKGRP=$<TARGET_FILE:h5mkgrp>"
+            -D "H5REPART=$<TARGET_FILE:h5repart>"
+            -D "H5COPY=$<TARGET_FILE:h5copy>"
+            -D "H5FORMAT_CONVERT=$<TARGET_FILE:h5format_convert>"
+            -D "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+            -D "FILES_DIR=${HDF5_TOOLS_TST_DIR}/testfiles"
+            -D "WORK_DIR=${PROJECT_BINARY_DIR}/tools_options"
+            -P "${HDF5_TOOLS_TEST_MISC_SOURCE_DIR}/tools_options.cmake"
+    )
+    if ("H5TOOLS-options" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+      set_tests_properties (H5TOOLS-options PROPERTIES DISABLED true)
+    endif ()
+  endif ()
+
   include (CMakeTestsRepart.cmake)
   include (CMakeTestsClear.cmake)
   include (CMakeTestsMkgrp.cmake)

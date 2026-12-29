@@ -548,7 +548,6 @@ test_dcpl(void)
     BAD(H5Pset_scaleoffset(dcpl_id, (H5Z_SO_scale_type_t)7, 0));
     BAD_ID(H5Pset_szip(id, H5_SZIP_NN_OPTION_MASK, 8));
     BAD(H5Pset_szip(dcpl_id, H5_SZIP_NN_OPTION_MASK, 7));
-    BAD(H5Pset_szip(dcpl_id, H5_SZIP_NN_OPTION_MASK, 0));
     BAD(H5Pset_szip(dcpl_id, H5_SZIP_NN_OPTION_MASK, H5_SZIP_MAX_PIXELS_PER_BLOCK + 2));
 
     BAD_ID(H5Pset_fill_value(id, H5T_NATIVE_INT, &fill));

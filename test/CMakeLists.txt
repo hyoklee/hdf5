@@ -477,6 +477,7 @@ set (H5_TESTS
     byte_cursor
     trace_args
     ohdr_trunc
+    mdebug
     dt_arith
     page_buffer
     dtypes

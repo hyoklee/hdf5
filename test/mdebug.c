@@ -55,6 +55,12 @@
 /* Width of the field names in the output */
 #define FWIDTH 50
 
+/* The address of the object that owns a v2 B-tree, for B-trees of classes
+ * that do not use it. The functions only check that it is defined, as
+ * h5debug passes 0 when the user gives no address.
+ */
+#define NO_OBJ_ADDR ((haddr_t)0)
+
 /* The most objects, datatypes and metadata blocks that a test keeps track of */
 #define MAX_ADDRS 256
 #define MAX_TYPES 32
@@ -907,7 +913,7 @@ dump_fheap(H5F_t *f, haddr_t addr)
     }
 
     if (H5_addr_defined(huge_addr))
-        if (dump_bt2(f, huge_addr, huge_cls, HADDR_UNDEF) < 0)
+        if (dump_bt2(f, huge_addr, huge_cls, NO_OBJ_ADDR) < 0)
             TEST_ERROR;
 
     return SUCCEED;
@@ -1419,9 +1425,9 @@ test_new_structures(hid_t fapl_id)
         TEST_ERROR;
     if (dump_fheap(f, linfo.fheap_addr) < 0)
         TEST_ERROR;
-    if (dump_bt2(f, linfo.name_bt2_addr, H5G_BT2_NAME, HADDR_UNDEF) < 0)
+    if (dump_bt2(f, linfo.name_bt2_addr, H5G_BT2_NAME, NO_OBJ_ADDR) < 0)
         TEST_ERROR;
-    if (dump_bt2(f, linfo.corder_bt2_addr, H5G_BT2_CORDER, HADDR_UNDEF) < 0)
+    if (dump_bt2(f, linfo.corder_bt2_addr, H5G_BT2_CORDER, NO_OBJ_ADDR) < 0)
         TEST_ERROR;
 
     if (NULL == (group = (H5G_t *)H5VL_object_verify(small_group_id, H5I_GROUP)))
@@ -1430,9 +1436,9 @@ test_new_structures(hid_t fapl_id)
         TEST_ERROR;
     if (dump_fheap(f, linfo.fheap_addr) < 0)
         TEST_ERROR;
-    if (dump_bt2(f, linfo.name_bt2_addr, H5G_BT2_NAME, HADDR_UNDEF) < 0)
+    if (dump_bt2(f, linfo.name_bt2_addr, H5G_BT2_NAME, NO_OBJ_ADDR) < 0)
         TEST_ERROR;
-    if (dump_bt2(f, linfo.corder_bt2_addr, H5G_BT2_CORDER, HADDR_UNDEF) < 0)
+    if (dump_bt2(f, linfo.corder_bt2_addr, H5G_BT2_CORDER, NO_OBJ_ADDR) < 0)
         TEST_ERROR;
 
     /* The attribute info message has the addresses of the heap and the B-trees of the attributes */
@@ -1447,9 +1453,9 @@ test_new_structures(hid_t fapl_id)
     oh = NULL;
     if (dump_fheap(f, ainfo.fheap_addr) < 0)
         TEST_ERROR;
-    if (dump_bt2(f, ainfo.name_bt2_addr, H5A_BT2_NAME, HADDR_UNDEF) < 0)
+    if (dump_bt2(f, ainfo.name_bt2_addr, H5A_BT2_NAME, NO_OBJ_ADDR) < 0)
         TEST_ERROR;
-    if (dump_bt2(f, ainfo.corder_bt2_addr, H5A_BT2_CORDER, HADDR_UNDEF) < 0)
+    if (dump_bt2(f, ainfo.corder_bt2_addr, H5A_BT2_CORDER, NO_OBJ_ADDR) < 0)
         TEST_ERROR;
 
     for (u = 0; u < NELMTS(dset_ids); u++)
@@ -1629,7 +1635,7 @@ test_shared_messages(hid_t fapl_id)
         if (read_file_bytes(filename, list->addrs[u], sig, sizeof(sig)) < 0)
             TEST_ERROR;
         if (H5B2_SOHM_INDEX_ID == (H5B2_subid_t)sig[H5_SIZEOF_MAGIC + 1]) {
-            if (dump_bt2(f, list->addrs[u], H5SM_INDEX, HADDR_UNDEF) < 0)
+            if (dump_bt2(f, list->addrs[u], H5SM_INDEX, NO_OBJ_ADDR) < 0)
                 TEST_ERROR;
             nbtrees++;
         }

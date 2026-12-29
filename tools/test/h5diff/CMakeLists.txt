@@ -48,6 +48,25 @@ if (BUILD_SHARED_LIBS)
   sign_plugin_target(${H5DIFF_TOOL_PLUGIN_LIB_TARGET} "${CMAKE_BINARY_DIR}/plugins")
 endif ()
 
+# --------------------------------------------------------------------
+# Add the test of h5diff() on data of every native numeric type
+# --------------------------------------------------------------------
+add_executable (h5diff_types_test ${HDF5_TOOLS_TEST_H5DIFF_SOURCE_DIR}/h5diff_types_test.c)
+target_compile_options (h5diff_types_test PRIVATE "${HDF5_CMAKE_C_FLAGS}")
+target_include_directories (h5diff_types_test PRIVATE "${HDF5_TOOLS_ROOT_DIR}/lib;${HDF5_SRC_INCLUDE_DIRS};${HDF5_SRC_BINARY_DIR};$<$<BOOL:${HDF5_ENABLE_PARALLEL}>:${MPI_C_INCLUDE_DIRS}>")
+if (HDF5_BUILD_STATIC_TOOLS)
+  TARGET_C_PROPERTIES (h5diff_types_test STATIC)
+  target_link_libraries (h5diff_types_test PRIVATE ${HDF5_TOOLS_LIB_TARGET} ${HDF5_LIB_TARGET})
+else ()
+  TARGET_C_PROPERTIES (h5diff_types_test SHARED)
+  target_link_libraries (h5diff_types_test PRIVATE ${HDF5_TOOLS_LIBSH_TARGET} ${HDF5_LIBSH_TARGET})
+endif ()
+set_target_properties (h5diff_types_test PROPERTIES FOLDER tools)
+
+if (HDF5_ENABLE_FORMATTERS)
+  clang_format (HDF5_TOOLS_TEST_H5DIFF_TYPES_FORMAT h5diff_types_test)
+endif ()
+
 if (HDF5_TEST_TOOLS)
   include (CMakeTests.cmake)
 endif ()

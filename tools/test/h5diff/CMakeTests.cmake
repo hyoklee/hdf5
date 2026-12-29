@@ -1423,6 +1423,17 @@ if (BUILD_SHARED_LIBS AND HDF5_TEST_SERIAL)
   ADD_H5_UD_TEST (h5diff_plugin_fail 2 h5diff_udfail -v tudfilter.h5 tudfilter2.h5)
 endif ()
 
+##############################################################################
+###    D A T A T Y P E  T E S T
+##############################################################################
+if (HDF5_TEST_SERIAL)
+  add_test (NAME H5DIFF-h5diff_types_test COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} $<TARGET_FILE:h5diff_types_test>)
+  set_tests_properties (H5DIFF-h5diff_types_test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
+  if ("H5DIFF-h5diff_types_test" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+    set_tests_properties (H5DIFF-h5diff_types_test PROPERTIES DISABLED true)
+  endif ()
+endif ()
+
 # ##############################################################################
 # # END
 # ##############################################################################

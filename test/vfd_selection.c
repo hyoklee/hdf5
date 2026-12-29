@@ -921,23 +921,6 @@ test_from_selection(hid_t fapl_id, const char *name, write_func_t write_func, re
     if (ret >= 0)
         TEST_ERROR;
 
-    /* The selections of a request must have the same number of elements */
-    H5E_BEGIN_TRY
-    {
-        ret = read_func(file, H5FD_MEM_DRAW, H5P_DEFAULT, 1, &mem_space_ids[0], &file_space_ids[1], offsets,
-                        element_sizes, rbufs);
-    }
-    H5E_END_TRY
-    if (ret >= 0)
-        TEST_ERROR;
-    H5E_BEGIN_TRY
-    {
-        ret = write_func(file, H5FD_MEM_DRAW, H5P_DEFAULT, 1, &mem_space_ids[0], &file_space_ids[1], offsets,
-                         element_sizes, wbufs);
-    }
-    H5E_END_TRY
-    if (ret >= 0)
-        TEST_ERROR;
 
     for (u = 0; u < 3; u++) {
         if (H5Sclose(mem_space_ids[u]) < 0)

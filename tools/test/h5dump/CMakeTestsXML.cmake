@@ -329,8 +329,20 @@ ADD_XML_H5_TEST (test35.nc 0 test35.nc)
 # tests for filters, fill values and storage layouts of every kind, without the data
 ADD_XML_H5_TEST (h5stat_filters.h5 0 -H h5stat_filters.h5)
 
-# tests for complex number types, without the data
-ADD_XML_H5_TEST (tcomplex.h5 0 -H tcomplex.h5)
+# tests for complex number types, without the data. The fill value of the
+# long double complex dataset is printed with LDBL_DIG digits, and the
+# expected output has the 18 digits of the x87 extended precision format.
+include (CheckCSourceCompiles)
+check_c_source_compiles ("
+#include <float.h>
+#if LDBL_DIG != 18
+#error long double does not have 18 decimal digits
+#endif
+int main(void) { return 0; }
+" H5_LDOUBLE_HAS_18_DIGITS)
+if (H5_LDOUBLE_HAS_18_DIGITS)
+  ADD_XML_H5_TEST (tcomplex.h5 0 -H tcomplex.h5)
+endif ()
 
 # tests for a fill value and data of a floating-point type (the data is
 # compressed with deflate), for arrays of variable-length strings and for

@@ -1873,6 +1873,7 @@ out:
 hid_t
 H5LTtext_to_dtype(const char *text, H5LT_lang_t lang_type)
 {
+    char *input_buf = NULL; /* Copy of the text for the scanner, which moves myinput along it */
     hid_t type_id;
 
     /* check the arguments */
@@ -1888,20 +1889,25 @@ H5LTtext_to_dtype(const char *text, H5LT_lang_t lang_type)
     }
 
     input_len = strlen(text);
-    myinput   = strdup(text);
-    if (!myinput) {
+    input_buf = strdup(text);
+    if (!input_buf) {
         H5Epush_ret(__func__, H5E_ERR_CLS, H5E_RESOURCE, H5E_NOSPACE, "memory allocation failed", -1);
     }
+    myinput = input_buf;
 
-    if ((type_id = H5LTyyparse()) < 0) {
-        free(myinput);
-        myinput = NULL;
-        goto out;
-    }
+    type_id = H5LTyyparse();
 
-    free(myinput);
+    /* Drop what the scanner has read but not used, so that the next text
+     * is scanned from its start
+     */
+    H5LTyylex_destroy();
+
+    free(input_buf);
     myinput   = NULL;
     input_len = 0;
+
+    if (type_id < 0)
+        goto out;
 
     return type_id;
 

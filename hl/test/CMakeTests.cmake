@@ -149,6 +149,7 @@ macro (HL_ADD_TEST hl_name)
 endmacro ()
 
 HL_add_test (test_lite )
+HL_add_test (test_lite_types)
 HL_add_test (test_image)
 HL_add_test (test_file_image)
 HL_add_test (test_table)

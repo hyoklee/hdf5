@@ -453,6 +453,17 @@ Fixes GitHub issue #6919.
 
 ## High-Level Library
 
+### Fixed `H5LTtext_to_dtype()` returning the datatype of an earlier call
+
+   After a call of `H5LTtext_to_dtype()` with a text that ends in
+   `H5T_NATIVE_FLOAT`, `H5T_NATIVE_DOUBLE` or `H5T_NATIVE_LDOUBLE`, the next
+   call ignored its text and returned a datatype from the earlier text. Each of
+   these names is the start of a longer name, such as
+   `H5T_NATIVE_DOUBLE_COMPLEX`, so the scanner read on past the end of the
+   text, got the same text again and kept it for the next call. The scanner
+   now gets each text once and starts afresh for every call. The same change
+   fixes a buffer overflow in the scanner for a text of more than 16 KiB.
+
 ## Fortran High-Level APIs
 
 ### Fixed `h5dsget_label_f` returning a wrong label length on 32-bit platforms

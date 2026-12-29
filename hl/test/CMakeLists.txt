@@ -52,6 +52,7 @@ macro (HL_ADD_EXE hl_name)
 endmacro ()
 
 HL_ADD_EXE (test_lite)
+HL_ADD_EXE (test_lite_types)
 HL_ADD_EXE (test_image)
 HL_ADD_EXE (test_file_image)
 HL_ADD_EXE (test_table)

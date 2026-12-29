@@ -26,5 +26,6 @@ H5HL_DLL herr_t H5LT_set_attribute_string(hid_t dset_id, const char *name, const
 H5HL_DLL char  *H5LT_dtype_to_text(hid_t dtype, char *dt_str, H5LT_lang_t lang, size_t *slen,
                                    bool no_user_buf);
 H5HL_DLL hid_t  H5LTyyparse(void);
+int             H5LTyylex_destroy(void);
 
 #endif

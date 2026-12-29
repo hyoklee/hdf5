@@ -529,6 +529,7 @@ set (H5_TESTS
     swmr
     vol
     vol_callbacks
+    type_args
     timer
     cmpd_dtransform
     event_set

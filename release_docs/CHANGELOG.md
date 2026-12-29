@@ -89,6 +89,12 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed `H5Tget_member_index()` for a null member name
+
+   `H5Tget_member_index()` checked the name with an assertion only, so a null
+   name crashed the application, also in a production build. The function now
+   fails with an error.
+
 ### Fixed the check for duplicate addresses in sorted vector and selection I/O requests
 
    `H5FD_sort_vector_io_req()` and `H5FD_sort_selection_io_req()`, which the

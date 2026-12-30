@@ -451,6 +451,7 @@ test_dataset(void)
     hsize_t            dims[1]   = {4};
     hsize_t            offset[1] = {0};
     hsize_t            hs1       = 0;
+    size_t             csize     = 0;
     haddr_t            addr      = 0;
     unsigned           u1        = 0;
     H5D_space_status_t status    = H5D_SPACE_STATUS_ERROR;
@@ -528,12 +529,12 @@ test_dataset(void)
     BAD(H5Dwrite_chunk(dset_g, H5P_DEFAULT, 0, offset, 0, data));
     BAD(H5Dwrite_chunk(dset_g, fapl_g, 0, offset, sizeof(data), data));
     BAD(H5Dwrite_chunk(dset_g, H5P_DEFAULT, 0, offset, sizeof(data), data));
-    BAD_ID(H5Dread_chunk2(id, H5P_DEFAULT, offset, &u1, data, &hs1));
-    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, offset, &u1, NULL, &hs1));
-    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, NULL, &u1, data, &hs1));
-    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, offset, NULL, data, &hs1));
-    BAD(H5Dread_chunk2(dset_g, fapl_g, offset, &u1, data, &hs1));
-    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, offset, &u1, data, &hs1));
+    BAD_ID(H5Dread_chunk2(id, H5P_DEFAULT, offset, &u1, data, &csize));
+    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, offset, &u1, NULL, &csize));
+    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, NULL, &u1, data, &csize));
+    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, offset, NULL, data, &csize));
+    BAD(H5Dread_chunk2(dset_g, fapl_g, offset, &u1, data, &csize));
+    BAD(H5Dread_chunk2(dset_g, H5P_DEFAULT, offset, &u1, data, &csize));
 
     BAD(H5Dscatter(NULL, NULL, H5T_NATIVE_INT, space_g, data));
     BAD(H5Dscatter(scatter_cb, NULL, space_g, space_g, data));

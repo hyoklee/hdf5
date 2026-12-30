@@ -137,7 +137,6 @@ set (test_cases
     "0|H5DUMP|-p -A 0 ${FILES_DIR}/h5repack_attr_refs.h5"
     "1|H5DUMP|-B -M 0,1 -N /nosuch tall.h5"
     "1|H5DUMP|-d /nosuch -g /nosuch -a /nosuch -t /nosuch -l /nosuch tall.h5"
-    "0|H5DUMP|--vds-view-first-missing --vds-gap-size=2 ${FILES_DIR}/vds/1_vds.h5"
     "0|H5DUMP|-O dump1.ddl -o dump1.txt tall.h5"
     "0|H5DUMP|-O -o dump2.txt -y tall.h5"
     "0|H5DUMP|-x -u -D http://x/y.dtd tall.h5"

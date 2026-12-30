@@ -161,8 +161,14 @@ OUTPUT-SIZE ${size}
     foreach (order BE LE)
       foreach (out_arch NATIVE ${arch})
         file (WRITE "${CONF_FILE}" "${config}OUTPUT-ARCHITECTURE ${out_arch}\nOUTPUT-BYTE-ORDER ${order}\n")
+        if (class STREQUAL "IN" AND size EQUAL 8 AND out_arch STREQUAL "NATIVE")
+          # h5import uses the native char, which is unsigned on some systems
+          set (expected_type "8${order}")
+        else ()
+          set (expected_type "DATATYPE  ${type_prefix}${size}${order}")
+        endif ()
         IMPORT_PASSES ("${class} ${size} ${out_arch} ${order}" "${CONFIG_ARGS}"
-            "DATATYPE  ${type_prefix}${size}${order}" "(0): ${value}, ${value}")
+            "${expected_type}" "(0): ${value}, ${value}")
       endforeach ()
     endforeach ()
   endforeach ()

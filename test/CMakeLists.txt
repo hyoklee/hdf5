@@ -533,6 +533,7 @@ set (H5_TESTS
     type_args
     plist_args
     timer
+    misc_args
     rare_paths
     cmpd_dtransform
     event_set

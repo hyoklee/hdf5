@@ -240,6 +240,8 @@ H5VLis_connector_registered_by_name(const char *name)
     FUNC_ENTER_API(FAIL)
 
     /* Check if connector with this name is registered */
+    if (NULL == name)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "no connector name");
     if ((ret_value = H5VL__is_connector_registered_by_name(name)) < 0)
         HGOTO_ERROR(H5E_VOL, H5E_CANTGET, FAIL, "can't check for VOL");
 
@@ -329,6 +331,8 @@ H5VLget_connector_id_by_name(const char *name)
     FUNC_ENTER_API(H5I_INVALID_HID)
 
     /* Get connector ID with this name */
+    if (NULL == name)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, H5I_INVALID_HID, "no connector name");
     if (NULL == (connector = H5VL__get_connector_by_name(name)))
         HGOTO_ERROR(H5E_VOL, H5E_CANTGET, H5I_INVALID_HID, "can't get VOL connector");
 

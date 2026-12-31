@@ -250,8 +250,8 @@ counts_match(const io_counts_t *expected)
         H5_FAILED();
         printf("    driver calls: %u selection, %u vector with %u requests, %u scalar\n", counts_g.nselection,
                counts_g.nvector, counts_g.nvector_reqs, counts_g.nscalar);
-        printf("    expected:     %u selection, %u vector with %u requests, %u scalar\n", expected->nselection,
-               expected->nvector, expected->nvector_reqs, expected->nscalar);
+        printf("    expected:     %u selection, %u vector with %u requests, %u scalar\n",
+               expected->nselection, expected->nvector, expected->nvector_reqs, expected->nscalar);
         return false;
     }
     return true;
@@ -356,13 +356,13 @@ test_sort_vector(void)
     /* The arrays of sizes and of types can be cut short: a size of 0 and a
      * type of H5FD_MEM_NOLIST mean that the value before them is that of
      * all the requests that follow. The copies are not cut short. */
-    types[0] = H5FD_MEM_OHDR;
-    types[1] = H5FD_MEM_LHEAP;
-    types[2] = H5FD_MEM_NOLIST;
-    sizes[0] = 7;
-    sizes[1] = 8;
-    sizes[2] = 9;
-    sizes[3] = 0;
+    types[0]   = H5FD_MEM_OHDR;
+    types[1]   = H5FD_MEM_LHEAP;
+    types[2]   = H5FD_MEM_NOLIST;
+    sizes[0]   = 7;
+    sizes[1]   = 8;
+    sizes[2]   = 9;
+    sizes[3]   = 0;
     was_sorted = true;
     if (H5FD_sort_vector_io_req(&was_sorted, NREQS, types, addrs, sizes, bufs, &s_types, &s_addrs, &s_sizes,
                                 &s_bufs) < 0)
@@ -630,18 +630,18 @@ test_from_selection(hid_t fapl_id, const char *name, write_func_t write_func, re
     size_t      element_sizes[3];
     const void *wbufs[3];
     void       *rbufs[3];
-    int32_t     wdata_all[NELMTS_FILE];  /* First request: every element */
-    int32_t     wdata_rows[4][8];        /* Second request: columns of a 2-D buffer */
-    int32_t     wdata_pts[NELMTS_FILE];  /* Third request: points */
+    int32_t     wdata_all[NELMTS_FILE]; /* First request: every element */
+    int32_t     wdata_rows[4][8];       /* Second request: columns of a 2-D buffer */
+    int32_t     wdata_pts[NELMTS_FILE]; /* Third request: points */
     int32_t     rdata_all[NELMTS_FILE];
     int32_t     rdata_rows[4][8];
     int32_t     rdata_pts[NELMTS_FILE];
     int32_t     expected[3][NELMTS_FILE]; /* The file data of each request */
     int32_t     file_data[NELMTS_FILE];
-    hsize_t     dims[1]       = {NELMTS_FILE};
-    hsize_t     dims2[2]      = {4, 8};
+    hsize_t     dims[1]  = {NELMTS_FILE};
+    hsize_t     dims2[2] = {4, 8};
     hsize_t     start[2], stride[2], count[2], block[2];
-    hsize_t     points[4]     = {50, 3, 17, 9}; /* Not in order */
+    hsize_t     points[4] = {50, 3, 17, 9}; /* Not in order */
     haddr_t     request_addr[3];
     herr_t      ret;
     int         i, j;
@@ -651,7 +651,8 @@ test_from_selection(hid_t fapl_id, const char *name, write_func_t write_func, re
 
     h5_fixname(FILENAME[0], fapl_id, filename, sizeof(filename));
 
-    if (NULL == (file = H5FDopen(filename, H5F_ACC_RDWR | H5F_ACC_CREAT | H5F_ACC_TRUNC, fapl_id, HADDR_UNDEF)))
+    if (NULL ==
+        (file = H5FDopen(filename, H5F_ACC_RDWR | H5F_ACC_CREAT | H5F_ACC_TRUNC, fapl_id, HADDR_UNDEF)))
         TEST_ERROR;
 
     /* The data of the three requests are one after the other in the file */
@@ -998,11 +999,11 @@ main(void)
                                    H5FDwrite_from_selection, H5FDread_from_selection, NULL);
 
     /* A driver that has all the callbacks */
-    nerrors += test_from_selection(mem_fapl_id, "selection I/O, driver with all callbacks", H5FDwrite_selection,
-                                   H5FDread_selection, &selection_counts);
-    nerrors += test_from_selection(mem_fapl_id, "selection I/O as vector I/O, driver with all callbacks",
-                                   H5FDwrite_vector_from_selection, H5FDread_vector_from_selection,
-                                   &vector_counts);
+    nerrors += test_from_selection(mem_fapl_id, "selection I/O, driver with all callbacks",
+                                   H5FDwrite_selection, H5FDread_selection, &selection_counts);
+    nerrors +=
+        test_from_selection(mem_fapl_id, "selection I/O as vector I/O, driver with all callbacks",
+                            H5FDwrite_vector_from_selection, H5FDread_vector_from_selection, &vector_counts);
     nerrors += test_from_selection(mem_fapl_id, "selection I/O as scalar I/O, driver with all callbacks",
                                    H5FDwrite_from_selection, H5FDread_from_selection, &scalar_counts);
 

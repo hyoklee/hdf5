@@ -581,3 +581,20 @@ ADD_H5_DUMPSUBTEST (tall_fp32 tall.h5 /g2/dset2.2 --start=1,1 --stride=2,3 --cou
 ADD_H5_DUMPSUBTEST (tall_i32 tall.h5 /g1/g1.1/dset1.1.1 --start=1,1 --stride=2,3 --count=3,2 --block=1,1)
 ADD_H5_DUMPSUBTEST (tintsattrs_u32 tintsattrs.h5 /DU32BITS --start=1,1 --stride=2,3 --count=3,2 --block=1,1)
 
+
+# ----- TESTING every datatype, given in a configuration file and with options
+if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+  file (MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/types")
+  add_test (
+      NAME H5IMPORT-types
+      COMMAND "${CMAKE_COMMAND}"
+          -D "H5IMPORT=$<TARGET_FILE:h5import>"
+          -D "H5DUMP=$<TARGET_FILE:h5dump>"
+          -D "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+          -D "WORK_DIR=${PROJECT_BINARY_DIR}/types"
+          -P "${HDF5_TOOLS_TEST_H5IMPORT_SOURCE_DIR}/h5import_types.cmake"
+  )
+  if ("H5IMPORT-types" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+    set_tests_properties (H5IMPORT-types PROPERTIES DISABLED true)
+  endif ()
+endif ()

@@ -147,9 +147,9 @@ static const struct {
     const char *name;
     hsize_t     ndiffs[4];
 } other_g[] = {
-    {"/other/string", {1, 1, 1, 1}},   {"/other/vlstring", {1, 1, 1, 1}}, {"/other/bitfield", {1, 0, 0, 0}},
-    {"/other/opaque", {1, 1, 1, 1}},   {"/other/enum", {1, 1, 1, 1}},     {"/other/array", {1, 1, 1, 1}},
-    {"/other/vlen", {1, 1, 1, 1}},     {"/other/char", {1, 1, 0, 0}},
+    {"/other/string", {1, 1, 1, 1}}, {"/other/vlstring", {1, 1, 1, 1}}, {"/other/bitfield", {1, 0, 0, 0}},
+    {"/other/opaque", {1, 1, 1, 1}}, {"/other/enum", {1, 1, 1, 1}},     {"/other/array", {1, 1, 1, 1}},
+    {"/other/vlen", {1, 1, 1, 1}},   {"/other/char", {1, 1, 0, 0}},
 };
 
 /*-------------------------------------------------------------------------
@@ -359,12 +359,12 @@ create_file(const char *filename, const int *values, const double *nan_values, b
         ctype buf[NELMTS_DATA];                                                                              \
                                                                                                              \
         for (i = 0; i < NELMTS_DATA; i++) {                                                                  \
-            buf[i]           = (ctype)values[i];                                                             \
-            cmpd_buf[i].m_##name = (ctype)values[i];                                                             \
+            buf[i]               = (ctype)values[i];                                                         \
+            cmpd_buf[i].m_##name = (ctype)values[i];                                                         \
         }                                                                                                    \
         if (write_dataset(file_id, #name, htype, buf) < 0)                                                   \
             goto done;                                                                                       \
-        if (H5Tinsert(cmpd_id, #name, HOFFSET(all_types_t, m_##name), htype) < 0)                                \
+        if (H5Tinsert(cmpd_id, #name, HOFFSET(all_types_t, m_##name), htype) < 0)                            \
             goto done;                                                                                       \
     }
     REAL_TYPES(X)
@@ -376,12 +376,12 @@ create_file(const char *filename, const int *values, const double *nan_values, b
         ctype buf[NELMTS_DATA];                                                                              \
                                                                                                              \
         for (i = 0; i < NELMTS_DATA; i++) {                                                                  \
-            buf[i]           = make(values[i], 7);                                                           \
-            cmpd_buf[i].m_##name = make(values[i], 7);                                                           \
+            buf[i]               = make(values[i], 7);                                                       \
+            cmpd_buf[i].m_##name = make(values[i], 7);                                                       \
         }                                                                                                    \
         if (write_dataset(file_id, #name, htype, buf) < 0)                                                   \
             goto done;                                                                                       \
-        if (H5Tinsert(cmpd_id, #name, HOFFSET(all_types_t, m_##name), htype) < 0)                                \
+        if (H5Tinsert(cmpd_id, #name, HOFFSET(all_types_t, m_##name), htype) < 0)                            \
             goto done;                                                                                       \
     }
     COMPLEX_TYPES(X)
@@ -390,8 +390,8 @@ create_file(const char *filename, const int *values, const double *nan_values, b
     if (write_dataset(file_id, "compound", cmpd_id, cmpd_buf) < 0)
         goto done;
 
-    /* A dataset with NaNs of each floating-point and each complex type. The
-     * imaginary parts are the same in both files. */
+        /* A dataset with NaNs of each floating-point and each complex type. The
+         * imaginary parts are the same in both files. */
 #define X(name, ctype, htype)                                                                                \
     {                                                                                                        \
         ctype buf[NELMTS_DATA];                                                                              \
@@ -462,8 +462,8 @@ count_differences(const char *objname, bool use_delta, bool use_percent, hsize_t
 
     if (opts.err_stat || nfound != expected) {
         fprintf(stderr, "*FAILED* %s%s%s: expected %" PRIuHSIZE " differences, found %" PRIuHSIZE "%s\n",
-                objname ? objname : "all objects", use_delta ? ", delta" : "",
-                use_percent ? ", percent" : "", expected, nfound, opts.err_stat ? ", with an error" : "");
+                objname ? objname : "all objects", use_delta ? ", delta" : "", use_percent ? ", percent" : "",
+                expected, nfound, opts.err_stat ? ", with an error" : "");
         return 1;
     }
 
@@ -541,8 +541,8 @@ main(void)
                                  (hsize_t)2 * ntypes_g * NDIFFS_DEFAULT +
                                      (hsize_t)nnan_types_g * NAN_NDIFFS_DEFAULT + nother_default);
     nerrors += count_differences(NULL, true, true,
-                                 (hsize_t)2 * ntypes_g * NDIFFS_BOTH + (hsize_t)nnan_types_g * NAN_NDIFFS_BOTH +
-                                     nother_both);
+                                 (hsize_t)2 * ntypes_g * NDIFFS_BOTH +
+                                     (hsize_t)nnan_types_g * NAN_NDIFFS_BOTH + nother_both);
 
     h5tools_close();
 

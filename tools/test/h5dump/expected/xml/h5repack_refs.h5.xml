@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdf5:HDF5-File xmlns:hdf5="https://raw.githubusercontent.com/HDFGroup/hdf5/develop/tools/test/h5dump/testfiles/xml/HDF5-File.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://github.com/HDFGroup/hdf5/blob/develop/tools/test/h5dump/testfiles/xml https://raw.githubusercontent.com/HDFGroup/hdf5/develop/tools/test/h5dump/testfiles/xml/HDF5-File.xsd">
+<hdf5:RootGroup OBJ-XID="xid_96" H5Path="/">
+   <hdf5:Dataset Name="Dset1" OBJ-XID="xid_800" H5Path= "/Dset1" Parents="xid_96" H5ParentPaths="/">
+      <hdf5:StorageLayout>
+         <hdf5:ContiguousLayout/>
+      </hdf5:StorageLayout>
+      <hdf5:FillValueInfo FillTime="FillIfSet" AllocationTime="Late">
+         <hdf5:FillValue>
+            <hdf5:NoFill/>
+         </hdf5:FillValue>
+      </hdf5:FillValueInfo>
+      <hdf5:Dataspace>
+         <hdf5:SimpleDataspace Ndims="1">
+            <hdf5:Dimension  DimSize="3" MaxDimSize="3"/>
+         </hdf5:SimpleDataspace>
+      </hdf5:Dataspace>
+      <hdf5:DataType>
+         <hdf5:AtomicType>
+            <hdf5:IntegerType ByteOrder="LE" Sign="true" Size="4" />
+         </hdf5:AtomicType>
+      </hdf5:DataType>
+      <hdf5:Data>
+         <hdf5:DataFromFile>
+         10
+         20
+         30
+         </hdf5:DataFromFile>
+      </hdf5:Data>
+   </hdf5:Dataset>
+   <hdf5:Dataset Name="Dset2" OBJ-XID="xid_4192" H5Path= "/Dset2" Parents="xid_96" H5ParentPaths="/">
+      <hdf5:StorageLayout>
+         <hdf5:ContiguousLayout/>
+      </hdf5:StorageLayout>
+      <hdf5:FillValueInfo FillTime="FillIfSet" AllocationTime="Late">
+         <hdf5:FillValue>
+            <hdf5:NoFill/>
+         </hdf5:FillValue>
+      </hdf5:FillValueInfo>
+      <hdf5:Dataspace>
+         <hdf5:SimpleDataspace Ndims="2">
+            <hdf5:Dimension  DimSize="3" MaxDimSize="3"/>
+            <hdf5:Dimension  DimSize="16" MaxDimSize="16"/>
+         </hdf5:SimpleDataspace>
+      </hdf5:Dataspace>
+      <hdf5:DataType>
+         <hdf5:AtomicType>
+            <hdf5:IntegerType ByteOrder="LE" Sign="true" Size="1" />
+         </hdf5:AtomicType>
+      </hdf5:DataType>
+      <hdf5:Data>
+         <hdf5:DataFromFile>
+         84
+         104
+         101
+         32
+         113
+         117
+         105
+         99
+         107
+         32
+         98
+         114
+         111
+         119
+         110
+         0
+         102
+         111
+         120
+         32
+         106
+         117
+         109
+         112
+         115
+         32
+         111
+         118
+         101
+         114
+         32
+         0
+         116
+         104
+         101
+         32
+         53
+         32
+         108
+         97
+         122
+         121
+         32
+         100
+         111
+         103
+         115
+         0
+         </hdf5:DataFromFile>
+      </hdf5:Data>
+   </hdf5:Dataset>
+   <hdf5:Dataset Name="Dset_OBJREF" OBJ-XID="xid_4464" H5Path= "/Dset_OBJREF" Parents="xid_96" H5ParentPaths="/">
+      <hdf5:StorageLayout>
+         <hdf5:ContiguousLayout/>
+      </hdf5:StorageLayout>
+      <hdf5:FillValueInfo FillTime="FillIfSet" AllocationTime="Late">
+         <hdf5:FillValue>
+            <hdf5:NoFill/>
+         </hdf5:FillValue>
+      </hdf5:FillValueInfo>
+      <hdf5:Dataspace>
+         <hdf5:SimpleDataspace Ndims="1">
+            <hdf5:Dimension  DimSize="3" MaxDimSize="3"/>
+         </hdf5:SimpleDataspace>
+      </hdf5:Dataspace>
+      <hdf5:DataType>
+         <hdf5:AtomicType>
+            <hdf5:ReferenceType>
+               <hdf5:ObjectReferenceType />
+            </hdf5:ReferenceType>
+         </hdf5:AtomicType>
+      </hdf5:DataType>
+      <hdf5:Attribute Name="Attr_OBJREF">
+         <hdf5:Dataspace>
+            <hdf5:SimpleDataspace Ndims="1">
+               <hdf5:Dimension  DimSize="3" MaxDimSize="3"/>
+            </hdf5:SimpleDataspace>
+         </hdf5:Dataspace>
+         <hdf5:DataType>
+            <hdf5:AtomicType>
+               <hdf5:ReferenceType>
+                  <hdf5:ObjectReferenceType />
+               </hdf5:ReferenceType>
+            </hdf5:AtomicType>
+         </hdf5:DataType>
+         <hdf5:Data>
+         <hdf5:DataFromFile>
+            "/Dset1"
+            "/Group"
+            "/NamedDatatype"
+         </hdf5:DataFromFile>
+         </hdf5:Data>
+      </hdf5:Attribute>
+      <hdf5:Attribute Name="Attr_REGREF">
+         <hdf5:Dataspace>
+            <hdf5:SimpleDataspace Ndims="1">
+               <hdf5:Dimension  DimSize="1" MaxDimSize="1"/>
+            </hdf5:SimpleDataspace>
+         </hdf5:Dataspace>
+         <hdf5:DataType>
+            <hdf5:AtomicType>
+               <hdf5:ReferenceType>
+                  <hdf5:ObjectReferenceType />
+               </hdf5:ReferenceType>
+            </hdf5:AtomicType>
+         </hdf5:DataType>
+         <hdf5:Data>
+         <!-- Note: Region references not supported -->
+         <hdf5:NoData />
+         </hdf5:Data>
+      </hdf5:Attribute>
+      <hdf5:Attribute Name="integer">
+         <hdf5:Dataspace>
+            <hdf5:SimpleDataspace Ndims="1">
+               <hdf5:Dimension  DimSize="2" MaxDimSize="2"/>
+            </hdf5:SimpleDataspace>
+         </hdf5:Dataspace>
+         <hdf5:DataType>
+            <hdf5:AtomicType>
+               <hdf5:IntegerType ByteOrder="LE" Sign="true" Size="4" />
+            </hdf5:AtomicType>
+         </hdf5:DataType>
+         <hdf5:Data>
+            <hdf5:DataFromFile>
+            10
+            20
+            </hdf5:DataFromFile>
+         </hdf5:Data>
+      </hdf5:Attribute>
+   <hdf5:Data>
+   <hdf5:DataFromFile>
+      "/Dset1"
+      "/Group"
+      "/NamedDatatype"
+   </hdf5:DataFromFile>
+   </hdf5:Data>
+   </hdf5:Dataset>
+   <hdf5:Dataset Name="Dset_REGREF" OBJ-XID="xid_4832" H5Path= "/Dset_REGREF" Parents="xid_96" H5ParentPaths="/">
+      <hdf5:StorageLayout>
+         <hdf5:ContiguousLayout/>
+      </hdf5:StorageLayout>
+      <hdf5:FillValueInfo FillTime="FillIfSet" AllocationTime="Late">
+         <hdf5:FillValue>
+            <hdf5:NoFill/>
+         </hdf5:FillValue>
+      </hdf5:FillValueInfo>
+      <hdf5:Dataspace>
+         <hdf5:SimpleDataspace Ndims="1">
+            <hdf5:Dimension  DimSize="2" MaxDimSize="2"/>
+         </hdf5:SimpleDataspace>
+      </hdf5:Dataspace>
+      <hdf5:DataType>
+         <hdf5:AtomicType>
+            <hdf5:ReferenceType>
+               <hdf5:ObjectReferenceType />
+            </hdf5:ReferenceType>
+         </hdf5:AtomicType>
+      </hdf5:DataType>
+      <hdf5:Attribute Name="Attr_OBJREF">
+         <hdf5:Dataspace>
+            <hdf5:SimpleDataspace Ndims="1">
+               <hdf5:Dimension  DimSize="3" MaxDimSize="3"/>
+            </hdf5:SimpleDataspace>
+         </hdf5:Dataspace>
+         <hdf5:DataType>
+            <hdf5:AtomicType>
+               <hdf5:ReferenceType>
+                  <hdf5:ObjectReferenceType />
+               </hdf5:ReferenceType>
+            </hdf5:AtomicType>
+         </hdf5:DataType>
+         <hdf5:Data>
+         <hdf5:DataFromFile>
+            "/Dset1"
+            "/Group"
+            "/NamedDatatype"
+         </hdf5:DataFromFile>
+         </hdf5:Data>
+      </hdf5:Attribute>
+      <hdf5:Attribute Name="Attr_REGREF">
+         <hdf5:Dataspace>
+            <hdf5:SimpleDataspace Ndims="1">
+               <hdf5:Dimension  DimSize="1" MaxDimSize="1"/>
+            </hdf5:SimpleDataspace>
+         </hdf5:Dataspace>
+         <hdf5:DataType>
+            <hdf5:AtomicType>
+               <hdf5:ReferenceType>
+                  <hdf5:ObjectReferenceType />
+               </hdf5:ReferenceType>
+            </hdf5:AtomicType>
+         </hdf5:DataType>
+         <hdf5:Data>
+         <!-- Note: Region references not supported -->
+         <hdf5:NoData />
+         </hdf5:Data>
+      </hdf5:Attribute>
+      <hdf5:Attribute Name="integer">
+         <hdf5:Dataspace>
+            <hdf5:SimpleDataspace Ndims="1">
+               <hdf5:Dimension  DimSize="2" MaxDimSize="2"/>
+            </hdf5:SimpleDataspace>
+         </hdf5:Dataspace>
+         <hdf5:DataType>
+            <hdf5:AtomicType>
+               <hdf5:IntegerType ByteOrder="LE" Sign="true" Size="4" />
+            </hdf5:AtomicType>
+         </hdf5:DataType>
+         <hdf5:Data>
+            <hdf5:DataFromFile>
+            10
+            20
+            </hdf5:DataFromFile>
+         </hdf5:Data>
+      </hdf5:Attribute>
+   <hdf5:Data>
+   <!-- Note: Region references not supported -->
+   <hdf5:NoData />
+   </hdf5:Data>
+   </hdf5:Dataset>
+   <hdf5:Group Name="Group" OBJ-XID="xid_1400" H5Path="/Group" Parents="xid_96" H5ParentPaths="/" >
+   </hdf5:Group>
+   <hdf5:NamedDataType Name="NamedDatatype" OBJ-XID="xid_2104" H5Path="/NamedDatatype" Parents="xid_96" H5ParentPaths="/">
+      <hdf5:DataType>
+         <hdf5:AtomicType>
+            <hdf5:IntegerType ByteOrder="LE" Sign="true" Size="4" />
+         </hdf5:AtomicType>
+      </hdf5:DataType>
+   </hdf5:NamedDataType>
+</hdf5:RootGroup>
+</hdf5:HDF5-File>

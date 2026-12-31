@@ -1260,6 +1260,10 @@ H5_WARN_CAST_AWAY_CONST_OFF
 herr_t
 H5LTfind_dataset(hid_t loc_id, const char *dset_name)
 {
+    /* check the arguments */
+    if (dset_name == NULL)
+        return -1;
+
     return H5Literate2(loc_id, H5_INDEX_NAME, H5_ITER_INC, 0, find_dataset, (void *)dset_name);
 }
 H5_WARN_CAST_AWAY_CONST_ON

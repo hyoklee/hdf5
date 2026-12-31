@@ -89,6 +89,18 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed `H5Tget_member_index()` for a null member name
+
+   `H5Tget_member_index()` checked the name with an assertion only, so a null
+   name crashed the application, also in a production build. The function now
+   fails with an error.
+
+### Fixed a crash in `H5Pset_fapl_splitter()` with a null configuration
+
+   `H5Pset_fapl_splitter()` read the configuration that it was given without
+   checking the pointer, so a null pointer crashed the application. The
+   function now fails with an error.
+
 ### Fixed the check for duplicate addresses in sorted vector and selection I/O requests
 
    `H5FD_sort_vector_io_req()` and `H5FD_sort_selection_io_req()`, which the
@@ -98,6 +110,12 @@ We would like to thank the many HDF5 community members who contributed to this r
    to each other there. Other duplicates failed an assertion in debug builds
    and were not detected in production builds. The sorted entries are now
    compared.
+
+### Fixed `H5Dfill()` reporting success for an invalid datatype or dataspace
+
+   When the fill datatype, the buffer datatype or the dataspace was not a
+   valid identifier, `H5Dfill()` pushed an error but returned 0, which means
+   success, and left the buffer unchanged. It now returns a negative value.
 
 ### Fixed a division by zero when opening a chunked dataset with a zero-sized chunk dimension
 
@@ -127,6 +145,12 @@ with read-only access would reset the printf gap (H5Pset_virtual_printf_gap())
 and virtual view (H5Pset_virtual_view()) settings.
 
 Fixes GitHub issues #6993 and #6994
+
+### Fixed a crash in `H5LTfind_dataset()` with a null dataset name
+
+   `H5LTfind_dataset()` compared the names in the group with the name it
+   was given without checking it, so a null pointer crashed the application.
+   It now returns a negative value.
 
 ### Fixed validation and bounds-checking issues in v2 B-trees
 
@@ -454,6 +478,20 @@ Fixes GitHub issue #6919.
    Addresses GitHub issue #5067
 
 ## Tools
+
+### Fixed the SZIP parameters in the XML output of `h5dump`
+
+   For a dataset with another filter before SZIP, such as shuffle,
+   `h5dump --xml` printed SZIP parameters that the dataset does not have, for
+   example `Pixels_per_block="0"`. The number of filter values that it asked
+   for was left at the count of the filter before, so the values of the SZIP
+   filter were not all read. The count is now set for each filter.
+
+### Fixed the size of `H5T_NATIVE_LONG` data in `h5import`
+
+   With a configuration file that gives the datatype as `H5T_NATIVE_LONG` or
+   `H5T_NATIVE_ULONG`, `h5import` read the input as 32-bit numbers, also on
+   platforms where a `long` has 64 bits. It now uses the size of a `long`.
 
 ### Fixed `h5diff` comparisons of `long double` and complex data
 

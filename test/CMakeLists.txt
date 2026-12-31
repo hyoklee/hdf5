@@ -528,9 +528,12 @@ set (H5_TESTS
     cork
     swmr
     vol
+    object_args
     vol_callbacks
     type_args
+    plist_args
     timer
+    rare_paths
     cmpd_dtransform
     event_set
     onion

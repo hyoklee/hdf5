@@ -451,8 +451,8 @@ create_objects(hid_t file_id, bool new_format)
         TEST_ERROR;
     if (H5Pset_layout(dcpl_id, H5D_COMPACT) < 0)
         TEST_ERROR;
-    if ((dset_id = H5Dcreate2(file_id, "compact", H5T_NATIVE_INT, space_id, H5P_DEFAULT, dcpl_id,
-                              H5P_DEFAULT)) < 0)
+    if ((dset_id =
+             H5Dcreate2(file_id, "compact", H5T_NATIVE_INT, space_id, H5P_DEFAULT, dcpl_id, H5P_DEFAULT)) < 0)
         TEST_ERROR;
     if (H5Dwrite(dset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data) < 0)
         TEST_ERROR;
@@ -817,9 +817,9 @@ dump_bt2(H5F_t *f, haddr_t addr, const H5B2_class_t *cls, haddr_t obj_addr)
     /* Look up where the nodes are, like the debugging routines do */
     if (NULL == (hdr = H5B2__hdr_protect(f, addr, f, H5AC__READ_ONLY_FLAG)))
         TEST_ERROR;
-    root        = hdr->root;
-    depth       = hdr->depth;
-    child.addr  = HADDR_UNDEF;
+    root            = hdr->root;
+    depth           = hdr->depth;
+    child.addr      = HADDR_UNDEF;
     child.node_nrec = 0;
     if (depth > 0) {
         if (NULL == (internal = H5B2__protect_internal(hdr, NULL, &root, depth, false, H5AC__READ_ONLY_FLAG)))
@@ -837,12 +837,14 @@ dump_bt2(H5F_t *f, haddr_t addr, const H5B2_class_t *cls, haddr_t obj_addr)
         TEST_ERROR;
 
     if (depth > 0) {
-        CHECK_DUMP(H5B2__int_debug(f, root.addr, out_g, 0, FWIDTH, cls, addr, root.node_nrec, depth, obj_addr));
+        CHECK_DUMP(
+            H5B2__int_debug(f, root.addr, out_g, 0, FWIDTH, cls, addr, root.node_nrec, depth, obj_addr));
         if (depth > 1)
             CHECK_DUMP(H5B2__int_debug(f, child.addr, out_g, 3, FWIDTH, cls, addr, child.node_nrec,
                                        (unsigned)(depth - 1), obj_addr));
         else
-            CHECK_DUMP(H5B2__leaf_debug(f, child.addr, out_g, 3, FWIDTH, cls, addr, child.node_nrec, obj_addr));
+            CHECK_DUMP(
+                H5B2__leaf_debug(f, child.addr, out_g, 3, FWIDTH, cls, addr, child.node_nrec, obj_addr));
     }
     else
         CHECK_DUMP(H5B2__leaf_debug(f, root.addr, out_g, 0, FWIDTH, cls, addr, root.node_nrec, obj_addr));
@@ -1083,7 +1085,8 @@ create_chunked_dataset(hid_t file_id, const char *name, int rank, const hsize_t 
         TEST_ERROR;
     if (filtered && H5Pset_fletcher32(dcpl_id) < 0)
         TEST_ERROR;
-    if ((dset_id = H5Dcreate2(file_id, name, H5T_NATIVE_INT, space_id, H5P_DEFAULT, dcpl_id, H5P_DEFAULT)) < 0)
+    if ((dset_id = H5Dcreate2(file_id, name, H5T_NATIVE_INT, space_id, H5P_DEFAULT, dcpl_id, H5P_DEFAULT)) <
+        0)
         TEST_ERROR;
     if (H5Dwrite(dset_id, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data) < 0)
         TEST_ERROR;
@@ -1134,9 +1137,9 @@ test_old_structures(hid_t fapl_id)
     H5F_t       *f;
     H5G_t       *group;
     H5O_stab_t   stab;
-    addr_list_t *list      = NULL;
-    hsize_t      dims[2]   = {16, 16};
-    hsize_t      chunk[2]  = {2, 2};
+    addr_list_t *list        = NULL;
+    hsize_t      dims[2]     = {16, 16};
+    hsize_t      chunk[2]    = {2, 2};
     hsize_t      str_dims[1] = {2};
     const char  *strings[2]  = {"first string", "second string"};
     char         filename[1024];
@@ -1184,8 +1187,8 @@ test_old_structures(hid_t fapl_id)
         TEST_ERROR;
     if ((space_id = H5Screate_simple(1, str_dims, NULL)) < 0)
         TEST_ERROR;
-    if ((vl_dset_id = H5Dcreate2(file_id, "strings", str_tid, space_id, H5P_DEFAULT, H5P_DEFAULT,
-                                 H5P_DEFAULT)) < 0)
+    if ((vl_dset_id =
+             H5Dcreate2(file_id, "strings", str_tid, space_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
         TEST_ERROR;
     if (H5Dwrite(vl_dset_id, str_tid, H5S_ALL, H5S_ALL, H5P_DEFAULT, strings) < 0)
         TEST_ERROR;
@@ -1293,40 +1296,40 @@ error:
 static int
 test_new_structures(hid_t fapl_id)
 {
-    static const char *const dset_names[] = {"earray", "earray_filtered", "farray", "farray_filtered",
-                                             "btree2", "btree2_filtered"};
-    H5CX_node_t  api_ctx        = {{0}, NULL};
-    bool         api_ctx_pushed = false;
-    hid_t        file_id        = H5I_INVALID_HID;
-    hid_t        fapl2_id       = H5I_INVALID_HID;
-    hid_t        gcpl_id        = H5I_INVALID_HID;
-    hid_t        dcpl_id        = H5I_INVALID_HID;
-    hid_t        group_id       = H5I_INVALID_HID;
-    hid_t        small_group_id = H5I_INVALID_HID;
-    hid_t        attr_dset_id   = H5I_INVALID_HID;
-    hid_t        attr_id        = H5I_INVALID_HID;
-    hid_t        space_id       = H5I_INVALID_HID;
-    hid_t        big_space_id   = H5I_INVALID_HID;
-    hid_t        dset_ids[6];
-    H5F_t       *f;
-    H5G_t       *group;
-    H5D_t       *dset;
-    H5O_t       *oh = NULL;
-    H5O_linfo_t  linfo;
-    H5O_ainfo_t  ainfo;
-    hsize_t      dims1[1]      = {4000};
-    hsize_t      max1[1]       = {H5S_UNLIMITED};
-    hsize_t      chunk1[1]     = {2};
-    hsize_t      dims2[2]      = {60, 60};
-    hsize_t      max2[2]       = {H5S_UNLIMITED, H5S_UNLIMITED};
-    hsize_t      chunk2[2]     = {2, 2};
-    hsize_t      attr_dims[1]  = {4};
-    hsize_t      big_dims[1]   = {30000};
-    int          attr_data[4]  = {1, 2, 3, 4};
-    char         filename[1024];
-    char         name[64];
-    size_t       u;
-    int          i;
+    static const char *const dset_names[]   = {"earray",          "earray_filtered", "farray",
+                                               "farray_filtered", "btree2",          "btree2_filtered"};
+    H5CX_node_t              api_ctx        = {{0}, NULL};
+    bool                     api_ctx_pushed = false;
+    hid_t                    file_id        = H5I_INVALID_HID;
+    hid_t                    fapl2_id       = H5I_INVALID_HID;
+    hid_t                    gcpl_id        = H5I_INVALID_HID;
+    hid_t                    dcpl_id        = H5I_INVALID_HID;
+    hid_t                    group_id       = H5I_INVALID_HID;
+    hid_t                    small_group_id = H5I_INVALID_HID;
+    hid_t                    attr_dset_id   = H5I_INVALID_HID;
+    hid_t                    attr_id        = H5I_INVALID_HID;
+    hid_t                    space_id       = H5I_INVALID_HID;
+    hid_t                    big_space_id   = H5I_INVALID_HID;
+    hid_t                    dset_ids[6];
+    H5F_t                   *f;
+    H5G_t                   *group;
+    H5D_t                   *dset;
+    H5O_t                   *oh = NULL;
+    H5O_linfo_t              linfo;
+    H5O_ainfo_t              ainfo;
+    hsize_t                  dims1[1]     = {4000};
+    hsize_t                  max1[1]      = {H5S_UNLIMITED};
+    hsize_t                  chunk1[1]    = {2};
+    hsize_t                  dims2[2]     = {60, 60};
+    hsize_t                  max2[2]      = {H5S_UNLIMITED, H5S_UNLIMITED};
+    hsize_t                  chunk2[2]    = {2, 2};
+    hsize_t                  attr_dims[1] = {4};
+    hsize_t                  big_dims[1]  = {30000};
+    int                      attr_data[4] = {1, 2, 3, 4};
+    char                     filename[1024];
+    char                     name[64];
+    size_t                   u;
+    int                      i;
 
     TESTING("printing heaps, B-trees and chunk indexes in the new file format");
 
@@ -1380,7 +1383,8 @@ test_new_structures(hid_t fapl_id)
         TEST_ERROR;
     for (i = 0; i < 20; i++) {
         snprintf(name, sizeof(name), "attribute%02d", i);
-        if ((attr_id = H5Acreate2(attr_dset_id, name, H5T_NATIVE_INT, space_id, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+        if ((attr_id = H5Acreate2(attr_dset_id, name, H5T_NATIVE_INT, space_id, H5P_DEFAULT, H5P_DEFAULT)) <
+            0)
             TEST_ERROR;
         if (H5Awrite(attr_id, H5T_NATIVE_INT, attr_data) < 0)
             TEST_ERROR;
@@ -1535,10 +1539,10 @@ test_shared_messages(hid_t fapl_id)
     hid_t         dset_id        = H5I_INVALID_HID;
     hid_t         attr_id        = H5I_INVALID_HID;
     H5F_t        *f;
-    addr_list_t  *list      = NULL;
-    addr_list_t  *objects   = NULL;
-    hsize_t       dims[1]   = {4};
-    int           data[4]   = {1, 2, 3, 4};
+    addr_list_t  *list    = NULL;
+    addr_list_t  *objects = NULL;
+    hsize_t       dims[1] = {4};
+    int           data[4] = {1, 2, 3, 4};
     unsigned char sig[H5_SIZEOF_MAGIC + 2];
     char          filename[1024];
     char          name[32];
@@ -1582,7 +1586,8 @@ test_shared_messages(hid_t fapl_id)
         if (H5Tinsert(type_id, "second_member", (size_t)4, H5T_NATIVE_INT) < 0)
             TEST_ERROR;
         snprintf(name, sizeof(name), "dset%d", i);
-        if ((dset_id = H5Dcreate2(file_id, name, type_id, space_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) < 0)
+        if ((dset_id = H5Dcreate2(file_id, name, type_id, space_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)) <
+            0)
             TEST_ERROR;
         if ((attr_id = H5Acreate2(dset_id, "units", H5T_NATIVE_INT, space_id, H5P_DEFAULT, H5P_DEFAULT)) < 0)
             TEST_ERROR;

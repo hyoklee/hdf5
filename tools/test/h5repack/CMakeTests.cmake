@@ -1336,6 +1336,21 @@ set_tests_properties (H5REPACK-testh5repack_detect_szip PROPERTIES
 )
 set (last_test "H5REPACK-testh5repack_detect_szip")
 
+# test for options that the tests above do not use and for invalid values
+if (NOT HDF5_ENABLE_USING_MEMCHECKER)
+  add_test (
+      NAME H5REPACK-options
+      COMMAND "${CMAKE_COMMAND}"
+          -D "H5REPACK=$<TARGET_FILE:h5repack>"
+          -D "EMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+          -D "FILES_DIR=${PROJECT_BINARY_DIR}/testfiles"
+          -P "${HDF5_TOOLS_TEST_H5REPACK_SOURCE_DIR}/h5repack_options.cmake"
+  )
+  if ("H5REPACK-options" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+    set_tests_properties (H5REPACK-options PROPERTIES DISABLED true)
+  endif ()
+endif ()
+
 # The program that generates the test files also repacks them with the
 # functions of h5repack and verifies the output files. It runs in its own
 # directory, so that its files are apart from the ones of the tests below.

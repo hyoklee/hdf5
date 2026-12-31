@@ -528,6 +528,7 @@ set (H5_TESTS
     cork
     swmr
     vol
+    object_args
     vol_callbacks
     plist_args
     timer

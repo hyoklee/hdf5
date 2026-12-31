@@ -105,6 +105,12 @@ We would like to thank the many HDF5 community members who contributed to this r
    and were not detected in production builds. The sorted entries are now
    compared.
 
+### Fixed `H5Dfill()` reporting success for an invalid datatype or dataspace
+
+   When the fill datatype, the buffer datatype or the dataspace was not a
+   valid identifier, `H5Dfill()` pushed an error but returned 0, which means
+   success, and left the buffer unchanged. It now returns a negative value.
+
 ### Fixed a division by zero when opening a chunked dataset with a zero-sized chunk dimension
 
    `H5D__chunk_set_info_real()` computed the number of chunks in each dimension by dividing

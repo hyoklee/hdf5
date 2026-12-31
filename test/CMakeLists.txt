@@ -530,6 +530,7 @@ set (H5_TESTS
     vol
     object_args
     vol_callbacks
+    type_args
     plist_args
     timer
     rare_paths

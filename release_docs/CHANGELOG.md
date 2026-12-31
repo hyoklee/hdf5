@@ -89,6 +89,12 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Library
 
+### Fixed `H5Tget_member_index()` for a null member name
+
+   `H5Tget_member_index()` checked the name with an assertion only, so a null
+   name crashed the application, also in a production build. The function now
+   fails with an error.
+
 ### Fixed a crash in `H5Pset_fapl_splitter()` with a null configuration
 
    `H5Pset_fapl_splitter()` read the configuration that it was given without

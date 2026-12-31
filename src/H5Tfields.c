@@ -205,9 +205,10 @@ H5Tget_member_index(hid_t type_id, const char *name)
     FUNC_ENTER_API(FAIL)
 
     /* Check arguments */
-    assert(name);
     if (NULL == (dt = (H5T_t *)H5I_object_verify(type_id, H5I_DATATYPE)))
         HGOTO_ERROR(H5E_ARGS, H5E_BADTYPE, FAIL, "not a datatype");
+    if (NULL == name)
+        HGOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "no member name");
 
     /* Locate member by name */
     switch (dt->shared->type) {

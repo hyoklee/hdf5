@@ -283,7 +283,7 @@ test_string_types(void)
 
     /* The C and the Fortran string types */
     {
-        const char *c_parts[]       = {"STRSIZE 1;", "CTYPE H5T_C_S1;"};
+        const char *c_parts[] = {"STRSIZE 1;", "CTYPE H5T_C_S1;"};
         /* The text of the Fortran type has the C type, since the library
          * cannot tell a C string type with the padding of Fortran from it */
         const char *fortran_parts[] = {"STRSIZE 1;", "STRPAD H5T_STR_SPACEPAD;"};
@@ -352,14 +352,14 @@ test_composite_types(void)
      * does not read negative values, so the text of a type with one is
      * checked, and the type made from the text is not. */
     {
-        const char *parts[]       = {"H5T_ENUM {", "\"low\"", "\"high\"", "-5;", "100;"};
-        const char *short_parts[] = {"H5T_ENUM {", "H5T_STD_U16BE;", "\"one\"", "1;"};
-        const char *uchar_parts[] = {"H5T_ENUM {", "\"seven\"", "7;", "\"two hundred\"", "200;"};
-        const char *small_parts[] = {"H5T_ENUM {", "\"small\"", "12345;"};
-        signed char  schar_value;
+        const char   *parts[]       = {"H5T_ENUM {", "\"low\"", "\"high\"", "-5;", "100;"};
+        const char   *short_parts[] = {"H5T_ENUM {", "H5T_STD_U16BE;", "\"one\"", "1;"};
+        const char   *uchar_parts[] = {"H5T_ENUM {", "\"seven\"", "7;", "\"two hundred\"", "200;"};
+        const char   *small_parts[] = {"H5T_ENUM {", "\"small\"", "12345;"};
+        signed char   schar_value;
         unsigned char uchar_value;
-        uint16_t     u16_value;
-        long long    llong_value;
+        uint16_t      u16_value;
+        long long     llong_value;
 
         if ((enum_id = H5Tenum_create(H5T_NATIVE_SCHAR)) < 0)
             goto error;
@@ -432,10 +432,12 @@ test_composite_types(void)
 
     /* Compound with a member of each class, one of which is a compound */
     {
-        const char *parts[] = {"H5T_COMPOUND {",   "H5T_STD_I16BE \"short\" : 0;", "\"enum\" : ",
-                               "\"array\" : ",     "\"inner\" : ",                 "H5T_IEEE_F64LE \"x\" : 0;",
-                               "\"string\" : ",    "STRSIZE H5T_VARIABLE;",        "H5T_ENUM {",
-                               "H5T_ARRAY {",      "H5T_VLEN {",                   "H5T_OPAQUE {"};
+        const char *parts[] = {"H5T_COMPOUND {", "H5T_STD_I16BE \"short\" : 0;",
+                               "\"enum\" : ",    "\"array\" : ",
+                               "\"inner\" : ",   "H5T_IEEE_F64LE \"x\" : 0;",
+                               "\"string\" : ",  "STRSIZE H5T_VARIABLE;",
+                               "H5T_ENUM {",     "H5T_ARRAY {",
+                               "H5T_VLEN {",     "H5T_OPAQUE {"};
 
         if ((str_id = H5Tcopy(H5T_C_S1)) < 0)
             goto error;

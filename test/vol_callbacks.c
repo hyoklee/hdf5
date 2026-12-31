@@ -228,8 +228,8 @@ static const H5VL_class_t cb_vol_g = {
     .cap_flags    = CB_VOL_CAP_FLAGS,
     .initialize   = cb_initialize,
     .terminate    = cb_terminate,
-    .info_cls     = {.size = sizeof(cb_info_t), .copy = cb_info_copy, .cmp = cb_info_cmp, .free = cb_info_free},
-    .wrap_cls     = {.get_wrap_ctx = cb_get_wrap_ctx, .free_wrap_ctx = cb_free_wrap_ctx},
+    .info_cls = {.size = sizeof(cb_info_t), .copy = cb_info_copy, .cmp = cb_info_cmp, .free = cb_info_free},
+    .wrap_cls = {.get_wrap_ctx = cb_get_wrap_ctx, .free_wrap_ctx = cb_free_wrap_ctx},
     .datatype_cls = {.specific = cb_datatype_specific, .optional = cb_datatype_optional},
     .link_cls     = {.optional = cb_link_optional},
     .request_cls  = {.wait     = cb_request_wait,
@@ -467,15 +467,13 @@ test_object_callbacks(hid_t vol_id, hid_t empty_vol_id)
                    &object, &optional_args);
 
     /* A connector without the callbacks */
+    CHECK_FAILS(H5VLdatatype_specific(&object, empty_vol_id, &specific_args, H5P_DATASET_XFER_DEFAULT, NULL),
+                "datatype specific without a callback");
+    CHECK_FAILS(H5VLdatatype_optional(&object, empty_vol_id, &optional_args, H5P_DATASET_XFER_DEFAULT, NULL),
+                "datatype optional without a callback");
     CHECK_FAILS(
-        H5VLdatatype_specific(&object, empty_vol_id, &specific_args, H5P_DATASET_XFER_DEFAULT, NULL),
-        "datatype specific without a callback");
-    CHECK_FAILS(
-        H5VLdatatype_optional(&object, empty_vol_id, &optional_args, H5P_DATASET_XFER_DEFAULT, NULL),
-        "datatype optional without a callback");
-    CHECK_FAILS(H5VLlink_optional(&object, &loc_params, empty_vol_id, &optional_args,
-                                  H5P_DATASET_XFER_DEFAULT, NULL),
-                "link optional without a callback");
+        H5VLlink_optional(&object, &loc_params, empty_vol_id, &optional_args, H5P_DATASET_XFER_DEFAULT, NULL),
+        "link optional without a callback");
     CHECK_FAILS(H5VLblob_optional(&object, empty_vol_id, &blob_id, &optional_args),
                 "blob optional without a callback");
     CHECK_FAILS(H5VLoptional(&object, empty_vol_id, &optional_args, H5P_DATASET_XFER_DEFAULT, NULL),

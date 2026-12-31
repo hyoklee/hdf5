@@ -198,13 +198,13 @@ test_log_messages(bool json)
 {
     /* The text that each kind of message has, in the JSON and in the trace style */
     static const char *const json_actions[] = {
-        "\"action\":\"logging start\"", "\"action\":\"create\"",       "\"action\":\"insert\"",
-        "\"action\":\"protect\"",       "\"action\":\"unprotect\"",    "\"action\":\"dirty\"",
-        "\"action\":\"pin\"",           "\"action\":\"unpin\"",        "\"action\":\"resize\"",
-        "\"action\":\"expunge\"",       "\"action\":\"flush\"",        "\"action\":\"set_config\"",
-        "\"action\":\"evict\"",         "\"action\":\"create_fd\"",    "\"action\":\"destroy_fd\"",
-        "\"action\":\"clean\"",         "\"action\":\"serialized\"",   "\"action\":\"unserialized\"",
-        "\"action\":\"move\"",          "\"action\":\"remove\"",       "\"action\":\"destroy\"",
+        "\"action\":\"logging start\"", "\"action\":\"create\"",     "\"action\":\"insert\"",
+        "\"action\":\"protect\"",       "\"action\":\"unprotect\"",  "\"action\":\"dirty\"",
+        "\"action\":\"pin\"",           "\"action\":\"unpin\"",      "\"action\":\"resize\"",
+        "\"action\":\"expunge\"",       "\"action\":\"flush\"",      "\"action\":\"set_config\"",
+        "\"action\":\"evict\"",         "\"action\":\"create_fd\"",  "\"action\":\"destroy_fd\"",
+        "\"action\":\"clean\"",         "\"action\":\"serialized\"", "\"action\":\"unserialized\"",
+        "\"action\":\"move\"",          "\"action\":\"remove\"",     "\"action\":\"destroy\"",
     };
     static const char *const trace_actions[] = {
         "H5AC_insert_entry ",
@@ -229,23 +229,23 @@ test_log_messages(bool json)
     size_t              nactions = json ? NELMTS(json_actions) : NELMTS(trace_actions);
     const char         *log_name = json ? "cache_logging_json.out" : "cache_logging_trace.out";
     H5AC_cache_config_t config;
-    hid_t               fapl     = H5I_INVALID_HID;
-    hid_t               fid      = H5I_INVALID_HID;
-    hid_t               gcpl     = H5I_INVALID_HID;
-    hid_t               gid      = H5I_INVALID_HID;
-    hid_t               dcpl     = H5I_INVALID_HID;
-    hid_t               sid      = H5I_INVALID_HID;
-    hid_t               sid2     = H5I_INVALID_HID;
-    hid_t               did      = H5I_INVALID_HID;
-    hid_t               did2     = H5I_INVALID_HID;
-    hid_t               aid      = H5I_INVALID_HID;
-    hsize_t             dims[1]  = {200};
-    hsize_t             max[1]   = {H5S_UNLIMITED};
-    hsize_t             chunk[1] = {2};
-    hsize_t             dims2[2] = {20, 20};
-    hsize_t             max2[2]  = {H5S_UNLIMITED, H5S_UNLIMITED};
+    hid_t               fapl      = H5I_INVALID_HID;
+    hid_t               fid       = H5I_INVALID_HID;
+    hid_t               gcpl      = H5I_INVALID_HID;
+    hid_t               gid       = H5I_INVALID_HID;
+    hid_t               dcpl      = H5I_INVALID_HID;
+    hid_t               sid       = H5I_INVALID_HID;
+    hid_t               sid2      = H5I_INVALID_HID;
+    hid_t               did       = H5I_INVALID_HID;
+    hid_t               did2      = H5I_INVALID_HID;
+    hid_t               aid       = H5I_INVALID_HID;
+    hsize_t             dims[1]   = {200};
+    hsize_t             max[1]    = {H5S_UNLIMITED};
+    hsize_t             chunk[1]  = {2};
+    hsize_t             dims2[2]  = {20, 20};
+    hsize_t             max2[2]   = {H5S_UNLIMITED, H5S_UNLIMITED};
     hsize_t             chunk2[2] = {2, 2};
-    int                *data     = NULL;
+    int                *data      = NULL;
     char                name[64];
     char                filename[1024];
     size_t              u;

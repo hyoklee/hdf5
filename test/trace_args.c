@@ -291,10 +291,10 @@ error:
 static int
 test_scalars(void)
 {
-    H5O_token_t token;
-    char        buf[TRACE_BUF_SIZE];
-    char        expected[128];
-    herr_t      ret;
+    H5O_token_t  token;
+    char         buf[TRACE_BUF_SIZE];
+    char         expected[128];
+    herr_t       ret;
     H5Z_class2_t filter_cls;
     H5E_error2_t error_info;
     int          dummy = 0;

@@ -529,6 +529,7 @@ set (H5_TESTS
     swmr
     vol
     vol_callbacks
+    plist_args
     timer
     rare_paths
     cmpd_dtransform

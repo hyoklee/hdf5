@@ -73,7 +73,7 @@ jobs:
           key: ${{ steps.ver.outputs.key }}
 
       - name: test
-        uses: vmactions/solaris-vm@1c166978f5a2c1f87f1c9d4d8dd85ae3d1eff6f7 # v1.4.2
+        uses: vmactions/solaris-vm@0789af046d9216799cc19b0e364ca8a2271ed532 # v1.4.3
         with:
           release: "${{ matrix.release }}"
           usesh: true

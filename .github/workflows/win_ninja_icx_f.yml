@@ -12,9 +12,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: cmake
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # latest
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # latest
       - name: ifx
-        uses: awvwgk/setup-fortran@0d5f20c1e84319e4c7da0a09888010d43f6c3f6b # main
+        uses: awvwgk/setup-fortran@58ce1d6468104b254e86ec3bbf9c7107f39b73a5 # main
         with:
           compiler: intel
           version: '2024.1'

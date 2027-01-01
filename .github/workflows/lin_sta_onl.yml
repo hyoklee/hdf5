@@ -35,7 +35,7 @@ jobs:
           echo "FC=gfortran-12" >> $GITHUB_ENV
 
       - name: Install CMake
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # latest
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # latest
         with:
           cmakeVersion: latest
           ninjaVersion: latest

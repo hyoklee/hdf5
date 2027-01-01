@@ -53,7 +53,7 @@ jobs:
 
       - name: build
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1.5.3
+        uses: vmactions/netbsd-vm@21339cf88be0feed8dbf0021713e38f0af80efb0 # v1.5.5
         with:
           release: "11.1"
           arch: x86_64
@@ -132,7 +132,7 @@ jobs:
           path: ${{ runner.workspace }}/jdkpkg
 
       - name: test
-        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1.5.3
+        uses: vmactions/netbsd-vm@21339cf88be0feed8dbf0021713e38f0af80efb0 # v1.5.5
         with:
           release: "11.1"
           arch: x86_64
@@ -494,7 +494,7 @@ jobs:
           persist-credentials: false
 
       - name: test
-        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1.5.3
+        uses: vmactions/netbsd-vm@21339cf88be0feed8dbf0021713e38f0af80efb0 # v1.5.5
         with:
           release: "11.1"
           arch: x86_64
